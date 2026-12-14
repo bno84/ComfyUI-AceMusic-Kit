@@ -22,7 +22,7 @@ plan = "bpm: 120\ncaption: |\n  Café = 夜\n  Keep these spaces.  \n"
 audio = {"waveform": torch.zeros(2, 2, 4410), "sample_rate": 44100}
 save, embed = kit.SaveAceMusicFlacAbcPlan, kit.EmbedAceMusicKitSong
 prompt = {
-    "1": {"class_type": "bno84.AceMusicCaptionLyrics", "inputs": {"lyrics": "words", "caption": "jazz"}},
+    "1": {"class_type": "TextEncodeAceMusicFlash", "inputs": {"lyrics": "words", "caption": "jazz"}},
     "2": {"class_type": "AceMusicFlashGenerateABC", "inputs": {"seed": 123}},
     "12": {"class_type": "bno84.SaveAceMusicFlacAbcPlan", "inputs": {"flac_title": "Title", "flac_artist": "Artist"}},
 }

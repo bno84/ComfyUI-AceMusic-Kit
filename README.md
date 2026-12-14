@@ -6,8 +6,7 @@
 
 1. Group caption, lyrics and maximum duration in a subgraph using two
    multiline strings and a float. Connect them to **ACE Music Flash Generate ABC**
-   and **ACE Music Flash Generate Music**. History also supports existing
-   **ACE Music Caption + Lyrics** nodes.
+   and **ACE Music Flash Generate Music**.
 2. Connect Generate ABC's `abc` and `plan` outputs to Generate Music. Select
    **use supplied plan** under **Plan mode** to expose the plan input.
 3. Connect those same two outputs and the final decoded audio to

@@ -339,10 +339,10 @@ class ScoreLabelTests(unittest.TestCase):
 
 
 class AceMusicMetadataTests(unittest.TestCase):
-    def test_prompt_caption_and_lyrics_take_priority(self):
+    def test_encoder_caption_and_lyrics_take_priority(self):
         prompt = {
-            '1': {'class_type': 'TextEncodeAceMusicFlash', 'inputs': {'caption': 'other', 'lyrics': 'other'}},
-            '2': {'class_type': 'bno84.AceMusicCaptionLyrics', 'inputs': {'caption': 'jazz', 'lyrics': '[verse]\nHello'}},
+            '1': {'class_type': 'AceMusicFlashGenerateABC', 'inputs': {'caption': 'other', 'lyrics': 'other'}},
+            '2': {'class_type': 'TextEncodeAceMusicFlash', 'inputs': {'caption': 'jazz', 'lyrics': '[verse]\nHello'}},
         }
         self.assertEqual(history.lyrics_caption(prompt), {'caption': 'jazz', 'lyrics': '[verse]\nHello', 'instrumental': None})
 
@@ -357,14 +357,6 @@ class AceMusicMetadataTests(unittest.TestCase):
                 self.assertEqual(history.lyrics_caption(prompt), {'caption': 'pop', 'lyrics': 'words', 'instrumental': None})
                 prompt['2']['inputs']['value'] = ['2', 0]
                 self.assertEqual(history.lyrics_caption(prompt)['caption'], '')
-
-    def test_caption_output_links_are_not_confused_with_lyrics(self):
-        prompt = {
-            '1': {'class_type': 'bno84.AceMusicCaptionLyrics', 'inputs': {'caption': 'caption', 'lyrics': 'lyrics'}},
-            '2': {'class_type': 'TextEncodeAceMusicFlash', 'inputs': {'caption': ['1', 0], 'lyrics': ['1', 1]}},
-        }
-        self.assertEqual(history.lyrics_caption(prompt)['caption'], 'caption')
-        self.assertEqual(history.lyrics_caption(prompt)['lyrics'], 'lyrics')
 
     def test_abc_planning_seed_precedes_sampling_and_encoder_seeds(self):
         prompt = {

@@ -164,12 +164,9 @@ def lyrics_caption(prompt):
         seen.add(key)
         upstream = prompt.get(key, {})
         inputs = upstream.get("inputs", {})
-        if upstream.get("class_type") == "bno84.AceMusicCaptionLyrics":
-            name = {0: "caption", 1: "lyrics"}.get(value[1])
-            return text(inputs.get(name), seen) if name else None
         return text(inputs.get("value"), seen)
 
-    preferred = ("bno84.AceMusicCaptionLyrics", "bno84.LyricsStyle", "TextEncodeAceMusicFlash", "AceMusicFlashGenerateABC", "bno84.AceMusicAdvancedPlanner", "bno84.AceMusicGeneratePlan")
+    preferred = ("bno84.LyricsStyle", "TextEncodeAceMusicFlash", "AceMusicFlashGenerateABC", "bno84.AceMusicAdvancedPlanner", "bno84.AceMusicGeneratePlan")
     nodes = sorted(prompt.values(), key=lambda node: preferred.index(node.get("class_type"))
                    if node.get("class_type") in preferred else len(preferred))
     for node in nodes:
