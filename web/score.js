@@ -306,9 +306,13 @@ app.registerExtension({
           }
           for (const w of this.widgets) {
             if (w.name === "language") {
-              const code = String(w.value ?? "").trim().toLowerCase();
-              const value = code === "no" ? "nb" : code;
-              w.value = w.options.values.includes(value) ? value : "auto";
+              // Older workflows saved bare codes. Map them to their labels.
+              const raw = String(w.value ?? "").trim();
+              const code = raw.toLowerCase() === "no" ? "nb" : raw.toLowerCase();
+              const label = w.options.values.find(option => option === raw
+                || option.toLowerCase() === code || option.endsWith(` (${code})`)
+                || (code === "zxx" && option === "Instrumental"));
+              w.value = label ?? "Auto";
             }
             if (w.name === "source" && w.value === "transcribe") w.value = "reuse";
             if (w.name === "duration_source" && w.value === "audio") w.value = "input";

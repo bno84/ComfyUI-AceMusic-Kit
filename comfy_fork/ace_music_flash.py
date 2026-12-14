@@ -85,6 +85,9 @@ class FlashStages:
                     if not plan.endswith("</think>"):
                         raise ValueError("ACE Music Flash did not finish the plan")
                     meta = parse_plan(plan)
+                    if "language" in meta and plan_fields.is_unknown_language(meta["language"]):
+                        plan = re.sub(r"(?m)^language:.*\n", "", plan)
+                        del meta["language"]
                     break
                 except (ValueError, yaml.YAMLError):
                     if attempt == 4:

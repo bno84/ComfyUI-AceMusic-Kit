@@ -7,6 +7,12 @@ import yaml
 
 
 FIELDS = ("bpm", "caption", "duration", "keyscale", "language", "timesignature")
+# Flash sometimes samples a placeholder instead of a language code. Omit it.
+UNKNOWN_LANGUAGES = ("", "unknown", "und", "none", "null", "n/a")
+
+
+def is_unknown_language(value):
+    return value is None or (isinstance(value, str) and value.strip().lower() in UNKNOWN_LANGUAGES)
 
 
 def normalize(name, value):
@@ -29,7 +35,8 @@ def normalize(name, value):
 
 
 def ordered(values):
-    return {key: normalize(key, values[key]) for key in FIELDS if key in values}
+    return {key: normalize(key, values[key]) for key in FIELDS
+            if key in values and not (key == "language" and is_unknown_language(values[key]))}
 
 
 def dump(values):
@@ -39,11 +46,11 @@ def dump(values):
 
 def sample(fields, generate):
     """Sample each open run of fields from the prefix fixed so far."""
-    values = {}
+    values, done = {}, set()
     for index, key in enumerate(FIELDS):
         if key in fields:
             values[key] = fields[key]
-        elif key not in values:
+        elif key not in done:
             prefix = "<think>\n" + (dump(values) + "\n" if values else "")
             tail = generate(prefix)
             if not tail.endswith("</think>"):
@@ -55,5 +62,6 @@ def sample(fields, generate):
             block = yaml.safe_load(tail.removesuffix("</think>"))
             if not isinstance(block, dict) or list(block) != list(FIELDS[index:stop]):
                 raise ValueError(f"Expected plan fields {', '.join(FIELDS[index:stop])} in trained order.")
+            done.update(block)
             values.update(ordered(block))
     return dump(values)

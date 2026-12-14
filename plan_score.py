@@ -12,6 +12,61 @@ from .comfy_fork import nodes_ace as planning, plan_fields
 # acemusic/lm/conditions.py. The instrumental marker is separate.
 VOCAL_LANGUAGES = """af ar az bg bn ca cs da de el en es fa fi fr he hi hr hu id is it ja kk ko
 la lt lv ms nb nl pa pl pt ro ru sk sr sv sw ta te th tl tr uk ur vi zh zu""".split()
+LANGUAGE_NAMES = {
+    "af": "Afrikaans",
+    "ar": "Arabic",
+    "az": "Azerbaijani",
+    "bg": "Bulgarian",
+    "bn": "Bengali",
+    "ca": "Catalan",
+    "cs": "Czech",
+    "da": "Danish",
+    "de": "German",
+    "el": "Greek",
+    "en": "English",
+    "es": "Spanish",
+    "fa": "Persian",
+    "fi": "Finnish",
+    "fr": "French",
+    "he": "Hebrew",
+    "hi": "Hindi",
+    "hr": "Croatian",
+    "hu": "Hungarian",
+    "id": "Indonesian",
+    "is": "Icelandic",
+    "it": "Italian",
+    "ja": "Japanese",
+    "kk": "Kazakh",
+    "ko": "Korean",
+    "la": "Latin",
+    "lt": "Lithuanian",
+    "lv": "Latvian",
+    "ms": "Malay",
+    "nb": "Norwegian Bokmål",
+    "nl": "Dutch",
+    "pa": "Punjabi",
+    "pl": "Polish",
+    "pt": "Portuguese",
+    "ro": "Romanian",
+    "ru": "Russian",
+    "sk": "Slovak",
+    "sr": "Serbian",
+    "sv": "Swedish",
+    "sw": "Swahili",
+    "ta": "Tamil",
+    "te": "Telugu",
+    "th": "Thai",
+    "tl": "Tagalog",
+    "tr": "Turkish",
+    "uk": "Ukrainian",
+    "ur": "Urdu",
+    "vi": "Vietnamese",
+    "zh": "Chinese",
+    "zu": "Zulu",
+}
+# Combo labels, in display order. Values map back to plan codes.
+LANGUAGE_CHOICES = {"Auto": "auto", "Instrumental": "zxx",
+                    **{f"{name} ({code})": code for code, name in sorted(LANGUAGE_NAMES.items(), key=lambda item: item[1])}}
 
 
 def sampling_inputs(stage):
@@ -114,6 +169,7 @@ def resolve_fields(properties, abc, caption_mode, caption, plan_caption, bpm, ke
         for name in ("bpm", "keyscale", "timesignature"):
             if not fields[name]:
                 raise ValueError(f"Set {name} for locked properties.")
+    language = LANGUAGE_CHOICES.get(language, language)
     if language not in ("auto", ""):
         if language != "zxx" and language not in VOCAL_LANGUAGES:
             raise ValueError("Choose a supported vocal language, zxx or auto.")
@@ -151,8 +207,8 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                 io.Float.Input("bpm", default=0, min=0, max=1000, step=0.1, display_name="Tempo (BPM)", tooltip=inherit),
                 io.String.Input("keyscale", default="", placeholder="F# minor", display_name="Key", tooltip=inherit),
                 io.Int.Input("timesignature", default=0, min=0, max=64, display_name="Beats per bar", tooltip=inherit),
-                io.Combo.Input("language", options=["auto", "zxx", *VOCAL_LANGUAGES], default="auto",
-                               display_name="Language", tooltip="Auto lets Flash plan the language. Use zxx for instrumentals."),
+                io.Combo.Input("language", options=list(LANGUAGE_CHOICES), default="Auto",
+                               display_name="Language", tooltip="Auto lets Flash plan the language. Instrumental writes zxx."),
                 io.Combo.Input("caption_mode", options=["generate", "reuse prompt", "custom"], display_name="Plan caption"),
                 io.String.Input("plan_caption", default="", multiline=True, dynamic_prompts=False, display_name="Custom caption"),
                 *sampling_inputs("abc"),
@@ -166,7 +222,7 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
         # The file picker queues SheetSage2 separately. Never load its encoder here.
         if source == "reuse" and "abc" in inputs and inputs["abc"] is None:
             return ["abc"]
-        may_sample = properties == "generated" or caption_mode == "generate" or inputs["language"] in ("auto", "")
+        may_sample = properties == "generated" or caption_mode == "generate" or LANGUAGE_CHOICES.get(inputs["language"], inputs["language"]) in ("auto", "")
         if properties == "reference" and not may_sample:
             available = reference_fields(inputs["abc"]) if inputs.get("abc") else {}
             may_sample = any(key not in available for key in ("bpm", "keyscale", "timesignature"))

@@ -56,10 +56,10 @@ class PlanScoreTests(unittest.TestCase):
                 self.assertTrue(schema[field]["force_input"])
                 self.assertNotIn("default", schema[field])
             choices = schema["language"]["options"]
-            self.assertEqual(choices[:2], ["auto", "zxx"])
+            self.assertEqual(choices[:2], ["Auto", "Instrumental"])
             self.assertEqual(len(set(choices)), 52)
-            self.assertIn("nb", choices)
-            self.assertNotIn("no", choices)
+            self.assertIn("Norwegian Bokmål (nb)", choices)
+            self.assertEqual(schema["language"]["default"], "Auto")
             self.assertTrue(schema["audio_encoder"]["lazy"])
             self.assertEqual(schema["source"]["options"], ["generate", "reuse"])
             self.assertEqual(schema["duration_source"]["options"], ["input", "selected bars"])
@@ -70,7 +70,7 @@ class PlanScoreTests(unittest.TestCase):
 
     def test_selected_reference_and_overrides(self):
         abc, plan, duration, report = run(properties="locked", start_bar=11, bpm=90, duration_source="selected bars",
-                                          caption_mode="custom", plan_caption="jazz: blue\nduration: 100", language="nb")
+                                          caption_mode="custom", plan_caption="jazz: blue\nduration: 100", language="Norwegian Bokmål (nb)")
         data = yaml.safe_load(plan)
         self.assertEqual(tuple(data), fields.FIELDS)
         self.assertEqual(data, dict(bpm=90, keyscale="A minor", timesignature=4, duration=duration,
@@ -87,9 +87,18 @@ class PlanScoreTests(unittest.TestCase):
         self.assertNotIn("language", resolve("locked"))
         with self.assertRaisesRegex(ValueError, "language"):
             run(language="xx")
+        self.assertEqual(combo.resolve_fields("generated", "", "generate", "", "", 0, "", 0, "Instrumental"),
+                         dict(language="zxx"))
         _, plan, _, _ = run(properties="locked", bpm=88, keyscale="D major", timesignature=3)
         self.assertEqual(yaml.safe_load(plan)["keyscale"], "E minor")
         self.assertEqual(yaml.safe_load(plan)["timesignature"], 4)
+
+    def test_unknown_sampled_language_is_omitted(self):
+        for value in ("unknown", "und", "null"):
+            tail = f"keyscale: D minor\nlanguage: {value}\ntimesignature: 4\n</think>"
+            plan = fields.sample({"duration": 12}, lambda prefix: (
+                "bpm: 90\ncaption: Blue\nduration: 12\n" + tail if prefix == "<think>\n" else tail))
+            self.assertNotIn("language", yaml.safe_load(plan))
 
     def test_header_conversion(self):
         self.assertEqual(combo.reference_fields("M:6/8\nQ:3/8=60\nK:F#m\nC|"),
