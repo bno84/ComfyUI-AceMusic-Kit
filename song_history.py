@@ -16,7 +16,7 @@ class AceMusicSongHistory(io.ComfyNode):
     @classmethod
     def define_schema(cls):
         return io.Schema(
-            node_id="bno84.AceMusicSongHistory", display_name="ACE Music Song History",
+            node_id="bno84.AceMusicSongHistory", display_name="ACE Music Song History [Alpha]",
             category="audio/ACE Music",
             description="Browse saved FLACs, play songs, recover settings and reuse ABC and YAML plans.",
             inputs=[], outputs=[],

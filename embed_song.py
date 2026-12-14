@@ -50,7 +50,7 @@ class EmbedAceMusicKitSong(io.ComfyNode):
         stored = dict(multiline=True, default="", dynamic_prompts=False)
         return io.Schema(
             node_id="bno84.EmbedAceMusicKitSong",
-            display_name="Embed ACE Music Kit song",
+            display_name="Embed ACE Music Kit song [Alpha]",
             category="audio/ACE Music",
             description="Choose an ACE Music or YuE2-Kit FLAC to store its prompt, "
                         "workflow, score and YAML plan. Outputs the audio and song settings.",

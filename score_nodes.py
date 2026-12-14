@@ -11,7 +11,7 @@ class AceMusicAdvancedScore(io.ComfyNode):
     def define_schema(cls):
         return io.Schema(
             node_id="bno84.AceMusicAdvancedScore",
-            display_name="ACE Music Advanced Score",
+            display_name="ACE Music Advanced Score [Alpha]",
             category="audio/ACE Music",
             description="Generate fresh ABC and a YAML plan, or reuse supplied ABC. Select a bar range in supported scores.",
             inputs=[
