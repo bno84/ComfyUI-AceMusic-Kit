@@ -388,20 +388,17 @@ class AceMusicMetadataTests(unittest.TestCase):
         self.assertEqual(history.planner_spans(prompt, 14), [])
 
 
-class AdvancedPlanHistoryTests(unittest.TestCase):
-    def test_plan_seed_precedes_score_only_when_generated(self):
+class GeneratePlanHistoryTests(unittest.TestCase):
+    def test_plan_seed_precedes_score(self):
         prompt = {
             "1": {"class_type": "AceMusicFlashGenerateABC", "inputs": {"seed": 12}},
-            "2": {"class_type": "bno84.AceMusicGeneratePlanLegacy", "inputs": {
-                "plan_mode": "generate", "plan_mode.seed": 42, "plan_mode.caption": "jazz", "plan_mode.lyrics": "hi",
+            "2": {"class_type": "bno84.AceMusicGeneratePlan", "inputs": {
+                "seed": 42, "caption": "jazz", "lyrics": "hi",
             }},
         }
         self.assertEqual(history.first_seed(prompt), 42)
         self.assertEqual(history.lyrics_caption(prompt)["caption"], "jazz")
-        prompt["2"]["inputs"] = {"plan_mode": "generate", "seed": 17, "caption": "pop"}
-        self.assertEqual(history.first_seed(prompt), 17)
-        prompt["2"]["inputs"].update(plan_mode="use supplied plan", plan="bpm: 123")
-        self.assertEqual(history.lyrics_caption(prompt)["caption"], "")
+        del prompt["2"]
         self.assertEqual(history.first_seed(prompt), 12)
 
 

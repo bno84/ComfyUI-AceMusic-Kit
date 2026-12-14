@@ -4,7 +4,6 @@ from comfy_api.latest import ComfyExtension, io
 
 from .bundle import SaveAceMusicBundle
 from .embed_song import EmbedAceMusicKitSong
-from .plan_node import AceMusicGeneratePlanLegacy
 from .plan_score import AceMusicGeneratePlan, AceMusicAdvancedPlanner
 from .song_history import AceMusicSongHistory
 
@@ -37,7 +36,7 @@ class AceMusicPrompt(io.ComfyNode):
 
 class AceMusicKitExtension(ComfyExtension):
     async def get_node_list(self):
-        return [AceMusicPrompt, AceMusicGeneratePlan, AceMusicAdvancedPlanner, AceMusicGeneratePlanLegacy, SaveAceMusicBundle, EmbedAceMusicKitSong, AceMusicSongHistory]
+        return [AceMusicPrompt, AceMusicGeneratePlan, AceMusicAdvancedPlanner, SaveAceMusicBundle, EmbedAceMusicKitSong, AceMusicSongHistory]
 
 
 async def comfy_entrypoint():

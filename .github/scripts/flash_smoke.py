@@ -12,30 +12,12 @@ args.cpu = True
 import torch
 from comfy.sd import CLIP
 from comfy.text_encoders.ace_music_flash import AceMusicFlashTokenizer
-from comfy_fork.nodes_ace import generate_abc, generate_music
-from comfy_api.latest import _io
+from comfy_fork.nodes_ace import generate_abc, generate_music, generate_plan
 from types import ModuleType
 
 pack = ModuleType("flash_test_pack")
 pack.__path__ = [str(Path(__file__).resolve().parents[2])]
 sys.modules[pack.__name__] = pack
-from flash_test_pack.plan_node import AceMusicGeneratePlanLegacy
-
-
-def run_plan(mode, **inputs):
-    live = {"plan_mode": mode, **inputs}
-    schema, _, data = _io.get_finalized_class_inputs(AceMusicGeneratePlanLegacy.INPUT_TYPES(), live)
-    assert schema["required"]["plan_mode"][0] == "COMBO"
-    for name in ("caption", "lyrics"):
-        assert schema["optional"][name][1]["forceInput"]
-    for name in ("clip", "caption", "lyrics", "plan", "duration", "seed"):
-        assert (schema["optional"] | schema["required"])[name][1]["lazy"]
-    return AceMusicGeneratePlanLegacy.execute(**_io.build_nested_inputs(live, data)).result[0]
-
-
-pending = dict(clip=None, caption=None, lyrics=None, plan=None, duration=None, seed=None)
-assert AceMusicGeneratePlanLegacy.check_lazy_status("generate", **pending) == ["clip", "caption", "lyrics", "duration", "seed"]
-assert AceMusicGeneratePlanLegacy.check_lazy_status("use supplied plan", **pending) == ["plan"]
 
 
 class Codec:
@@ -73,16 +55,7 @@ clip.load_model = Mock()
 clip.layer_idx = clip.apply_hooks_to_conds = None
 clip.tokenizer_options = {}
 
-raw = "# keep this comment\nbpm: 120\n"
-assert run_plan("use supplied plan", plan=raw) == raw
-for invalid in ("", "bpm: [", "plain text", "{}"):
-    try:
-        run_plan("use supplied plan", plan=invalid)
-    except ValueError:
-        continue
-    raise AssertionError(invalid)
-assert not calls
-plan = run_plan("generate", clip=clip, caption="jazz", lyrics="hello", duration=12, seed=4,
+plan = generate_plan(clip=clip, caption="jazz", lyrics="hello", duration=12, seed=4,
                 plan_temperature=0.6, plan_top_k=20, plan_top_p=0.8, plan_penalty_window=12,
                 plan_repetition_penalty=1.1, loop_depth=3)
 assert plan == "duration: 12\nbpm: 120"

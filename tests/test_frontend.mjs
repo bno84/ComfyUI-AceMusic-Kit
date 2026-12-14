@@ -333,24 +333,16 @@ test("saver orders new and saved sockets while keeping links on the same named f
   }
 });
 
-test("standalone plan controls have a separate history stage and keep dynamic widget names", () => {
+test("standalone plan controls have a separate history stage", () => {
   const values = settings.runSettings({
-    1: {class_type: "bno84.AceMusicGeneratePlanLegacy", inputs: {
-      plan_mode: "generate", "plan_mode.seed": 42, "plan_mode.plan_top_k": 23, "plan_mode.loop_depth": 3,
+    1: {class_type: "bno84.AceMusicGeneratePlan", inputs: {
+      "seed": 42, "plan_top_k": 23, "loop_depth": 3,
     }},
   });
   assert.deepEqual(values.map(v => [v.stage, v.group, v.name]), [
-    ["Plan", "seed", "plan_mode.seed"], ["Plan", "sampling", "plan_mode.plan_top_k"],
-    ["Plan", "sampling", "plan_mode.loop_depth"],
+    ["Plan", "seed", "seed"], ["Plan", "sampling", "plan_top_k"],
+    ["Plan", "sampling", "loop_depth"],
   ]);
-});
-
-test("supplied plans ignore wired generation controls in history", () => {
-  const inputs = {plan_mode: "generate", seed: 33, caption: "pop"};
-  const prompt = {1: {class_type: "bno84.AceMusicGeneratePlanLegacy", inputs}};
-  assert.deepEqual(settings.runSettings(prompt).map(item => item.name), ["seed", "caption"]);
-  inputs.plan_mode = "use supplied plan";
-  assert.deepEqual(settings.runSettings(prompt), []);
 });
 
 test("Advanced Planner takes selected ABC without the old song's plan", () => {

@@ -2,14 +2,13 @@
 // Only follow known pass-throughs. A computed input belongs to its upstream node.
 const STAGES = new Map([
   ["bno84.AceMusicGeneratePlan", "Plan"], ["bno84.AceMusicAdvancedPlanner", "Planning"],
-  ["bno84.AceMusicGeneratePlanLegacy", "Plan"],
   ["AceMusicFlashGenerateABC", "Planning"],
   ["TextEncodeAceMusicFlash", "Encoding"], ["SampleAceMusicFlash", "Sampling"],
   ["KSampler", "Sampling"], ["KSamplerAdvanced", "Sampling"],
 ]);
 const PRIMITIVES = new Set(["PrimitiveNode", "PrimitiveInt", "PrimitiveFloat", "PrimitiveString",
   "PrimitiveStringMultiline", "PrimitiveBoolean"]);
-const SAMPLING = /^(?:(?:plan_mode\.)?(?:abc|music|plan)_(?:temperature|top_p|top_k|repetition_penalty|penalty_window)|loop_depth|max_abc_tokens|steps|cfg|sampler_name|sampler|scheduler|denoise|start_at_step|end_at_step)$/;
+const SAMPLING = /^(?:(?:abc|music|plan)_(?:temperature|top_p|top_k|repetition_penalty|penalty_window)|loop_depth|max_abc_tokens|steps|cfg|sampler_name|sampler|scheduler|denoise|start_at_step|end_at_step)$/;
 
 function source(prompt, id, name) {
   for (let depth = 0; depth < 32; depth++) {
@@ -38,12 +37,10 @@ export function runSettings(prompt, detail = {}) {
   const settings = [];
   for (const [id, node] of Object.entries(prompt ?? {})) {
     const type = node.class_type;
-    if (type === "bno84.AceMusicGeneratePlanLegacy" && node.inputs?.plan_mode === "use supplied plan") continue;
     const stage = STAGES.get(type);
     if (!stage || (type.startsWith("KSampler") && !aceConditioning(prompt, node.inputs?.positive))) continue;
     for (const name of Object.keys(node.inputs ?? {})) {
-      const field = type === "bno84.AceMusicGeneratePlanLegacy" ? name.replace(/^plan_mode\./, "")
-        : name === "noise_seed" ? "seed" : name;
+      const field = name === "noise_seed" ? "seed" : name;
       const group = ["lyrics", "caption", "duration", "seed"].includes(field) ? field
         : SAMPLING.test(field) ? "sampling" : null;
       if (!group) continue;

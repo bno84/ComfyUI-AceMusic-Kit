@@ -41,7 +41,6 @@ Disconnect linked reference fields first. Choose a target if several exist.
 
 **ACE Music Generate Plan** takes an ACE Music Flash CLIP, caption, lyrics,
 duration and seed. It always generates a YAML plan and stops before ABC.
-Older workflows show **ACE Music Generate Plan (legacy)** and retain both generation and passthrough modes.
 
 **ACE Music Advanced Planner** returns ABC, the plan, duration and a report.
 Connect the first three to Generate Music with supplied plan and ABC enabled.
