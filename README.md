@@ -56,7 +56,10 @@ reference. Drag across it to select bars or drag either edge to trim.
 Paste or drop ABC, or choose **Open ABC or audio…** to select a file.
 Opening audio queues SheetSage2 using the connected encoder
 and fills the ABC editor. This switches to **reuse** with reference properties.
-Connect **Audio Encoder Loader** to **SheetSage2** for this action only.
+Connect **ACE Music Load SheetSage2 (optional)** to **SheetSage2**.
+The default `sheetsage2_bf16.safetensors` can live in any subfolder of
+`models/audio_encoders`. A missing file only matters when opening audio.
+The core Load Audio Encoder node also works.
 SheetSage2 always uses **full** mode to include chords. Running the
 planner uses the ABC without loading the encoder or reading the recording.
 If the last note cannot fit the decoded subbeat grid, try adding a second
