@@ -52,6 +52,8 @@ Share caption and lyrics with the music node. Choose a score source.
 - **transcribe** takes one AUDIO and a SheetSage2 AUDIO_ENCODER from Audio
   Encoder Loader. Full includes chords. Melody leaves the harmony open.
   Select bars as for reuse. Save or reuse the resulting ABC to skip transcription.
+  If SheetSage2 reports a note at the very end that cannot fit the decoded
+  subbeat grid, try adding a second of silence. Audio duration includes that tail.
 
 Choose **input** for a fixed duration, **audio** for the whole recording, or
 **selected bars** for a written estimate from grouped ABC. The estimate uses

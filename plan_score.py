@@ -155,7 +155,7 @@ class AceMusicPlanScore(io.ComfyNode):
         if properties != "locked" and not may_sample:
             available = reference_fields(inputs["abc"]) if source == "reuse" and properties == "reference" and inputs.get("abc") else {}
             may_sample = any(not inputs[key] and key not in available for key in ("bpm", "keyscale", "timesignature"))
-        if (source == "generate" or may_sample) and inputs.get("clip") is None:
+        if (source == "generate" or may_sample) and "clip" in inputs and inputs["clip"] is None:
             return ["clip"]
         return []
 

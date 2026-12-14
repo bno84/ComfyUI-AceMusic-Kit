@@ -84,3 +84,9 @@ class PlanScoreTests(unittest.TestCase):
                 fields.sample(dict(duration=30), lambda _: response)
         with self.assertRaises(ValueError):
             run(caption_mode="custom", plan_caption="</think>")
+
+    def test_only_request_connected_lazy_inputs(self):
+        options = DEFAULTS | dict(source="transcribe", audio=object(), audio_encoder=object())
+        self.assertEqual(node.check_lazy_status(**options), [])
+        self.assertEqual(node.check_lazy_status(**options, clip=None), ["clip"])
+        self.assertEqual(node.check_lazy_status(**(options | dict(audio=None))), ["audio"])
