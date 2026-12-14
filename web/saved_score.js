@@ -142,7 +142,7 @@ export class SavedScorePanel {
     this.preview = button("Show in ABC Preview", () => this.show());
     this.preview.title = "Show the saved score in ABC Preview and ABC Timeline.";
     this.use = button("Use as reference", (event) => this.useAsReference(event), "primary");
-    this.use.title = "Send the saved ABC to Plan + Score.";
+    this.use.title = "Send the saved ABC to Advanced Planner.";
     this.toggle = button("", () => this.setExpanded(SAVED_ABC), "s-disclosure");
     this.toggle.append(chevron(), "Embedded ABC");
     this.toggle.title = "Show the raw ABC text, read-only.";
@@ -235,7 +235,7 @@ export class SavedScorePanel {
   useAsReference(event) {
     const abc = this.abc;
     const targets = referenceTargets(rootGraph());
-    if (!targets.length) return this.message("Add ACE Music Plan + Score to the workflow.", true);
+    if (!targets.length) return this.message("Add ACE Music Advanced Planner to the workflow.", true);
     const apply = ({node}) => {
       try {
         useReference(node, abc);
@@ -244,7 +244,7 @@ export class SavedScorePanel {
     };
     if (targets.length === 1) return apply(targets[0]);
     new globalThis.LiteGraph.ContextMenu(targets.map(target => ({
-      content: `${target.node.title || "ACE Music score"} · ${target.id}`,
+      content: `${target.node.title || "ACE Music Advanced Planner"} · ${target.id}`,
       callback: () => apply(target),
     })), {event, title: "Send to"});
   }

@@ -353,7 +353,7 @@ test("supplied plans ignore wired generation controls in history", () => {
   assert.deepEqual(settings.runSettings(prompt), []);
 });
 
-test("Plan + Score takes selected ABC without the old song's plan", () => {
+test("Advanced Planner takes selected ABC without the old song's plan", () => {
   const widgets = ["source", "abc", "properties", "start_bar", "end_bar", "bpm"].map(name => ({name, value: 95}));
   const node = {id: 3, comfyClass: "bno84.AceMusicPlanScore", widgets};
   assert.deepEqual(saved.referenceTargets({_nodes: [node]}), [{node, id: "3"}]);

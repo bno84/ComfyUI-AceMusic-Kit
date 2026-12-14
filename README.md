@@ -33,17 +33,17 @@ even when player tags are off.
 
 Expand **Embedded ABC** or **Embedded YAML plan** to read the saved text.
 **Show in ABC Preview** updates the workflow's ABC Preview and Timeline nodes.
-**Use as reference** sends the ABC to Plan + Score with reference properties.
+**Use as reference** sends the ABC to Advanced Planner with reference properties.
 The bar selection resets to the whole supplied score.
 Disconnect linked reference fields first. Choose a target if several exist.
 
 ## Plan and compose
 
-**ACE Music Plan Only** takes an ACE Music Flash CLIP, caption, lyrics,
+**ACE Music Generate Plan** takes an ACE Music Flash CLIP, caption, lyrics,
 duration and seed. It always generates a YAML plan and stops before ABC.
-Existing Advanced Plan nodes retain their old generation and passthrough modes.
+Older workflows show **ACE Music Generate Plan (legacy)** and retain both generation and passthrough modes.
 
-**ACE Music Plan + Score** returns ABC, the plan, duration and a report.
+**ACE Music Advanced Planner** returns ABC, the plan, duration and a report.
 Connect the first three to Generate Music with supplied plan and ABC enabled.
 Share caption and lyrics with the music node. Choose a score source.
 
@@ -84,7 +84,7 @@ Native ACE runs without a saved score and YuE2 score exports also appear.
 
 - Click a section or drag across the score to select groups of bars. Preview,
   copy or play from near the selection. **Use as reference** sends the selected
-  ABC to Plan + Score. This leaves the saved file untouched.
+  ABC to Advanced Planner. This leaves the saved file untouched.
 - Expand the text sections to read or copy the raw plan, ABC, caption and
   lyrics. **Open song workflow** loads the embedded graph in a separate tab.
 - Restore seeds, text, duration or sampling individually. **Restore settings**
@@ -127,7 +127,7 @@ to test native FLAC saving. See [porting notes](PORTING.md) for remaining work.
 
 ## ACE generation backend
 
-Plan + Score uses the Python fork in [comfy_fork](comfy_fork). Its
+Advanced Planner uses the Python fork in [comfy_fork](comfy_fork). Its
 [entry points](comfy_fork/nodes_ace.py) can generate a YAML plan alone,
 generate ABC from a supplied or fresh plan, and produce music conditioning.
 A supplied plan skips plan sampling. The duration input still overrides

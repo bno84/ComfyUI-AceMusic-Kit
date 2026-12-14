@@ -35,7 +35,7 @@ class AceMusicPlanOnly(io.ComfyNode):
     @classmethod
     def define_schema(cls):
         return io.Schema(
-            node_id="bno84.AceMusicPlanOnly", display_name="ACE Music Plan Only",
+            node_id="bno84.AceMusicPlanOnly", display_name="ACE Music Generate Plan",
             is_experimental=True, category="audio/ACE Music",
             description="Generate the six plan fields without composing a score.",
             inputs=[io.Clip.Input("clip"), *prompt_inputs()],
@@ -106,7 +106,7 @@ class AceMusicPlanScore(io.ComfyNode):
     def define_schema(cls):
         inherit = "Zero or blank inherits the selected source. Set a value to override it in the plan."
         return io.Schema(
-            node_id="bno84.AceMusicPlanScore", display_name="ACE Music Plan + Score",
+            node_id="bno84.AceMusicPlanScore", display_name="ACE Music Advanced Planner",
             is_experimental=True, category="audio/ACE Music",
             description="Compose ABC from a plan, or plan a cover from selected ABC or SheetSage2 audio.",
             inputs=[
