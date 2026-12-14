@@ -2,7 +2,8 @@
 
 from comfy_api.latest import io
 
-from . import planning, score
+from . import score
+from .comfy_fork import nodes_ace as planning
 
 
 class AceMusicAdvancedScore(io.ComfyNode):

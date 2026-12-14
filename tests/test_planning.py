@@ -1,17 +1,14 @@
 """Check the ACE native ABC contract without loading a model."""
 
-import importlib.util
 import unittest
-from pathlib import Path
 
-spec = importlib.util.spec_from_file_location("acemusic_planning", Path(__file__).resolve().parents[1] / "planning.py")
-planning = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(planning)
+from comfy_fork import nodes_ace as planning
 
 
 class RecordingClip:
     def __init__(self, decoded="<think>\nbpm: 120\n</think>\n<abc>\nX:1\n</abc>", tokens=None):
         self.decoded = decoded
+        self.cond_stage_model = object()
         self.tokens = dict(chat="chat", plan="", use_abc=True, abc="") if tokens is None else tokens
         self.calls = []
 
@@ -34,7 +31,7 @@ class PlanningTests(unittest.TestCase):
         abc, plan = planning.generate_abc(clip, "jazz", "words", 42, planning.MAX_SEED, 64, "bpm: 120")
         self.assertEqual((abc, plan), ("X:1\n", "bpm: 120"))
         self.assertEqual(clip.calls, [
-            ("tokenize", "jazz", dict(lyrics="words", duration=42, seed=planning.MAX_SEED, plan="bpm: 120")),
+            ("tokenize", "jazz", dict(lyrics="words", duration=42, seed=planning.MAX_SEED, plan="bpm: 120", sampling=planning.flash_sampling({}, "abc", "plan"), loop_depth=2)),
             ("generate", clip.tokens, dict(max_length=64, seed=planning.MAX_SEED, temperature=0.7,
                                            top_k=30, top_p=0.9, repetition_penalty=1.005)),
             ("decode", [123], dict(skip_special_tokens=False)),

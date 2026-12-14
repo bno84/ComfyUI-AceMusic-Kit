@@ -8,7 +8,7 @@ Keep the packs installable together. Include `AceMusic` in new bno84 node and ex
 ## Compatibility checks
 
 - `score_nodes.py` exposes generation and offline reuse. `score.py` checks
-  the written bars. `planning.py` handles the ACE Music Flash plan and ABC
+  the written bars. `comfy_fork/nodes_ace.py` handles the ACE Music Flash plan and ABC
   envelope. YuE2 token-prefix continuation has no direct equivalent here.
 - `bundle.py`, `saved_score.py` and `flac_tags.py` store the generated ABC and
   YAML plan together. `history.py` reads ACE Music and YuE2 score metadata,

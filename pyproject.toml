@@ -2,9 +2,9 @@
 name = "comfyui-acemusic-kit"
 description = "ComfyUI helpers for ACE Music V1 Flash."
 version = "0.1.0"
-license = "MIT"
+license = "GPL-3.0-only AND MIT"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = ["PyYAML"]
 
 [project.urls]
 Repository = "https://github.com/bno84/ComfyUI-AceMusic-Kit"

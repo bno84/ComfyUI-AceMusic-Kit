@@ -95,3 +95,17 @@ Run `python3 -m unittest discover -s tests` and `node --test tests/*.mjs`.
 With ComfyUI's dependencies installed, run
 `PYTHONPATH=/path/to/ComfyUI python3 .github/scripts/bundle_smoke.py`
 to test native FLAC saving. See [porting notes](PORTING.md) for remaining work.
+
+## ACE generation backend
+
+Advanced Score uses the Python fork in [comfy_fork](comfy_fork). Its
+[entry points](comfy_fork/nodes_ace.py) can generate a YAML plan alone,
+generate ABC from a supplied or fresh plan, and produce music conditioning.
+A supplied plan skips plan sampling. The duration input still overrides
+the YAML duration. Plan-only and conditioning calls are Python APIs.
+Existing core nodes keep their original behavior.
+
+ComfyUI still provides the loader, tokenizer, model weights, token sampling
+and device management. Each forked file records its upstream revision and
+changes. The fork uses the [ComfyUI GPLv3 license](comfy_fork/LICENSE).
+The original kit code retains its [MIT notice](LICENSE).
