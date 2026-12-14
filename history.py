@@ -175,6 +175,8 @@ def lyrics_caption(prompt):
     for node in nodes:
         inputs = node.get("inputs", {})
         if node.get("class_type") == "bno84.AceMusicAdvancedPlan":
+            if inputs.get("plan_mode") == "use supplied plan":
+                continue
             inputs = {k.removeprefix("plan_mode."): v for k, v in inputs.items()}
         instrumental = inputs.get("instrumental") if isinstance(inputs.get("instrumental"), bool) else None
         prefix = "instrumental_" if instrumental and node.get("class_type") == "bno84.LyricsStyle" and "instrumental_lyrics" in inputs else ""
@@ -221,7 +223,11 @@ def first_seed(prompt):
         return SEED_ORDER.index(kind) if kind in SEED_ORDER else len(SEED_ORDER)
 
     for _, node in sorted(prompt.items(), key=order):
-        names = ("plan_mode.seed",) if node.get("class_type") == "bno84.AceMusicAdvancedPlan" else SEED_INPUTS
+        names = SEED_INPUTS
+        if node.get("class_type") == "bno84.AceMusicAdvancedPlan":
+            if node.get("inputs", {}).get("plan_mode") == "use supplied plan":
+                continue
+            names = ("seed", "plan_mode.seed")
         for name in names:
             if name in node.get("inputs", {}):
                 seed = root(node["inputs"][name])

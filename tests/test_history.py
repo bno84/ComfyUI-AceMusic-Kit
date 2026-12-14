@@ -398,7 +398,10 @@ class AdvancedPlanHistoryTests(unittest.TestCase):
         }
         self.assertEqual(history.first_seed(prompt), 42)
         self.assertEqual(history.lyrics_caption(prompt)["caption"], "jazz")
-        prompt["2"]["inputs"] = {"plan_mode": "use supplied plan", "plan_mode.plan": "bpm: 123"}
+        prompt["2"]["inputs"] = {"plan_mode": "generate", "seed": 17, "caption": "pop"}
+        self.assertEqual(history.first_seed(prompt), 17)
+        prompt["2"]["inputs"].update(plan_mode="use supplied plan", plan="bpm: 123")
+        self.assertEqual(history.lyrics_caption(prompt)["caption"], "")
         self.assertEqual(history.first_seed(prompt), 12)
 
 

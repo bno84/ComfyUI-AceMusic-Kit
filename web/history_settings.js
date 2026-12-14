@@ -37,6 +37,7 @@ export function runSettings(prompt, detail = {}) {
   const settings = [];
   for (const [id, node] of Object.entries(prompt ?? {})) {
     const type = node.class_type;
+    if (type === "bno84.AceMusicAdvancedPlan" && node.inputs?.plan_mode === "use supplied plan") continue;
     const stage = STAGES.get(type);
     if (!stage || (type.startsWith("KSampler") && !aceConditioning(prompt, node.inputs?.positive))) continue;
     for (const name of Object.keys(node.inputs ?? {})) {

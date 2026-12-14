@@ -344,3 +344,11 @@ test("standalone plan controls have a separate history stage and keep dynamic wi
     ["Plan", "sampling", "plan_mode.loop_depth"],
   ]);
 });
+
+test("supplied plans ignore wired generation controls in history", () => {
+  const inputs = {plan_mode: "generate", seed: 33, caption: "pop"};
+  const prompt = {1: {class_type: "bno84.AceMusicAdvancedPlan", inputs}};
+  assert.deepEqual(settings.runSettings(prompt).map(item => item.name), ["seed", "caption"]);
+  inputs.plan_mode = "use supplied plan";
+  assert.deepEqual(settings.runSettings(prompt), []);
+});

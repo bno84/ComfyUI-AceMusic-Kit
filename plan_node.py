@@ -16,40 +16,40 @@ class AceMusicAdvancedPlan(io.ComfyNode):
             category="audio/ACE Music",
             description="Generate YAML without ABC, or pass through an existing plan unchanged.",
             inputs=[
-                io.DynamicCombo.Input("plan_mode", display_name="Plan mode", options=[
-                    io.DynamicCombo.Option("generate", [
-                        io.Clip.Input("clip"),
-                        io.String.Input("caption", default="", multiline=True, dynamic_prompts=False),
-                        io.String.Input("lyrics", default="", multiline=True, dynamic_prompts=False),
-                        io.Float.Input("duration", default=30, min=0.08, max=600, step=0.04),
-                        io.Int.Input("seed", default=0, min=0, max=planning.MAX_SEED, control_after_generate=True),
-                        io.Float.Input("plan_temperature", default=defaults.temperature, min=0.05, max=2, step=0.05),
-                        io.Int.Input("plan_top_k", default=defaults.top_k, min=1, max=1000),
-                        io.Float.Input("plan_top_p", default=defaults.top_p, min=0.01, max=1, step=0.01),
-                        io.Float.Input("plan_repetition_penalty", default=defaults.repetition_penalty,
-                                       min=1, max=2, step=0.005),
-                        io.Int.Input("plan_penalty_window", default=defaults.penalty_window, min=0, max=100,
-                                     tooltip="Recent tokens checked for repetition. Zero disables the penalty."),
-                        io.Int.Input("loop_depth", default=2, min=1, max=20),
-                    ]),
-                    io.DynamicCombo.Option("use supplied plan", [
-                        io.String.Input("plan", default="", multiline=True, dynamic_prompts=False,
-                                        placeholder="Paste or connect a YAML plan"),
-                    ]),
-                ]),
+                io.Clip.Input("clip", optional=True, lazy=True),
+                io.String.Input("caption", optional=True, force_input=True, lazy=True),
+                io.String.Input("lyrics", optional=True, force_input=True, lazy=True),
+                io.Combo.Input("plan_mode", display_name="Plan mode", options=["generate", "use supplied plan"]),
+                io.Float.Input("duration", lazy=True, default=30, min=0.08, max=600, step=0.04),
+                io.Int.Input("seed", lazy=True, default=0, min=0, max=planning.MAX_SEED, control_after_generate=True),
+                io.Float.Input("plan_temperature", lazy=True, default=defaults.temperature, min=0.05, max=2, step=0.05),
+                io.Int.Input("plan_top_k", lazy=True, default=defaults.top_k, min=1, max=1000),
+                io.Float.Input("plan_top_p", lazy=True, default=defaults.top_p, min=0.01, max=1, step=0.01),
+                io.Float.Input("plan_repetition_penalty", lazy=True, default=defaults.repetition_penalty,
+                               min=1, max=2, step=0.005),
+                io.Int.Input("plan_penalty_window", lazy=True, default=defaults.penalty_window, min=0, max=100,
+                             tooltip="Recent tokens checked for repetition. Zero disables the penalty."),
+                io.Int.Input("loop_depth", lazy=True, default=2, min=1, max=20),
+                io.String.Input("plan", default="", multiline=True, dynamic_prompts=False, lazy=True,
+                                optional=True, placeholder="Paste or connect a YAML plan"),
             ],
             outputs=[io.String.Output("plan", display_name="Plan")],
         )
 
     @classmethod
-    def execute(cls, plan_mode):
-        inputs = dict(plan_mode)
-        mode = inputs.pop("plan_mode")
-        if mode == "generate":
-            return io.NodeOutput(planning.generate_plan(**inputs))
-        if mode != "use supplied plan":
+    def check_lazy_status(cls, plan_mode, **inputs):
+        # Only linked, unevaluated inputs arrive as None. Leave the other branch idle.
+        supplied = plan_mode == "use supplied plan"
+        return [name for name, value in inputs.items() if value is None and (name == "plan") == supplied]
+
+    @classmethod
+    def execute(cls, plan_mode, clip=None, caption="", lyrics="", plan="", **settings):
+        if plan_mode == "generate":
+            if clip is None:
+                raise ValueError("Connect an ACE Music Flash CLIP to generate a plan.")
+            return io.NodeOutput(planning.generate_plan(clip, caption, lyrics, **settings))
+        if plan_mode != "use supplied plan":
             raise ValueError("Unknown ACE Music plan mode.")
-        plan = inputs.get("plan", "")
         body = plan.strip().removeprefix("<think>").removesuffix("</think>").strip()
         try:
             mapping = yaml.safe_load(body)

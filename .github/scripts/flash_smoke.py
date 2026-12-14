@@ -23,11 +23,19 @@ from flash_test_pack.plan_node import AceMusicAdvancedPlan
 
 
 def run_plan(mode, **inputs):
-    live = {"plan_mode": mode, **{"plan_mode." + k: v for k, v in inputs.items()}}
+    live = {"plan_mode": mode, **inputs}
     schema, _, data = _io.get_finalized_class_inputs(AceMusicAdvancedPlan.INPUT_TYPES(), live)
-    assert set(schema["required"]) == set(live)
+    assert schema["required"]["plan_mode"][0] == "COMBO"
+    for name in ("caption", "lyrics"):
+        assert schema["optional"][name][1]["forceInput"]
+    for name in ("clip", "caption", "lyrics", "plan", "duration", "seed"):
+        assert (schema["optional"] | schema["required"])[name][1]["lazy"]
     return AceMusicAdvancedPlan.execute(**_io.build_nested_inputs(live, data)).result[0]
 
+
+pending = dict(clip=None, caption=None, lyrics=None, plan=None, duration=None, seed=None)
+assert AceMusicAdvancedPlan.check_lazy_status("generate", **pending) == ["clip", "caption", "lyrics", "duration", "seed"]
+assert AceMusicAdvancedPlan.check_lazy_status("use supplied plan", **pending) == ["plan"]
 
 
 class Codec:

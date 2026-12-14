@@ -41,6 +41,8 @@ reference fields first. If several targets exist, choose one from the menu.
 
 **ACE Music Advanced Plan** outputs one YAML string. Choose **generate**
 to connect the core ACE Music Flash CLIP, caption, lyrics, duration and seed.
+Caption and lyrics are text sockets. Switching modes keeps connections in place
+and evaluates only the inputs for the selected mode.
 Adjust temperature, top-k, top-p, repetition penalty, penalty window and
 loop depth here. This stage stops before ABC generation.
 
