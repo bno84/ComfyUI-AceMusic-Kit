@@ -9,6 +9,8 @@ from typing import NamedTuple
 
 import yaml
 
+from . import plan_fields
+
 
 INSTRUCTION = "Generate audio semantic tokens based on the given conditions:"
 FRAMES_PER_SECOND = 25
@@ -102,6 +104,20 @@ class FlashStages:
                  repetition_penalty=1.005, seed=None, **kwargs):
         if seed is not None:
             tokens = dict(tokens, seed=seed)
+        if self.plan_only and "plan_fields" in tokens:
+            for attempt in range(5):
+                stage_seed = tokens["seed"] + attempt * 1_000_003
+
+                def continuation(prefix):
+                    ids = self._run_stage(tokens, tokens["chat"] + prefix, "plan", 1024, stage_seed)
+                    return tokens["tokenizer"].lm.decode(ids, skip_special_tokens=False)
+
+                try:
+                    body = plan_fields.sample(tokens["plan_fields"], continuation)
+                    return tokens["tokenizer"].lm.encode(body, add_special_tokens=False).ids
+                except (ValueError, yaml.YAMLError):
+                    if attempt == 4:
+                        raise
         plan, _ = self._plan(tokens)
         if self.plan_only:
             return tokens["tokenizer"].lm.encode(plan, add_special_tokens=False).ids

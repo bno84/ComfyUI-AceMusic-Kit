@@ -615,12 +615,12 @@ class SongHistoryPanel {
     const apply = ({node}) => {
       try {
         useReference(node, abc, plan);
-        this.message("Loaded ABC and plan in Advanced Score.");
+        this.message("Loaded reference score.");
       } catch (error) { this.message(error.message, true); }
     };
     if (targets.length === 1) return apply(targets[0]);
     new globalThis.LiteGraph.ContextMenu(targets.map(target => ({
-      content: `${target.node.title || "ACE Music Advanced Score"} · ${target.id}`,
+      content: `${target.node.title || "ACE Music score"} · ${target.id}`,
       callback: () => apply(target),
     })), {event, title: "Send to"});
   }
@@ -678,7 +678,7 @@ class SongHistoryPanel {
     const use = button(targets.length > 1 ? "Use as reference…" : "Use as reference", (event) => this.useAsReference(event, this.slice.abc), "primary");
     use.disabled = !ready || !targets.length;
     use.title = targets.length ? "Load the selected ABC as the reference; keep generation settings."
-      : "Add an ACE Music Advanced Score node to the workflow.";
+      : "Add ACE Music Plan + Score or Advanced Score to the workflow.";
     items.push(use);
     if (!whole && detail.plan) items.push(element("div", "h-warn", "The YAML plan still describes the full song."));
     if (this.slice?.error) items.push(element("div", "h-warn", `⚠ ${this.slice.error}`));

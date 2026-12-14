@@ -1,6 +1,7 @@
 // Use compiled IDs so a primitive in a subgraph is still addressable.
 // Only follow known pass-throughs. A computed input belongs to its upstream node.
 const STAGES = new Map([
+  ["bno84.AceMusicPlanOnly", "Plan"], ["bno84.AceMusicPlanScore", "Planning"],
   ["bno84.AceMusicAdvancedPlan", "Plan"],
   ["AceMusicFlashGenerateABC", "Planning"], ["bno84.AceMusicAdvancedScore", "Planning"],
   ["TextEncodeAceMusicFlash", "Encoding"], ["SampleAceMusicFlash", "Sampling"],

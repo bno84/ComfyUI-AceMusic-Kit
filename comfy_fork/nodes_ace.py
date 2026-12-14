@@ -49,11 +49,13 @@ def _tokens(clip, caption, lyrics, duration, seed, plan, **options):
     return tokens
 
 
-def generate_plan(clip, caption, lyrics, duration, seed, *, loop_depth=2, **widgets):
+def generate_plan(clip, caption, lyrics, duration, seed, *, loop_depth=2, plan_fields=None, **widgets):
     """Sample YAML without spending tokens on a score."""
     _validate(clip, duration, seed)
     tokens = _tokens(clip, caption, lyrics, duration, seed, "",
                      sampling=flash_sampling(widgets, "plan"), loop_depth=loop_depth)
+    if plan_fields is not None:
+        tokens["plan_fields"] = dict(plan_fields, duration=duration)
     ids = _view(clip, plan_only=True).generate(tokens, seed=seed)
     plan = clip.decode(ids, skip_special_tokens=False)
     return plan.removeprefix("<think>").removesuffix("</think>").strip()

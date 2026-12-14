@@ -56,6 +56,7 @@ jobs:
         run: >
           python pack/.github/scripts/comfyui_smoke.py comfyui
           --pack ComfyUI-AceMusic-Kit --cnr-id comfyui-acemusic-kit
+          --node bno84.AceMusicPlanOnly --node bno84.AceMusicPlanScore
           --node bno84.AceMusicPrompt --node bno84.AceMusicAdvancedPlan --node bno84.AceMusicAdvancedScore
           --node bno84.SaveAceMusicBundle --node bno84.EmbedAceMusicKitSong
           --node bno84.AceMusicSongHistory --route /acemusic-kit/history

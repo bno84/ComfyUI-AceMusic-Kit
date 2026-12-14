@@ -33,23 +33,45 @@ even when player tags are off.
 
 Expand **Embedded ABC** or **Embedded YAML plan** to read the saved text.
 **Show in ABC Preview** updates the workflow's ABC Preview and Timeline nodes.
-**Use as reference** loads both strings into ACE Music Advanced Score in
-reuse mode and resets the bar range to the whole score. Disconnect linked
-reference fields first. If several targets exist, choose one from the menu.
+**Use as reference** sends the ABC to Plan + Score with reference properties.
+Advanced Score also accepts the saved plan. Both reset the bar selection.
+Disconnect linked reference fields first. Choose a target if several exist.
 
-## Plan before generating ABC
+## Plan and compose
 
-**ACE Music Advanced Plan** outputs one YAML string. Choose **generate**
-to connect the core ACE Music Flash CLIP, caption, lyrics, duration and seed.
-Caption and lyrics are text sockets. Switching modes keeps connections in place
-and evaluates only the inputs for the selected mode.
-Adjust temperature, top-k, top-p, repetition penalty, penalty window and
-loop depth here. This stage stops before ABC generation.
+**ACE Music Plan Only** takes an ACE Music Flash CLIP, caption, lyrics,
+duration and seed. It always generates a YAML plan and stops before ABC.
+Existing Advanced Plan nodes retain their old generation and passthrough modes.
 
-Choose **use supplied plan** to paste or connect an existing YAML mapping.
-The node preserves comments and formatting and needs no model in this mode.
-Connect its output to Advanced Score's plan input. Keep duration consistent
-across stages and save the plan returned by the score stage.
+**ACE Music Plan + Score** returns ABC, the plan, duration and a report.
+Connect the first three to Generate Music with supplied plan and ABC enabled.
+Share caption and lyrics with the music node. Choose a score source.
+
+- **generate** writes the plan first, then composes ABC from that exact plan.
+- **reuse** takes pasted or linked ABC. Select inclusive bars before planning.
+- **transcribe** takes one AUDIO and a SheetSage2 AUDIO_ENCODER from Audio
+  Encoder Loader. Full includes chords. Melody leaves the harmony open.
+  Select bars as for reuse. Save or reuse the resulting ABC to skip transcription.
+
+Choose **input** for a fixed duration, **audio** for the whole recording, or
+**selected bars** for a written estimate from grouped ABC. The estimate uses
+the original score tempo and full bar lengths. It can differ from playback.
+
+**Score properties** controls the starting values.
+
+- **generated** lets Flash fill open fields.
+- **reference** takes quarter-note BPM, key and beats per bar from the start
+  of the selected ABC. Flash fills missing values, including language.
+- **locked** requires BPM, key (such as F# minor), beats per bar and language
+  (such as en or zxx). With a fixed caption, reference ABC needs no CLIP.
+
+Zero or blank inherits a value. Individual entries override the chosen source
+in the plan and leave the ABC intact. **Plan caption** independently generates
+a description, reuses the prompt or takes custom text. The planner writes
+bpm, caption, duration, keyscale, language and timesignature in that order.
+Each generated field sees all earlier overrides. For example, a generated
+caption sees the chosen BPM. Key and metre follow the caption.
+Expand advanced settings for separate plan and ABC sampling controls.
 
 ## Reuse or select bars
 
@@ -68,8 +90,8 @@ Native ACE runs without a saved score and YuE2 score exports also appear.
 
 - Click a section or drag across the score to select groups of bars. Preview,
   copy or play from near the selection. **Use as reference** sends the selected
-  ABC and the original full-song YAML to ACE Music Advanced Score. Review the
-  plan after a cut. The selection never rewrites the saved file.
+  ABC to Plan + Score. Advanced Score also receives the original full-song
+  YAML, which may need editing after a cut. The selection never rewrites the saved file.
 - Expand the text sections to read or copy the raw plan, ABC, caption and
   lyrics. **Open song workflow** loads the embedded graph in a separate tab.
 - Restore seeds, text, duration or sampling individually. **Restore settings**

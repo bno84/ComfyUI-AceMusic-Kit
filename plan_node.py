@@ -13,7 +13,7 @@ class AceMusicAdvancedPlan(io.ComfyNode):
         return io.Schema(
             node_id="bno84.AceMusicAdvancedPlan",
             display_name="ACE Music Advanced Plan",
-            is_experimental=True,
+            is_deprecated=True,
             category="audio/ACE Music",
             description="Generate YAML without ABC, or pass through an existing plan unchanged.",
             inputs=[
