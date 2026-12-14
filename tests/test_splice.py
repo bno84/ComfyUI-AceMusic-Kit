@@ -18,7 +18,7 @@ V: Ins clef=treble name="Ins Melody" snm="Inst."
 K:Em
 """
 
-# Native layout: a section label starts a group, groups hold up to four bars,
+# ACE Music Flash and YuE2 layout: a section label starts a group, groups hold up to four bars,
 # and a key change is repeated in every voice block.
 NATIVE = HEADER + """% intro
 V: Vocal
@@ -80,6 +80,21 @@ class ParseWriteTests(unittest.TestCase):
 
 
 class CutJoinTests(unittest.TestCase):
+    def test_cut_keeps_implicit_note_unit_when_initial_meter_changes(self):
+        header = HEADER.replace("L:1/16\n", "").replace("M:4/4\n", "")
+        abc = header + "V: Vocal\ne8|\nV: Ins\nZ|\nV: Vocal\nM:2/4\ne4|\nV: Ins\nM:2/4\nZ|\n"
+        part, _ = splice.cut(splice.parse(abc), 1, 2)
+        written = splice.write(part)
+        self.assertIn("M:2/4\nL:1/8\n", written)
+        self.assertEqual(splice.note_unit(splice.parse(written)), splice.note_unit(splice.parse(abc)))
+
+    def test_join_rejects_incompatible_implicit_note_units(self):
+        header = HEADER.replace("L:1/16\n", "")
+        lead = splice.parse(header + "V: Vocal\ne8|\nV: Ins\nZ|\n")
+        fragment = splice.parse(header.replace("M:4/4", "M:2/4") + "V: Vocal\ne8|\nV: Ins\nZ|\n")
+        with self.assertRaisesRegex(splice.ScoreError, "Note units differ"):
+            splice.join(lead, fragment)
+
     def test_cuts_inside_a_group_and_carries_the_section_and_state(self):
         part, warnings = splice.cut(splice.parse(NATIVE), 8, 11)
         self.assertEqual(warnings, [])

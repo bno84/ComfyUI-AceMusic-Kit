@@ -117,6 +117,15 @@ class WorkflowTests(unittest.TestCase):
             ("bno84.AceMusicOptionalLoraFile", "loras", LORA, "Instrumental LoRA"),
         ])
 
+    def test_mixed_workflow_keeps_defaults_scoped_to_the_node_type(self):
+        models = model_files.workflow_models({"nodes": [
+            described("bno84.CheckpointFile", "yue2.safetensors", "checkpoints"),
+            described("bno84.AceMusicCheckpointFile", "flash.safetensors", "checkpoints"),
+        ]})
+        for node, expected in [("bno84.CheckpointFile", "yue2.safetensors"),
+                               ("bno84.AceMusicCheckpointFile", "flash.safetensors")]:
+            self.assertEqual(model_files.file_choices(node, [], False, models), [expected])
+
     def test_a_download_kept_in_the_details_still_describes_the_file(self):
         node = {"type": "bno84.AceMusicOptionalAudioEncoderFile", "properties": {"bno84.model": {
             "label": "Example encoder", "download": {"name": "s.safetensors", "url": "https://example.org/s", "directory": "audio_encoders"}}}}

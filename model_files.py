@@ -1,9 +1,10 @@
 """Model file lookup across subfolders, with details read from a workflow.
 
-A file node in the template describes its default file in two properties:
+YuE2 and ACE Music V1 Flash workflows can share the same model lookup.
+A file node describes its default file in two properties:
 ComfyUI's standard ``models`` entry (name, url, directory), which also drives
 ComfyUI's own download offer, and ``bno84.model`` (label, use, license).
-That template is the only place these details are written.
+Keep each workflow’s defaults separate, even when both use the same folder.
 
 Kept free of ComfyUI imports so it can be tested on its own.
 """

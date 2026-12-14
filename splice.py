@@ -1,16 +1,10 @@
-"""Bar-exact score surgery: cut, join and check YuE2 ABC scores.
+"""Cut and join grouped ABC scores from ACE Music Flash and YuE2.
 
-A YuE2 score is a header, then groups of one to four bars. Each group repeats
-a ``V:`` block for every voice, and a ``% label`` line before a group starts a
-section. The native writer starts a group early at a section, meter or key
-change, and repeats changed ``M:``/``K:`` fields in every voice block.
+Both models can write a header followed by groups of one to four bars.
+Each group repeats a V: block for each voice. A % label starts a section,
+and changed M:/K: fields are repeated in each voice block.
 
-This module parses a score into bars per voice, so it can cut at any bar and
-write the result back in that layout, and joins a generated opening before a
-reused fragment. YuE2 only continues a score from its start, so a fragment can
-sit at bar 13 only if bars 1 to 12 exist first.
-
-Kept free of ComfyUI imports so it can be tested on its own.
+This module edits the written bars without loading either model.
 """
 
 import re
@@ -97,7 +91,10 @@ def bar_units(text, unit):
         if match["note"]:
             length = Fraction(int(match["num"] or 1))
             if match["slashes"]:
-                length /= int(match["den"]) if match["den"] else 2 ** len(match["slashes"])
+                divisor = int(match["den"]) if match["den"] else 2 ** len(match["slashes"])
+                if divisor == 0:
+                    return None
+                length /= divisor
             total += length * unit
         elif match["bars"]:
             return None  # A whole-bar rest fills whatever the meter is.
@@ -105,7 +102,7 @@ def bar_units(text, unit):
 
 
 def parse(abc):
-    """Parse a YuE2 score. Raises ScoreError on notation it cannot cut safely."""
+    """Parse grouped ABC. Raise ScoreError on unsupported structure."""
     text = GLUED_FIELD.sub("|\n", (abc or "").replace("\r\n", "\n"))
     lines = text.split("\n")
     header, body = [], []
@@ -124,7 +121,10 @@ def parse(abc):
             continue
         name, value = match[1], match[2].strip()
         if name == "V" and value.split():
-            voices.append(value.split()[0])
+            voice = value.split()[0]
+            if voice in voices:
+                raise ScoreError(f"Voice {voice!r} is declared more than once in the header.")
+            voices.append(voice)
         elif name in STATE_FIELDS:
             state[name] = value
     if not voices:
@@ -206,8 +206,17 @@ def _header(score, state):
         if match and match[1] in STATE_FIELDS and state.get(match[1]):
             line = f"{match[1]}:{state[match[1]]}"
         lines.append(line)
-    if state.get("Q") and not any(FIELD.match(line) and line.startswith("Q:") for line in lines):
-        lines.insert(next(i for i, line in enumerate(lines) if line.startswith("K:")), f"Q:{state['Q']}")
+    fields = {line[:2] for line in lines}
+    additions = []
+    meter = state.get("M")
+    if meter and meter != "4/4" and "M:" not in fields:
+        additions.append(f"M:{meter}")
+    if meter and "L:" not in fields and _default_note_unit(meter) != note_unit(score):
+        additions.append(f"L:{note_unit(score)}")
+    if state.get("Q") and "Q:" not in fields:
+        additions.append(f"Q:{state['Q']}")
+    key_index = next(i for i, line in enumerate(lines) if line.startswith("K:"))
+    lines[key_index:key_index] = additions
     return lines
 
 
@@ -279,7 +288,7 @@ def cut(score, start, end):
     the section in effect there is repeated as its opening label. Returns the
     score and warnings about ties crossing either cut.
     """
-    aligned(score)
+    matching_states(score)
     if not 0 <= start < end <= score.length:
         raise ScoreError(f"Choose bars between 1 and {score.length}.")
     labels = {i - start: list(names) for i, names in score.labels.items() if start < i < end}
@@ -309,8 +318,8 @@ def join(lead, fragment):
     aligned(fragment)
     if lead.voices != fragment.voices:
         raise ScoreError(f"Voices differ: {', '.join(lead.voices)} and {', '.join(fragment.voices)}.")
-    if lead.field("L") != fragment.field("L"):
-        raise ScoreError(f"Note units differ (L:{lead.field('L')} and L:{fragment.field('L')}); "
+    if note_unit(lead) != note_unit(fragment):
+        raise ScoreError(f"Note units differ (L:{note_unit(lead)} and L:{note_unit(fragment)}); "
                          "cut both from scores with the same unit.")
     warnings = []
     for voice in lead.voices:
@@ -326,10 +335,13 @@ def join(lead, fragment):
     return Score(header=list(lead.header), voices=list(lead.voices), bars=bars, labels=labels), warnings
 
 
+def _default_note_unit(meter):
+    return Fraction(1, 8) if _fraction(meter, Fraction(1)) >= Fraction(3, 4) else Fraction(1, 16)
+
+
 def note_unit(score):
     """Resolve L:, using the initial meter for ABC's implicit note length."""
-    default = Fraction(1, 8) if _fraction(score.field("M"), Fraction(1)) >= Fraction(3, 4) else Fraction(1, 16)
-    return _fraction(score.field("L"), default)
+    return _fraction(score.field("L"), _default_note_unit(score.field("M")))
 
 
 def check(score):

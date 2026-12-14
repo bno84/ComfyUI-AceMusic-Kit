@@ -2,15 +2,48 @@
 
 **0.1.0 · Unreleased** — Helpers for ComfyUI's native ACE Music V1 Flash nodes.
 
-The first node, **ACE Music Caption + Lyrics**, passes both strings through unchanged.
-Connect its outputs to the matching inputs on `AceMusicFlashGenerateABC` and
-`TextEncodeAceMusicFlash` to edit the song prompt in one place.
+## Save a song with its plan
 
-For development, place this checkout in ComfyUI's `custom_nodes/` and restart
-ComfyUI. The pack has no extra Python dependencies. Use a ComfyUI build with
-ACE Music V1 Flash support. The initial CI pin is `6fe8a34635f2`.
+1. Use **ACE Music Caption + Lyrics** to share the same two strings between
+   **ACE Music Flash Generate ABC** and **ACE Music Flash Generate Music**.
+2. Connect Generate ABC's `abc` and `plan` outputs to Generate Music. Select
+   **use supplied plan** under **Plan mode** to expose the plan input.
+3. Connect those same two outputs and the final decoded audio to
+   **Save ACE Music FLAC + ABC + Plan**. Each FLAC in the batch gets both
+   strings. You can also save either one alone. The node returns the first file's path relative to ComfyUI's output folder.
 
-The workflow is still open. No template or model downloads are bundled.
-See [the porting notes](PORTING.md) for the remaining work.
+The saver records the YAML verbatim, including indentation, Unicode and line
+breaks. It writes `ACEMUSIC_PLAN` and `ACEMUSIC_ABC` Vorbis comments and
+copies both strings into the saved workflow when available. It requires
+metadata to be enabled. Only connect the plan used for the audio. A plan
+generated internally by Generate Music is unavailable to the saver.
 
-Run the standalone checks with `python3 -m unittest discover -s tests`.
+## Reuse or select bars
+
+**ACE Music Advanced Score** accepts a supplied ABC score and plan in
+**reuse** mode without loading a model. It can select an inclusive bar range
+from grouped YuE2 or ACE Music Flash notation. The plan stays unchanged, so
+review its duration and structure after cutting bars. **Generate** mode
+requires an ACE Music Flash CLIP and produces a fresh score and plan.
+
+## Restore a song's plan
+
+Enter the relative path (for example `audio/acemusic/song_00001.flac`) in
+**Load ACE Music ABC + Plan from FLAC**. Connect its `abc` and `plan` outputs
+to Generate Music with **use supplied plan** selected. The loader reads
+the FLAC directly, without running a model or needing a sidecar file.
+
+YuE2-Kit FLACs with embedded ABC also work. Their plan output is empty.
+An ordinary Save Audio file containing only links to generated outputs
+cannot recover those strings.
+
+## Development
+
+Place this checkout in ComfyUI's `custom_nodes/` and restart ComfyUI.
+Use a build with ACE Music V1 Flash support. CI pins `6fe8a34635f2`.
+There are no extra Python dependencies or bundled workflows.
+
+Run `python3 -m unittest discover -s tests` and `node --test tests/*.mjs`.
+With ComfyUI's dependencies installed, run
+`PYTHONPATH=/path/to/ComfyUI python3 .github/scripts/bundle_smoke.py`
+to test native FLAC saving. See [porting notes](PORTING.md) for remaining work.

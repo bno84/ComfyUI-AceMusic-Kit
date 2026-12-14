@@ -2,6 +2,9 @@
 
 from comfy_api.latest import ComfyExtension, io
 
+from .bundle import LoadAceMusicBundle, SaveAceMusicBundle
+from .score_nodes import SCORE_NODES
+
 
 class AceMusicPrompt(io.ComfyNode):
     @classmethod
@@ -28,7 +31,7 @@ class AceMusicPrompt(io.ComfyNode):
 
 class AceMusicKitExtension(ComfyExtension):
     async def get_node_list(self):
-        return [AceMusicPrompt]
+        return [AceMusicPrompt, SaveAceMusicBundle, LoadAceMusicBundle, *SCORE_NODES]
 
 
 async def comfy_entrypoint():

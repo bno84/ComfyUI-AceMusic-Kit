@@ -22,6 +22,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m unittest discover -s tests -v
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - run: node --test tests/*.mjs
 
   comfyui:
     name: Loads in ComfyUI (CPU)
@@ -41,10 +45,14 @@ jobs:
           pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
           pip install -r comfyui/requirements.txt
           cp -r pack comfyui/custom_nodes/ComfyUI-AceMusic-Kit
+      - name: Round-trip ABC and YAML through native FLAC saving
+        working-directory: pack
+        run: PYTHONPATH=../comfyui python .github/scripts/bundle_smoke.py
       - name: Start ComfyUI and check the pack
         run: >
           python pack/.github/scripts/comfyui_smoke.py comfyui
           --pack ComfyUI-AceMusic-Kit --cnr-id comfyui-acemusic-kit
-          --node bno84.AceMusicPrompt
+          --node bno84.AceMusicPrompt --node bno84.AceMusicAdvancedScore
+          --node bno84.SaveAceMusicBundle --node bno84.LoadAceMusicBundle
           --node AceMusicFlashGenerateABC --node TextEncodeAceMusicFlash
           --node EmptyAceMusicFlashLatentAudio --node SampleAceMusicFlash
