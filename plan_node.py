@@ -17,8 +17,8 @@ class AceMusicAdvancedPlan(io.ComfyNode):
             description="Generate YAML without ABC, or pass through an existing plan unchanged.",
             inputs=[
                 io.Clip.Input("clip", optional=True, lazy=True),
-                io.String.Input("caption", optional=True, force_input=True, lazy=True),
                 io.String.Input("lyrics", optional=True, force_input=True, lazy=True),
+                io.String.Input("caption", optional=True, force_input=True, lazy=True),
                 io.Combo.Input("plan_mode", display_name="Plan mode", options=["generate", "use supplied plan"]),
                 io.Float.Input("duration", lazy=True, default=30, min=0.08, max=600, step=0.04),
                 io.Int.Input("seed", lazy=True, default=0, min=0, max=planning.MAX_SEED, control_after_generate=True),
