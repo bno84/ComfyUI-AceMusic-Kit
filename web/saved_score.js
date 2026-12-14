@@ -6,7 +6,7 @@ const NODE = "bno84.SaveAceMusicBundle";
 const SAVED_ABC = "acemusic_abc";
 const PLAN = "acemusic_plan";
 const LABEL = "acemusic_label";
-const COMBO = "bno84.AceMusicPlanScore";
+const COMBO = "bno84.AceMusicAdvancedPlanner";
 const rootGraph = () => app.rootGraph ?? app.graph;
 
 export function nodesOfClass(root, type) {

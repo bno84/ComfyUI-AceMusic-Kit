@@ -85,7 +85,7 @@ test("player controls precede audioUI and leave YuE2 nodes alone", () => {
 
 test("reference selection resets the bar range in a nested graph", () => {
   const widgets = ["source", "abc", "properties", "start_bar", "end_bar"].map(name => ({name}));
-  const node = {id: 5, comfyClass: "bno84.AceMusicPlanScore", widgets};
+  const node = {id: 5, comfyClass: "bno84.AceMusicAdvancedPlanner", widgets};
   app.graph = {_nodes: [{id: 2, subgraph: {_nodes: [node]}}, {comfyClass: "bno84.YuE2AdvancedScore"}]};
   assert.deepEqual(saved.referenceTargets(app.graph), [{node, id: "2:5"}]);
   saved.useReference(node, "X:1");
@@ -335,7 +335,7 @@ test("saver orders new and saved sockets while keeping links on the same named f
 
 test("standalone plan controls have a separate history stage and keep dynamic widget names", () => {
   const values = settings.runSettings({
-    1: {class_type: "bno84.AceMusicAdvancedPlan", inputs: {
+    1: {class_type: "bno84.AceMusicGeneratePlanLegacy", inputs: {
       plan_mode: "generate", "plan_mode.seed": 42, "plan_mode.plan_top_k": 23, "plan_mode.loop_depth": 3,
     }},
   });
@@ -347,7 +347,7 @@ test("standalone plan controls have a separate history stage and keep dynamic wi
 
 test("supplied plans ignore wired generation controls in history", () => {
   const inputs = {plan_mode: "generate", seed: 33, caption: "pop"};
-  const prompt = {1: {class_type: "bno84.AceMusicAdvancedPlan", inputs}};
+  const prompt = {1: {class_type: "bno84.AceMusicGeneratePlanLegacy", inputs}};
   assert.deepEqual(settings.runSettings(prompt).map(item => item.name), ["seed", "caption"]);
   inputs.plan_mode = "use supplied plan";
   assert.deepEqual(settings.runSettings(prompt), []);
@@ -355,7 +355,7 @@ test("supplied plans ignore wired generation controls in history", () => {
 
 test("Advanced Planner takes selected ABC without the old song's plan", () => {
   const widgets = ["source", "abc", "properties", "start_bar", "end_bar", "bpm"].map(name => ({name, value: 95}));
-  const node = {id: 3, comfyClass: "bno84.AceMusicPlanScore", widgets};
+  const node = {id: 3, comfyClass: "bno84.AceMusicAdvancedPlanner", widgets};
   assert.deepEqual(saved.referenceTargets({_nodes: [node]}), [{node, id: "3"}]);
   saved.useReference(node, "K:Em");
   assert.deepEqual(widgets.map(w => w.value), ["reuse", "K:Em", "reference", 1, 0, 95]);

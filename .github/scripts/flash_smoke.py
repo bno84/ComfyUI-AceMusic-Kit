@@ -19,23 +19,23 @@ from types import ModuleType
 pack = ModuleType("flash_test_pack")
 pack.__path__ = [str(Path(__file__).resolve().parents[2])]
 sys.modules[pack.__name__] = pack
-from flash_test_pack.plan_node import AceMusicAdvancedPlan
+from flash_test_pack.plan_node import AceMusicGeneratePlanLegacy
 
 
 def run_plan(mode, **inputs):
     live = {"plan_mode": mode, **inputs}
-    schema, _, data = _io.get_finalized_class_inputs(AceMusicAdvancedPlan.INPUT_TYPES(), live)
+    schema, _, data = _io.get_finalized_class_inputs(AceMusicGeneratePlanLegacy.INPUT_TYPES(), live)
     assert schema["required"]["plan_mode"][0] == "COMBO"
     for name in ("caption", "lyrics"):
         assert schema["optional"][name][1]["forceInput"]
     for name in ("clip", "caption", "lyrics", "plan", "duration", "seed"):
         assert (schema["optional"] | schema["required"])[name][1]["lazy"]
-    return AceMusicAdvancedPlan.execute(**_io.build_nested_inputs(live, data)).result[0]
+    return AceMusicGeneratePlanLegacy.execute(**_io.build_nested_inputs(live, data)).result[0]
 
 
 pending = dict(clip=None, caption=None, lyrics=None, plan=None, duration=None, seed=None)
-assert AceMusicAdvancedPlan.check_lazy_status("generate", **pending) == ["clip", "caption", "lyrics", "duration", "seed"]
-assert AceMusicAdvancedPlan.check_lazy_status("use supplied plan", **pending) == ["plan"]
+assert AceMusicGeneratePlanLegacy.check_lazy_status("generate", **pending) == ["clip", "caption", "lyrics", "duration", "seed"]
+assert AceMusicGeneratePlanLegacy.check_lazy_status("use supplied plan", **pending) == ["plan"]
 
 
 class Codec:
@@ -95,13 +95,13 @@ assert calls[-1][:2] == ("music", 7) and abc in calls[-1][2]
 assert seconds == 3 / 25 and conditioning[0][1]["audio_codes"].tolist() == [[1, 2, 3]]
 assert len(calls) == 4 and clip.cond_stage_model is encoder
 
-from flash_test_pack.plan_score import AceMusicPlanOnly, AceMusicPlanScore
+from flash_test_pack.plan_score import AceMusicGeneratePlan, AceMusicAdvancedPlanner
 
-assert "plan_mode" not in AceMusicPlanOnly.INPUT_TYPES()["required"]
-assert "audio_encoder" in AceMusicPlanScore.INPUT_TYPES()["optional"]
+assert "plan_mode" not in AceMusicGeneratePlan.INPUT_TYPES()["required"]
+assert "audio_encoder" in AceMusicAdvancedPlanner.INPUT_TYPES()["optional"]
 responses = iter(["bpm: 93\ncaption: Blue\nduration: 55\n</think>",
                   "keyscale: D minor\nlanguage: en\ntimesignature: 4\n</think>"])
-result = AceMusicPlanOnly.execute(clip, 12, 4, caption="jazz", lyrics="hello", plan_temperature=0.6, plan_top_k=20,
+result = AceMusicGeneratePlan.execute(clip, 12, 4, caption="jazz", lyrics="hello", plan_temperature=0.6, plan_top_k=20,
                                   plan_top_p=0.8, plan_penalty_window=12, plan_repetition_penalty=1.1, loop_depth=3)
 assert calls[-1][2].endswith("<think>\nbpm: 93\ncaption: Blue\nduration: 12\n")
 assert result.result[0] == "bpm: 93\ncaption: Blue\nduration: 12\nkeyscale: D minor\nlanguage: en\ntimesignature: 4"

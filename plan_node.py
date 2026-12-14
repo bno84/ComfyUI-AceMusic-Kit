@@ -6,12 +6,12 @@ from comfy_api.latest import io
 from .comfy_fork import nodes_ace as planning
 
 
-class AceMusicAdvancedPlan(io.ComfyNode):
+class AceMusicGeneratePlanLegacy(io.ComfyNode):
     @classmethod
     def define_schema(cls):
         defaults = planning.SAMPLING_DEFAULTS["plan"]
         return io.Schema(
-            node_id="bno84.AceMusicAdvancedPlan",
+            node_id="bno84.AceMusicGeneratePlanLegacy",
             display_name="ACE Music Generate Plan (legacy)",
             is_deprecated=True,
             category="audio/ACE Music",

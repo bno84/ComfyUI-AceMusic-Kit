@@ -27,7 +27,7 @@ api.io = io
 with patch.dict(sys.modules, {"comfy_api.latest": api}):
     combo = importlib.import_module(package.__name__ + ".plan_score")
 fields = combo.plan_fields
-node = combo.AceMusicPlanScore
+node = combo.AceMusicAdvancedPlanner
 DEFAULTS = dict(source="reuse", abc=NATIVE, caption="jazz", lyrics="hello", duration=30, seed=12,
                 properties="reference", caption_mode="reuse prompt", bpm=0, keyscale="", timesignature=0,
                 language="en", plan_caption="", start_bar=1, end_bar=0, duration_source="input",
@@ -40,7 +40,7 @@ def run(**kwargs):
 
 class PlanScoreTests(unittest.TestCase):
     def test_schemas(self):
-        names = {field["name"] for field in combo.AceMusicPlanOnly.define_schema()["inputs"]}
+        names = {field["name"] for field in combo.AceMusicGeneratePlan.define_schema()["inputs"]}
         self.assertFalse({"plan", "plan_mode"} & names)
         with patch.object(io, "Audio", input_kind(), create=True), patch.object(io, "AudioEncoder", input_kind(), create=True):
             self.assertEqual([o["name"] for o in node.define_schema()["outputs"]], ["abc", "plan", "duration", "report"])

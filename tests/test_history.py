@@ -392,7 +392,7 @@ class AdvancedPlanHistoryTests(unittest.TestCase):
     def test_plan_seed_precedes_score_only_when_generated(self):
         prompt = {
             "1": {"class_type": "AceMusicFlashGenerateABC", "inputs": {"seed": 12}},
-            "2": {"class_type": "bno84.AceMusicAdvancedPlan", "inputs": {
+            "2": {"class_type": "bno84.AceMusicGeneratePlanLegacy", "inputs": {
                 "plan_mode": "generate", "plan_mode.seed": 42, "plan_mode.caption": "jazz", "plan_mode.lyrics": "hi",
             }},
         }

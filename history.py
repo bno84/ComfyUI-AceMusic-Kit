@@ -169,13 +169,13 @@ def lyrics_caption(prompt):
             return text(inputs.get(name), seen) if name else None
         return text(inputs.get("value"), seen)
 
-    preferred = ("bno84.AceMusicPrompt", "bno84.LyricsStyle", "TextEncodeAceMusicFlash", "AceMusicFlashGenerateABC", "bno84.AceMusicPlanScore", "bno84.AceMusicPlanOnly",
-                 "bno84.AceMusicAdvancedPlan")
+    preferred = ("bno84.AceMusicPrompt", "bno84.LyricsStyle", "TextEncodeAceMusicFlash", "AceMusicFlashGenerateABC", "bno84.AceMusicAdvancedPlanner", "bno84.AceMusicGeneratePlan",
+                 "bno84.AceMusicGeneratePlanLegacy")
     nodes = sorted(prompt.values(), key=lambda node: preferred.index(node.get("class_type"))
                    if node.get("class_type") in preferred else len(preferred))
     for node in nodes:
         inputs = node.get("inputs", {})
-        if node.get("class_type") == "bno84.AceMusicAdvancedPlan":
+        if node.get("class_type") == "bno84.AceMusicGeneratePlanLegacy":
             if inputs.get("plan_mode") == "use supplied plan":
                 continue
             inputs = {k.removeprefix("plan_mode."): v for k, v in inputs.items()}
@@ -194,7 +194,7 @@ def lyrics_caption(prompt):
 
 SEED_INPUTS = ("seed", "noise_seed")
 # A standalone plan can precede score generation.
-SEED_ORDER = ("bno84.AceMusicPlanOnly", "bno84.AceMusicPlanScore", "bno84.AceMusicAdvancedPlan", "AceMusicFlashGenerateABC", "bno84.YuE2AdvancedScore", "YuE2GenerateABC",
+SEED_ORDER = ("bno84.AceMusicGeneratePlan", "bno84.AceMusicAdvancedPlanner", "bno84.AceMusicGeneratePlanLegacy", "AceMusicFlashGenerateABC", "bno84.YuE2AdvancedScore", "YuE2GenerateABC",
               "bno84.YuE2ExtendABC", "SampleAceMusicFlash", "YuE2GenerateMusic")
 
 
@@ -225,7 +225,7 @@ def first_seed(prompt):
 
     for _, node in sorted(prompt.items(), key=order):
         names = SEED_INPUTS
-        if node.get("class_type") == "bno84.AceMusicAdvancedPlan":
+        if node.get("class_type") == "bno84.AceMusicGeneratePlanLegacy":
             if node.get("inputs", {}).get("plan_mode") == "use supplied plan":
                 continue
             names = ("seed", "plan_mode.seed")
