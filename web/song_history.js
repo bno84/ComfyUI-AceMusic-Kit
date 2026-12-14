@@ -610,11 +610,10 @@ class SongHistoryPanel {
 
 
   useAsReference(event, abc) {
-    const plan = this.details.get(this.open)?.plan ?? "";
     const targets = referenceTargets(rootGraph());
     const apply = ({node}) => {
       try {
-        useReference(node, abc, plan);
+        useReference(node, abc);
         this.message("Loaded reference score.");
       } catch (error) { this.message(error.message, true); }
     };
@@ -678,7 +677,7 @@ class SongHistoryPanel {
     const use = button(targets.length > 1 ? "Use as reference…" : "Use as reference", (event) => this.useAsReference(event, this.slice.abc), "primary");
     use.disabled = !ready || !targets.length;
     use.title = targets.length ? "Load the selected ABC as the reference; keep generation settings."
-      : "Add ACE Music Plan + Score or Advanced Score to the workflow.";
+      : "Add ACE Music Plan + Score to the workflow.";
     items.push(use);
     if (!whole && detail.plan) items.push(element("div", "h-warn", "The YAML plan still describes the full song."));
     if (this.slice?.error) items.push(element("div", "h-warn", `⚠ ${this.slice.error}`));

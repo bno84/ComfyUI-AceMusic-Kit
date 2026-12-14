@@ -2,15 +2,28 @@
 
 import importlib
 import sys
+import types
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 import yaml
 
-from test_score import api, input_kind, io, package
+from test_score_core import package
 from test_splice import NATIVE
 
+
+def input_kind():
+    return types.SimpleNamespace(Input=lambda name, **options: dict(name=name, **options),
+                                 Output=lambda name, **options: dict(name=name, **options))
+
+
+io = types.SimpleNamespace(
+    ComfyNode=object, Schema=lambda **options: options, NodeOutput=lambda *values: values,
+    Clip=input_kind(), Combo=input_kind(), String=input_kind(), Float=input_kind(), Int=input_kind(),
+)
+api = types.ModuleType("comfy_api.latest")
+api.io = io
 with patch.dict(sys.modules, {"comfy_api.latest": api}):
     combo = importlib.import_module(package.__name__ + ".plan_score")
 fields = combo.plan_fields

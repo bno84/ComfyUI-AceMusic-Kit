@@ -3,7 +3,7 @@
 const STAGES = new Map([
   ["bno84.AceMusicPlanOnly", "Plan"], ["bno84.AceMusicPlanScore", "Planning"],
   ["bno84.AceMusicAdvancedPlan", "Plan"],
-  ["AceMusicFlashGenerateABC", "Planning"], ["bno84.AceMusicAdvancedScore", "Planning"],
+  ["AceMusicFlashGenerateABC", "Planning"],
   ["TextEncodeAceMusicFlash", "Encoding"], ["SampleAceMusicFlash", "Sampling"],
   ["KSampler", "Sampling"], ["KSamplerAdvanced", "Sampling"],
 ]);

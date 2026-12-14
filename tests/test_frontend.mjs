@@ -83,15 +83,15 @@ test("player controls precede audioUI and leave YuE2 nodes alone", () => {
   assert.deepEqual(data.input_order.optional, ["plan"]);
 });
 
-test("reference selection restores the whole score and plan in a nested graph", () => {
-  const widgets = ["source", "abc", "plan", "start_bar", "end_bar"].map(name => ({name}));
-  const node = {id: 5, comfyClass: "bno84.AceMusicAdvancedScore", widgets};
+test("reference selection resets the bar range in a nested graph", () => {
+  const widgets = ["source", "abc", "properties", "start_bar", "end_bar"].map(name => ({name}));
+  const node = {id: 5, comfyClass: "bno84.AceMusicPlanScore", widgets};
   app.graph = {_nodes: [{id: 2, subgraph: {_nodes: [node]}}, {comfyClass: "bno84.YuE2AdvancedScore"}]};
   assert.deepEqual(saved.referenceTargets(app.graph), [{node, id: "2:5"}]);
-  saved.useReference(node, "X:1", "bpm: 120\n");
-  assert.deepEqual(widgets.map(w => w.value), ["reuse", "X:1", "bpm: 120\n", 1, 0]);
-  node.inputs = [{name: "plan", link: 0}];
-  assert.throws(() => saved.useReference(node, "new", ""), /linked plan/);
+  saved.useReference(node, "X:1");
+  assert.deepEqual(widgets.map(w => w.value), ["reuse", "X:1", "reference", 1, 0]);
+  node.inputs = [{name: "properties", link: 0}];
+  assert.throws(() => saved.useReference(node, "new"), /linked properties/);
   assert.equal(widgets[1].value, "X:1");
 });
 
@@ -357,6 +357,6 @@ test("Plan + Score takes selected ABC without the old song's plan", () => {
   const widgets = ["source", "abc", "properties", "start_bar", "end_bar", "bpm"].map(name => ({name, value: 95}));
   const node = {id: 3, comfyClass: "bno84.AceMusicPlanScore", widgets};
   assert.deepEqual(saved.referenceTargets({_nodes: [node]}), [{node, id: "3"}]);
-  saved.useReference(node, "K:Em", "bpm: 120");
+  saved.useReference(node, "K:Em");
   assert.deepEqual(widgets.map(w => w.value), ["reuse", "K:Em", "reference", 1, 0, 95]);
 });

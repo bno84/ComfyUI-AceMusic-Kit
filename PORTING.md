@@ -7,7 +7,7 @@ Keep the packs installable together. Include `AceMusic` in new bno84 node and ex
 
 ## Compatibility checks
 
-- `score_nodes.py` exposes generation and offline reuse. `score.py` checks
+- `plan_score.py` exposes generation and offline reuse. `score.py` checks
   the written bars. `comfy_fork/nodes_ace.py` handles the ACE Music Flash plan and ABC
   envelope. YuE2 token-prefix continuation has no direct equivalent here.
 - `bundle.py`, `saved_score.py` and `flac_tags.py` store the generated ABC and
@@ -37,8 +37,6 @@ Keep the packs installable together. Include `AceMusic` in new bno84 node and ex
   `SampleAceMusicFlash` takes model, conditioning, seed, sampler and steps.
 - Check more scores against the two-voice fixtures in `tests/test_splice.py`. Compare
   headers, rests, grouping and section markers when testing bar edits.
-  Review Advanced Score separately. Investigate generating a plan as a
-  separate stage and locking selected fields before generating ABC.
 - Keep the core checkpoint loader. There is one model and no optional LoRAs.
   Check whether SheetSage2 transcription can be reused before deciding
   whether any optional audio encoder controls are needed.

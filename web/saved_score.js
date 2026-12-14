@@ -7,7 +7,6 @@ const SAVED_ABC = "acemusic_abc";
 const PLAN = "acemusic_plan";
 const LABEL = "acemusic_label";
 const COMBO = "bno84.AceMusicPlanScore";
-const SCORE = "bno84.AceMusicAdvancedScore";
 const rootGraph = () => app.rootGraph ?? app.graph;
 
 export function nodesOfClass(root, type) {
@@ -31,7 +30,7 @@ export function referenceTargets(root) {
     const seen = new Set(ancestors).add(graph);
     for (const node of graph._nodes ?? []) {
       const id = [...path, String(node.id)].join(":");
-      if ([SCORE, COMBO].includes(node.comfyClass ?? node.type)) found.push({ id, node });
+      if ((node.comfyClass ?? node.type) === COMBO) found.push({ id, node });
       if (node.subgraph) visit(node.subgraph, [...path, String(node.id)], seen);
     }
   }
@@ -56,10 +55,8 @@ export async function showScore(views, abc) {
   if (failed) throw failed.reason;
 }
 
-export function useReference(node, abc, plan) {
-  const values = (node.comfyClass ?? node.type) === COMBO
-    ? {source: "reuse", abc, properties: "reference", start_bar: 1, end_bar: 0}
-    : {source: "reuse", abc, plan, start_bar: 1, end_bar: 0};
+export function useReference(node, abc) {
+  const values = {source: "reuse", abc, properties: "reference", start_bar: 1, end_bar: 0};
   const widgets = Object.keys(values).map(name => {
     if (node.inputs?.some(input => input.name === name && input.link != null)) {
       throw new Error(`Disconnect the linked ${name} input before loading a reference.`);
@@ -145,7 +142,7 @@ export class SavedScorePanel {
     this.preview = button("Show in ABC Preview", () => this.show());
     this.preview.title = "Show the saved score in ABC Preview and ABC Timeline.";
     this.use = button("Use as reference", (event) => this.useAsReference(event), "primary");
-    this.use.title = "Send the saved ABC to Plan + Score or restore ABC and plan in Advanced Score.";
+    this.use.title = "Send the saved ABC to Plan + Score.";
     this.toggle = button("", () => this.setExpanded(SAVED_ABC), "s-disclosure");
     this.toggle.append(chevron(), "Embedded ABC");
     this.toggle.title = "Show the raw ABC text, read-only.";
@@ -237,12 +234,11 @@ export class SavedScorePanel {
 
   useAsReference(event) {
     const abc = this.abc;
-    const plan = this.node.properties?.[PLAN] || "";
     const targets = referenceTargets(rootGraph());
-    if (!targets.length) return this.message("Add ACE Music Plan + Score or Advanced Score to the workflow.", true);
+    if (!targets.length) return this.message("Add ACE Music Plan + Score to the workflow.", true);
     const apply = ({node}) => {
       try {
-        useReference(node, abc, plan);
+        useReference(node, abc);
         this.message("Loaded reference score.");
       } catch (error) { this.message(error.message ?? String(error), true); }
     };

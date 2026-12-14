@@ -34,7 +34,7 @@ even when player tags are off.
 Expand **Embedded ABC** or **Embedded YAML plan** to read the saved text.
 **Show in ABC Preview** updates the workflow's ABC Preview and Timeline nodes.
 **Use as reference** sends the ABC to Plan + Score with reference properties.
-Advanced Score also accepts the saved plan. Both reset the bar selection.
+The bar selection resets to the whole supplied score.
 Disconnect linked reference fields first. Choose a target if several exist.
 
 ## Plan and compose
@@ -75,14 +75,6 @@ Each generated field sees all earlier overrides. For example, a generated
 caption sees the chosen BPM. Key and metre follow the caption.
 Expand advanced settings for separate plan and ABC sampling controls.
 
-## Reuse or select bars
-
-**ACE Music Advanced Score** accepts a supplied ABC score and plan in
-**reuse** mode without loading a model. It can select an inclusive bar range
-from grouped YuE2 or ACE Music Flash notation. The plan stays unchanged, so
-review its duration and structure after cutting bars. **Generate** mode
-requires an ACE Music Flash CLIP and produces a fresh score and plan.
-
 ## Browse and restore songs
 
 Add **ACE Music Song History** to the graph. It lists output FLACs newest
@@ -92,8 +84,7 @@ Native ACE runs without a saved score and YuE2 score exports also appear.
 
 - Click a section or drag across the score to select groups of bars. Preview,
   copy or play from near the selection. **Use as reference** sends the selected
-  ABC to Plan + Score. Advanced Score also receives the original full-song
-  YAML, which may need editing after a cut. The selection never rewrites the saved file.
+  ABC to Plan + Score. This leaves the saved file untouched.
 - Expand the text sections to read or copy the raw plan, ABC, caption and
   lyrics. **Open song workflow** loads the embedded graph in a separate tab.
 - Restore seeds, text, duration or sampling individually. **Restore settings**
@@ -136,7 +127,7 @@ to test native FLAC saving. See [porting notes](PORTING.md) for remaining work.
 
 ## ACE generation backend
 
-Advanced Score uses the Python fork in [comfy_fork](comfy_fork). Its
+Plan + Score uses the Python fork in [comfy_fork](comfy_fork). Its
 [entry points](comfy_fork/nodes_ace.py) can generate a YAML plan alone,
 generate ABC from a supplied or fresh plan, and produce music conditioning.
 A supplied plan skips plan sampling. The duration input still overrides

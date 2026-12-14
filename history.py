@@ -170,7 +170,7 @@ def lyrics_caption(prompt):
         return text(inputs.get("value"), seen)
 
     preferred = ("bno84.AceMusicPrompt", "bno84.LyricsStyle", "TextEncodeAceMusicFlash", "AceMusicFlashGenerateABC", "bno84.AceMusicPlanScore", "bno84.AceMusicPlanOnly",
-                 "bno84.AceMusicAdvancedScore", "bno84.AceMusicAdvancedPlan")
+                 "bno84.AceMusicAdvancedPlan")
     nodes = sorted(prompt.values(), key=lambda node: preferred.index(node.get("class_type"))
                    if node.get("class_type") in preferred else len(preferred))
     for node in nodes:
@@ -194,7 +194,7 @@ def lyrics_caption(prompt):
 
 SEED_INPUTS = ("seed", "noise_seed")
 # A standalone plan can precede score generation.
-SEED_ORDER = ("bno84.AceMusicPlanOnly", "bno84.AceMusicPlanScore", "bno84.AceMusicAdvancedPlan", "bno84.AceMusicAdvancedScore", "AceMusicFlashGenerateABC", "bno84.YuE2AdvancedScore", "YuE2GenerateABC",
+SEED_ORDER = ("bno84.AceMusicPlanOnly", "bno84.AceMusicPlanScore", "bno84.AceMusicAdvancedPlan", "AceMusicFlashGenerateABC", "bno84.YuE2AdvancedScore", "YuE2GenerateABC",
               "bno84.YuE2ExtendABC", "SampleAceMusicFlash", "YuE2GenerateMusic")
 
 
