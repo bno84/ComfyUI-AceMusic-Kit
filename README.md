@@ -20,8 +20,8 @@ generated internally by Generate Music is unavailable to the saver.
 
 ## Player metadata and saved files
 
-Enable **FLAC player info** to write title, artist, lyrics, style as the
-comment, and the ABC tempo and key. Connect the ACE caption to `style`.
+Enable **FLAC player info** to write title, artist, lyrics, caption as the
+comment, and the ABC tempo and key. Connect the prompt’s `caption` output to the saver’s `caption` input.
 For instrumental tracks, connect `instrumental` and turn off **FLAC lyrics
 for instrumental** to omit section tags from the player's lyrics field.
 

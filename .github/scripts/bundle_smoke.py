@@ -27,7 +27,7 @@ with tempfile.TemporaryDirectory() as directory:
     for extra in (original, None):
         save.hidden = SimpleNamespace(extra_pnginfo=extra, unique_id="12", prompt={})
         result = save.execute(audio, abc, "audio/song", plan, flac_player_info=True,
-                              flac_artist=" Artist ", flac_title=" Title ", style="jazz", lyrics="words")
+                              flac_artist=" Artist ", flac_title=" Title ", caption="jazz", lyrics="words")
         path, files, returned, score, title, artist, yaml = result.result
         assert returned is audio and (score, title, artist, yaml) == (abc, "Title", "Artist", plan)
         assert len(files.splitlines()) == 4 and all(Path(name).exists() for name in files.splitlines())
@@ -61,3 +61,7 @@ with tempfile.TemporaryDirectory() as directory:
     path = save.execute(audio, abc, flac_player_info=True, instrumental=True,
                         lyrics="[intro]", flac_instrumental_lyrics=False).result[0]
     assert "lyrics" not in kit.history.flac_info(Path(directory) / path)[1]
+
+    for inputs, expected in [({"style": "old"}, "old"), ({"caption": "new", "style": "old"}, "new")]:
+        path = save.execute(audio, abc, flac_player_info=True, **inputs).result[0]
+        assert kit.history.flac_info(Path(directory) / path)[1]["comment"] == expected

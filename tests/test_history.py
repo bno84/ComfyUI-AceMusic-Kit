@@ -146,11 +146,11 @@ class SongTests(unittest.TestCase):
         self.assertAlmostEqual(seconds, 2.5)
         self.assertIn("prompt", tags)
 
-    def test_lists_only_pairs_newest_first_with_their_style(self):
+    def test_lists_only_pairs_newest_first_with_their_caption(self):
         found = history.SongIndex().list(self.root)
         self.assertEqual(found["total"], 2)
         self.assertEqual([s["path"] for s in found["songs"]], ["audio/yue2/song_00002.flac", "audio/yue2/song_00001.flac"])
-        self.assertEqual(found["songs"][0]["style"], "dark rave")
+        self.assertEqual(found["songs"][0]["caption"], "dark rave")
         self.assertEqual(found["songs"][0]["score"]["bars"], 14)
 
     def test_long_audio_warning_is_in_both_list_and_detail(self):
@@ -165,7 +165,7 @@ class SongTests(unittest.TestCase):
         self.assertGreater(listed["audio_extra_seconds"], history.CUT_MARGIN)
         self.assertEqual(listed["audio_extra_seconds"], detail["audio_extra_seconds"])
 
-    def test_filters_by_name_style_or_lyrics_and_pages(self):
+    def test_filters_by_name_caption_or_lyrics_and_pages(self):
         index = history.SongIndex()
         self.assertEqual(index.list(self.root, "00001")["total"], 1)
         self.assertEqual(index.list(self.root, "DARK")["total"], 2)
@@ -268,11 +268,11 @@ class LyricsStyleTests(unittest.TestCase):
     def test_the_instrumental_flag_picks_the_pair_the_run_used(self):
         inputs = {"lyrics": "[verse]\nsung", "style": "pop", "instrumental_lyrics": "[intro]", "instrumental_style": "ambient"}
         for instrumental, expected in ((False, ("[verse]\nsung", "pop")), (True, ("[intro]", "ambient"))):
-            found = history.lyrics_style({"32": {"class_type": "bno84.LyricsStyle", "inputs": {**inputs, "instrumental": instrumental}}})
-            self.assertEqual((found["lyrics"], found["style"], found["instrumental"]), (*expected, instrumental))
+            found = history.lyrics_caption({"32": {"class_type": "bno84.LyricsStyle", "inputs": {**inputs, "instrumental": instrumental}}})
+            self.assertEqual((found["lyrics"], found["caption"], found["instrumental"]), (*expected, instrumental))
         # Older nodes without variants keep their single pair.
-        old = history.lyrics_style({"32": {"class_type": "bno84.LyricsStyle", "inputs": {"instrumental": True, "lyrics": "[intro]", "style": "rave"}}})
-        self.assertEqual((old["lyrics"], old["style"]), ("[intro]", "rave"))
+        old = history.lyrics_caption({"32": {"class_type": "bno84.LyricsStyle", "inputs": {"instrumental": True, "lyrics": "[intro]", "style": "rave"}}})
+        self.assertEqual((old["lyrics"], old["caption"]), ("[intro]", "rave"))
 
 
 
@@ -320,7 +320,7 @@ class AceMusicMetadataTests(unittest.TestCase):
             '1': {'class_type': 'TextEncodeAceMusicFlash', 'inputs': {'caption': 'other', 'lyrics': 'other'}},
             '2': {'class_type': 'bno84.AceMusicPrompt', 'inputs': {'caption': 'jazz', 'lyrics': '[verse]\nHello'}},
         }
-        self.assertEqual(history.lyrics_style(prompt), {'style': 'jazz', 'lyrics': '[verse]\nHello', 'instrumental': None})
+        self.assertEqual(history.lyrics_caption(prompt), {'caption': 'jazz', 'lyrics': '[verse]\nHello', 'instrumental': None})
 
     def test_native_nodes_resolve_prompt_and_primitive_links(self):
         for kind in ('AceMusicFlashGenerateABC', 'TextEncodeAceMusicFlash'):
@@ -330,17 +330,17 @@ class AceMusicMetadataTests(unittest.TestCase):
                     '2': {'class_type': 'PrimitiveString', 'inputs': {'value': 'pop'}},
                     '3': {'class_type': 'PrimitiveString', 'inputs': {'value': 'words'}},
                 }
-                self.assertEqual(history.lyrics_style(prompt), {'style': 'pop', 'lyrics': 'words', 'instrumental': None})
+                self.assertEqual(history.lyrics_caption(prompt), {'caption': 'pop', 'lyrics': 'words', 'instrumental': None})
                 prompt['2']['inputs']['value'] = ['2', 0]
-                self.assertEqual(history.lyrics_style(prompt)['style'], '')
+                self.assertEqual(history.lyrics_caption(prompt)['caption'], '')
 
     def test_caption_output_links_are_not_confused_with_lyrics(self):
         prompt = {
             '1': {'class_type': 'bno84.AceMusicPrompt', 'inputs': {'caption': 'caption', 'lyrics': 'lyrics'}},
             '2': {'class_type': 'TextEncodeAceMusicFlash', 'inputs': {'caption': ['1', 0], 'lyrics': ['1', 1]}},
         }
-        self.assertEqual(history.lyrics_style(prompt)['style'], 'caption')
-        self.assertEqual(history.lyrics_style(prompt)['lyrics'], 'lyrics')
+        self.assertEqual(history.lyrics_caption(prompt)['caption'], 'caption')
+        self.assertEqual(history.lyrics_caption(prompt)['lyrics'], 'lyrics')
 
     def test_abc_planning_seed_precedes_sampling_and_encoder_seeds(self):
         prompt = {

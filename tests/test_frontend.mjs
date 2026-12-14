@@ -118,6 +118,10 @@ test("the saver panel restores workflow properties and replaces stale text on ex
     };
     app.extension.nodeCreated(node);
     const panel = node.aceMusicSavedScore;
+    node.inputs = [{name: "style", link: 23}];
+    globalThis.requestAnimationFrame = callback => callback();
+    try { node.onConfigure(); } finally { delete globalThis.requestAnimationFrame; }
+    assert.deepEqual(node.inputs, [{name: "caption", link: 23}]);
     panel.setExpanded("acemusic_plan");
     assert.equal(panel.text.value, "old plan");
     node.onExecuted({acemusic_abc: ["first", "last"], acemusic_plan: ["one", "two"]});

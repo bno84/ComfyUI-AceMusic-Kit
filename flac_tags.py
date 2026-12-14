@@ -37,8 +37,8 @@ def _text(value):
     return value.strip() if isinstance(value, str) else ""
 
 
-def music_tags(abc, title="", artist="", style="", lyrics="", instrumental=False, instrumental_lyrics=True):
-    """TITLE, ARTIST, COMMENT (the style), LYRICS, BPM and KEY; empty or unconnected values are left out.
+def music_tags(abc, title="", artist="", caption="", lyrics="", instrumental=False, instrumental_lyrics=True):
+    """TITLE, ARTIST, COMMENT (the caption), LYRICS, BPM and KEY; empty or unconnected values are left out.
 
     COMMENT rather than DESCRIPTION: KDE's file metadata, and so Elisa, reads
     only COMMENT, while VLC and TagLib read either. An instrumental's lyrics
@@ -46,7 +46,7 @@ def music_tags(abc, title="", artist="", style="", lyrics="", instrumental=False
     BPM counts quarter notes for ACE Music captions and YuE2 styles.
     """
     tags = {}
-    for name, value in (("TITLE", title), ("ARTIST", artist), ("COMMENT", style)):
+    for name, value in (("TITLE", title), ("ARTIST", artist), ("COMMENT", caption)):
         if _text(value):
             tags[name] = _text(value)
     if _text(lyrics) and (instrumental_lyrics or not instrumental):

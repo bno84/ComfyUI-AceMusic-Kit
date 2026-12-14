@@ -1,7 +1,7 @@
 """Saved songs: FLAC files, their embedded run settings and scores, and score slices.
 
 ComfyUI embeds the executed prompt and the workflow in the FLAC's Vorbis
-comments, so a song can restore the seed, lyrics and style that made it.
+comments, so a song can restore the seed, lyrics and caption that made it.
 ACE Music V1 Flash adds a YAML plan alongside its ABC score. Older YuE2
 files can also have a separate .abc file beside the audio.
 
@@ -139,10 +139,10 @@ def read_song(flac):
             "score_differs": embedded is not None and file_abc is not None and file_abc != embedded}
 
 
-def lyrics_style(prompt):
-    """The run's lyrics, caption/style and instrumental flag for ACE Music or YuE2.
+def lyrics_caption(prompt):
+    """The run's lyrics, caption and instrumental flag for ACE Music or YuE2.
 
-    ACE Music captions use the existing ``style`` field for history consumers.
+    Read YuE2 style inputs and early ACE exports as captions.
     YuE2 Lyrics + style keeps a Base and an Instrumental pair; the flag picks the one used.
     """
     prompt = prompt or {}
@@ -172,14 +172,14 @@ def lyrics_style(prompt):
         instrumental = inputs.get("instrumental") if isinstance(inputs.get("instrumental"), bool) else None
         prefix = "instrumental_" if instrumental and node.get("class_type") == "bno84.LyricsStyle" and "instrumental_lyrics" in inputs else ""
         lyrics = text(inputs.get(prefix + "lyrics"))
-        style = text(inputs.get("caption")) if "caption" in inputs else text(inputs.get(prefix + "style"))
-        if isinstance(lyrics, str) or isinstance(style, str):
+        caption = text(inputs.get("caption")) if "caption" in inputs else text(inputs.get(prefix + "style"))
+        if isinstance(lyrics, str) or isinstance(caption, str):
             return {
                 "lyrics": lyrics if isinstance(lyrics, str) else "",
-                "style": style if isinstance(style, str) else "",
+                "caption": caption if isinstance(caption, str) else "",
                 "instrumental": instrumental,
             }
-    return {"lyrics": "", "style": "", "instrumental": None}
+    return {"lyrics": "", "caption": "", "instrumental": None}
 
 
 SEED_INPUTS = ("seed", "noise_seed")
@@ -532,7 +532,7 @@ class SongIndex:
         relative = flac.relative_to(root).as_posix()
         entry = {
             "path": relative, "name": flac.stem, "mtime": flac.stat().st_mtime, "seconds": song["seconds"],
-            "has_prompt": prompt is not None, **lyrics_style(prompt),
+            "has_prompt": prompt is not None, **lyrics_caption(prompt),
             "score_source": song["score_source"], "score_differs": song["score_differs"],
             "score": {k: score[k] for k in ("bars", "seconds", "sections", "fields", "audio_end_bar", "audio_extra_seconds", "planner_spans")},
         }
@@ -555,7 +555,7 @@ class SongIndex:
             del self.cache[stale]
         query = query.strip().lower()
         if query:
-            entries = [e for e in entries if query in f"{e['path']}\n{e['style']}\n{e['lyrics']}".lower()]
+            entries = [e for e in entries if query in f"{e['path']}\n{e['caption']}\n{e['lyrics']}".lower()]
         entries.sort(key=lambda e: (e["mtime"], e["path"]), reverse=True)
         return {"total": len(entries), "songs": entries[offset:offset + limit]}
 

@@ -17,7 +17,7 @@ class SaveAceMusicBundle(io.ComfyNode):
     def define_schema(cls):
         return io.Schema(
             node_id=BUNDLE, display_name="Save ACE Music FLAC + ABC + Plan",
-            category="audio/ACE Music", is_output_node=True,
+            category="audio/ACE Music", is_output_node=True, accept_all_inputs=True,
             description="Connect both outputs of ACE Music Flash Generate ABC to preserve the score and YAML plan.",
             inputs=[
                 io.Audio.Input("audio"),
@@ -26,7 +26,7 @@ class SaveAceMusicBundle(io.ComfyNode):
                                 tooltip="Connect the YAML plan from Generate ABC. Leave empty for a YuE2 score."),
                 io.String.Input("filename_prefix", default="audio/acemusic/song"),
                 io.Boolean.Input("flac_player_info", display_name="FLAC player info", default=False, optional=True,
-                                 tooltip="Also write the title, artist, lyrics, style (as the comment), BPM and key into the FLAC, "
+                                 tooltip="Also write the title, artist, lyrics, caption (as the comment), BPM and key into the FLAC, "
                                          "where music players show them. BPM and key come from the ABC. This rewrites "
                                          "only the FLAC metadata. This saver requires metadata to be enabled."),
                 io.String.Input("flac_artist", display_name="FLAC artist", default="", optional=True,
@@ -39,8 +39,8 @@ class SaveAceMusicBundle(io.ComfyNode):
                 # Link-only, for FLAC player info; unconnected or empty means none.
                 io.String.Input("lyrics", force_input=True, optional=True,
                                 tooltip="Written to the FLAC's lyrics with FLAC player info. Connect the lyrics used for this song."),
-                io.String.Input("style", force_input=True, optional=True,
-                                tooltip="Written as the FLAC's comment with FLAC player info. Connect the ACE Music caption or YuE2 style."),
+                io.String.Input("caption", force_input=True, optional=True,
+                                tooltip="Written as the FLAC's comment with FLAC player info. Connect the ACE Music caption."),
                 io.Boolean.Input("instrumental", force_input=True, optional=True,
                                  tooltip="Whether this song is instrumental."),
             ],
@@ -64,12 +64,15 @@ class SaveAceMusicBundle(io.ComfyNode):
     @classmethod
     def execute(cls, audio, abc="", filename_prefix="audio/acemusic/song", plan="",
                 flac_player_info=False, flac_artist="", flac_title="", flac_instrumental_lyrics=True,
-                lyrics="", style="", instrumental=False):
+                lyrics="", caption=None, instrumental=False, **legacy):
         if not (abc.strip() or plan.strip()):
             raise ValueError("Connect an ABC score, a YAML plan, or both from Generate ABC.")
         if args.disable_metadata:
             raise ValueError("Saving an ABC score and plan requires metadata. Use Save Audio for audio only.")
-        info = music_tags(abc, flac_title, flac_artist, style, lyrics, instrumental, flac_instrumental_lyrics)
+        # Early ACE API prompts named the caption input after YuE2's style.
+        if caption is None:
+            caption = legacy.get("style", "")
+        info = music_tags(abc, flac_title, flac_artist, caption, lyrics, instrumental, flac_instrumental_lyrics)
         try:
             label = score_label(abc) if abc else ""
         except (ValueError, TypeError, KeyError, ArithmeticError):

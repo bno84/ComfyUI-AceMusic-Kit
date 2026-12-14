@@ -275,6 +275,12 @@ app.registerExtension({
     const configure = node.onConfigure;
     node.onConfigure = function (...args) {
       const result = configure?.apply(this, args);
+      // Preserve existing links when opening a workflow from the first ACE saver.
+      const legacy = this.inputs?.find(input => input.name === "style");
+      if (legacy && !this.inputs.some(input => input.name === "caption")) {
+        legacy.name = "caption";
+        if (legacy.label === "style") legacy.label = "caption";
+      }
       panel.render();
       requestAnimationFrame(() => panel.fit());
       return result;

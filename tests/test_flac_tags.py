@@ -43,19 +43,19 @@ def flac(comments=None, padding=8):
 
 class MusicTagsTest(unittest.TestCase):
     def test_states_title_artist_style_lyrics_tempo_and_key(self):
-        self.assertEqual(flac_tags.music_tags(ABC, title="Neon", artist=" bno84 ", style="warm piano pop, 158 BPM",
+        self.assertEqual(flac_tags.music_tags(ABC, title="Neon", artist=" bno84 ", caption="warm piano pop, 158 BPM",
                                               lyrics="[verse]\nNeon fades"), {
             "TITLE": "Neon", "ARTIST": "bno84", "COMMENT": "warm piano pop, 158 BPM",
             "LYRICS": "[verse]\nNeon fades", "BPM": "158", "KEY": "Bm"})
 
     def test_an_instrumental_writes_its_section_tags_unless_turned_off(self):
-        tags = dict(style="dark ambient", lyrics="[intro]\n[outro]", instrumental=True)
+        tags = dict(caption="dark ambient", lyrics="[intro]\n[outro]", instrumental=True)
         self.assertEqual(flac_tags.music_tags(ABC, **tags)["LYRICS"], "[intro]\n[outro]")
         self.assertNotIn("LYRICS", flac_tags.music_tags(ABC, **tags, instrumental_lyrics=False))
         self.assertIn("LYRICS", flac_tags.music_tags(ABC, lyrics="[verse]\nsung", instrumental_lyrics=False))
 
     def test_unconnected_or_empty_inputs_are_left_out(self):
-        self.assertEqual(flac_tags.music_tags("X:1\nQ:3/8=60\nK:none\n", title=" ", style=None, lyrics=""), {"BPM": "90"})
+        self.assertEqual(flac_tags.music_tags("X:1\nQ:3/8=60\nK:none\n", title=" ", caption=None, lyrics=""), {"BPM": "90"})
         self.assertEqual(flac_tags.music_tags("X:1\nK:C\nQ:1/4=99\n"), {"KEY": "C"})
 
 
