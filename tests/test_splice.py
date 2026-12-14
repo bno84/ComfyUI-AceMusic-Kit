@@ -4,7 +4,7 @@ import importlib.util
 import unittest
 from pathlib import Path
 
-spec = importlib.util.spec_from_file_location("yue2_splice", Path(__file__).resolve().parents[1] / "splice.py")
+spec = importlib.util.spec_from_file_location("acemusic_splice", Path(__file__).resolve().parents[1] / "splice.py")
 splice = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(splice)
 

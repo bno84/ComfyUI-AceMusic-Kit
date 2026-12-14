@@ -1,5 +1,5 @@
 # Not part of the published node pack.
 .github/
-RELEASING.md
+PORTING.md
 tests/
 AGENTS.md

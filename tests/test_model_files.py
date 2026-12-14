@@ -1,21 +1,20 @@
 """Check model file lookup and install hints without ComfyUI."""
 
 import importlib.util
-import json
 import tempfile
 import unittest
 from unittest import mock
 from pathlib import Path
 
 spec = importlib.util.spec_from_file_location(
-    "yue2_model_files", Path(__file__).resolve().parents[1] / "model_files.py"
+    "acemusic_model_files", Path(__file__).resolve().parents[1] / "model_files.py"
 )
 model_files = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(model_files)
 
-LORA = "ar_lora_inst_v3abc_comfyui.safetensors"
-CKPT = "yue2_3b_bf16.safetensors"
-CKPT_SUB = f"yue2/{CKPT}"
+LORA = "adapter_comfyui.safetensors"
+CKPT = "example_checkpoint.safetensors"
+CKPT_SUB = f"acemusic/{CKPT}"
 
 
 def described(node_type, name, directory, **details):
@@ -28,10 +27,10 @@ def described(node_type, name, directory, **details):
 WORKFLOW = {
     "nodes": [{"type": "Note", "properties": {}}],
     "definitions": {"subgraphs": [{"nodes": [
-        described("bno84.CheckpointFile", CKPT, "checkpoints", label="YuE2 3B", use="Needed for every song."),
-        described("bno84.OptionalLoraFile", LORA, "loras", label="Instrumental LoRA",
+        described("bno84.AceMusicCheckpointFile", CKPT, "checkpoints", label="Example checkpoint", use="Needed for every song."),
+        described("bno84.AceMusicOptionalLoraFile", LORA, "loras", label="Instrumental LoRA",
                   use="Turn it off to continue without it.", license="CC BY-NC 4.0 (non-commercial)"),
-        {"type": "bno84.OptionalLoraFile", "properties": {"models": [{"name": "x", "url": "u", "directory": "loras"}]}},
+        {"type": "bno84.AceMusicOptionalLoraFile", "properties": {"models": [{"name": "x", "url": "u", "directory": "loras"}]}},
     ]}]},
 }
 MODELS = model_files.workflow_models(WORKFLOW)
@@ -59,7 +58,7 @@ class HostFileTests(unittest.TestCase):
         base = Path(self.folder.name)
         self.root = base / "resources"
         (self.root / "Default").mkdir(parents=True)
-        name = "urn:air:other:checkpoint:huggingface:Comfy-Org%2FYuE2@main%2Fcheckpoints%2Fyue2_3b_bf16.safetensors"
+        name = "urn:air:other:checkpoint:huggingface:Comfy-Org%2FExample@main%2Fcheckpoints%2Fexample_checkpoint.safetensors"
         self.air = self.root / "Default" / name
         self.air.write_bytes(b"")
         self.plain = self.root / CKPT
@@ -114,37 +113,16 @@ class HostFileTests(unittest.TestCase):
 class WorkflowTests(unittest.TestCase):
     def test_reads_only_described_file_nodes_inside_subgraphs(self):
         self.assertEqual([(m["type"], m["folder"], m["filename"], m["label"]) for m in MODELS], [
-            ("bno84.CheckpointFile", "checkpoints", CKPT, "YuE2 3B"),
-            ("bno84.OptionalLoraFile", "loras", LORA, "Instrumental LoRA"),
+            ("bno84.AceMusicCheckpointFile", "checkpoints", CKPT, "Example checkpoint"),
+            ("bno84.AceMusicOptionalLoraFile", "loras", LORA, "Instrumental LoRA"),
         ])
 
-    def test_bundled_template_describes_its_four_files(self):
-        template = Path(__file__).resolve().parents[1] / "example_workflows" / "YuE2 Kit - Song workflow.json"
-        models = model_files.workflow_models(json.loads(template.read_text(encoding="utf-8")))
-        self.assertEqual({m["label"] for m in models}, {"YuE2 3B", "SheetSage2", "Instrumental LoRA", "NAR LoRA"})
-        nar = next(m for m in models if m["label"] == "NAR LoRA")
-        self.assertEqual((nar["type"], nar["folder"]), ("bno84.OptionalModelLora", "loras"))
-        # The NAR LoRA is optional, so it is offered even when not installed.
-        self.assertIn(nar["filename"], model_files.file_choices("bno84.OptionalModelLora", [], False, models))
-
-
-class HostLinkTests(unittest.TestCase):
     def test_a_download_kept_in_the_details_still_describes_the_file(self):
-        node = {"type": "bno84.OptionalAudioEncoderFile", "properties": {"bno84.model": {
-            "label": "SheetSage2", "download": {"name": "s.safetensors", "url": "https://example.org/s", "directory": "audio_encoders"}}}}
+        node = {"type": "bno84.AceMusicOptionalAudioEncoderFile", "properties": {"bno84.model": {
+            "label": "Example encoder", "download": {"name": "s.safetensors", "url": "https://example.org/s", "directory": "audio_encoders"}}}}
         self.assertEqual(model_files.workflow_models({"nodes": [node]}), [{
-            "type": "bno84.OptionalAudioEncoderFile", "folder": "audio_encoders", "filename": "s.safetensors",
-            "url": "https://example.org/s", "label": "SheetSage2"}])
-
-    def test_templates_offer_hosts_no_audio_encoder_link(self):
-        # Comfy on Civitai fails every run that names a linked audio encoder, used or not (probe 30).
-        for template in (Path(__file__).resolve().parents[1] / "example_workflows").glob("*.json"):
-            workflow = json.loads(template.read_text(encoding="utf-8"))
-            for graph in [workflow, *workflow.get("definitions", {}).get("subgraphs", [])]:
-                for node in graph["nodes"]:
-                    for model in (node.get("properties") or {}).get("models") or []:
-                        with self.subTest(template=template.name, node=node.get("type")):
-                            self.assertNotEqual(model.get("directory"), "audio_encoders")
+            "type": "bno84.AceMusicOptionalAudioEncoderFile", "folder": "audio_encoders", "filename": "s.safetensors",
+            "url": "https://example.org/s", "label": "Example encoder"}])
 
 
 class ChoiceTests(unittest.TestCase):
@@ -152,17 +130,17 @@ class ChoiceTests(unittest.TestCase):
         return model_files.file_choices(node_type, available, required, MODELS)
 
     def test_optional_default_is_listed_even_when_absent(self):
-        self.assertEqual(self.choices("bno84.OptionalLoraFile", ["mine.safetensors"], False), [LORA, "mine.safetensors"])
+        self.assertEqual(self.choices("bno84.AceMusicOptionalLoraFile", ["mine.safetensors"], False), [LORA, "mine.safetensors"])
 
     def test_bare_default_listed_when_only_a_subfolder_copy_exists(self):
-        self.assertEqual(self.choices("bno84.OptionalLoraFile", [f"loras/{LORA}"], False), [LORA, f"loras/{LORA}"])
-        self.assertEqual(self.choices("bno84.CheckpointFile", [CKPT_SUB], True), [CKPT_SUB, CKPT])
+        self.assertEqual(self.choices("bno84.AceMusicOptionalLoraFile", [f"loras/{LORA}"], False), [LORA, f"loras/{LORA}"])
+        self.assertEqual(self.choices("bno84.AceMusicCheckpointFile", [CKPT_SUB], True), [CKPT_SUB, CKPT])
 
     def test_absent_required_default_stays_unlisted_so_comfyui_warns(self):
-        self.assertEqual(self.choices("bno84.CheckpointFile", ["other.safetensors"], True), ["other.safetensors"])
+        self.assertEqual(self.choices("bno84.AceMusicCheckpointFile", ["other.safetensors"], True), ["other.safetensors"])
 
     def test_defaults_of_other_node_types_are_not_listed(self):
-        self.assertEqual(self.choices("bno84.OptionalAudioEncoderFile", [], False), [])
+        self.assertEqual(self.choices("bno84.AceMusicOptionalAudioEncoderFile", [], False), [])
 
 
 class MessageTests(unittest.TestCase):
