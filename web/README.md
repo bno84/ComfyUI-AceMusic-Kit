@@ -16,7 +16,7 @@ results and saved workflow properties without extra server routes.
   handlers. The error message names the local kit.
 - `score.js` adds the Advanced Planner timeline, ABC range selection and file
   picker. `score_state.js` keeps the controls in native widgets.
-  `reference_transcribe.js` queues SheetSage2 separately for dropped files.
+  `reference_transcribe.js` queues SheetSage2 for audio opened with the file picker.
 - `score_strip.js` shares YuE2's bar geometry, section colors, labels and
   selection overlay. ACE Music uses its own DOM names. The summary formats
   supplied score fields and does not parse ABC or assume how ACE Music Flash

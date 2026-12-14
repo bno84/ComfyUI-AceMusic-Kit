@@ -4,7 +4,6 @@ import importlib
 import sys
 import types
 import unittest
-from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 import yaml
@@ -47,9 +46,14 @@ class PlanScoreTests(unittest.TestCase):
                                                 "penalty_window")] + [f"max_{stage}_tokens", f"{stage}_loop_depth"]
         standalone = [field["name"] for field in combo.AceMusicGeneratePlan.define_schema()["inputs"]]
         self.assertEqual(standalone[-7:], controls("plan"))
-        with patch.object(io, "Audio", input_kind(), create=True), patch.object(io, "AudioEncoder", input_kind(), create=True):
+        with patch.object(io, "AudioEncoder", input_kind(), create=True):
             inputs = [field["name"] for field in node.define_schema()["inputs"]]
             self.assertNotIn("loop_depth", inputs)
+            self.assertNotIn("audio", inputs)
+            schema = {field["name"]: field for field in node.define_schema()["inputs"]}
+            self.assertTrue(schema["audio_encoder"]["lazy"])
+            self.assertEqual(schema["source"]["options"], ["generate", "reuse"])
+            self.assertEqual(schema["duration_source"]["options"], ["input", "selected bars"])
             for stage in ("plan", "abc"):
                 start = inputs.index(f"{stage}_temperature")
                 self.assertEqual(inputs[start:start + 7], controls(stage))
@@ -81,21 +85,20 @@ class PlanScoreTests(unittest.TestCase):
         self.assertEqual(tuple(yaml.safe_load(plan)), fields.FIELDS)
         self.assertEqual(yaml.safe_load(plan)["timesignature"], 4)
 
-    def test_transcribe(self):
+    def test_planning_never_transcribes(self):
         encoder = Mock()
-        encoder.generate_abc.return_value = [NATIVE]
-        audio = dict(waveform=SimpleNamespace(shape=(1, 2, 96000)), sample_rate=48000)
-        abc, plan, duration, _ = run(source="transcribe", audio=audio, audio_encoder=encoder,
-                                     duration_source="audio", transcription_mode="melody")
-        encoder.generate_abc.assert_called_once_with(audio["waveform"], 48000, melody_only=True)
-        self.assertEqual((abc, duration, yaml.safe_load(plan)["bpm"]), (NATIVE, 2, 145))
+        abc, _, duration, _ = run(audio_encoder=encoder, transcription_mode="melody")
+        self.assertEqual((abc, duration), (NATIVE, 30))
+        encoder.generate_abc.assert_not_called()
+        with self.assertRaisesRegex(ValueError, "score source"):
+            run(source="transcribe", audio_encoder=encoder)
 
     def test_locked_bypasses_planner_and_composes_with_exact_plan(self):
         options = dict(properties="locked", keyscale="B minor", bpm=88, timesignature=3)
         with patch.object(combo.planning, "generate_abc", return_value=(NATIVE, "")) as compose:
             _, plan, _, _ = run(source="generate", clip=object(), **options)
             self.assertEqual(compose.call_args.args[6], plan)
-        self.assertEqual(node.check_lazy_status(**(DEFAULTS | options | dict(clip=None, audio=None))), [])
+        self.assertEqual(node.check_lazy_status(**(DEFAULTS | options | dict(clip=None, audio_encoder=None))), [])
         with self.assertRaisesRegex(ValueError, "bpm"):
             run(properties="locked")
         with self.assertRaisesRegex(ValueError, "reference|Reference"):
@@ -109,7 +112,7 @@ class PlanScoreTests(unittest.TestCase):
             run(caption_mode="custom", plan_caption="</think>")
 
     def test_only_request_connected_lazy_inputs(self):
-        options = DEFAULTS | dict(source="transcribe", audio=object(), audio_encoder=object())
+        options = DEFAULTS | dict(language="", audio_encoder=None)
         self.assertEqual(node.check_lazy_status(**options), [])
         self.assertEqual(node.check_lazy_status(**options, clip=None), ["clip"])
-        self.assertEqual(node.check_lazy_status(**(options | dict(audio=None))), ["audio"])
+        self.assertEqual(node.check_lazy_status(**(options | dict(abc=None))), ["abc"])

@@ -364,7 +364,7 @@ test("planner drag supports reverse selection and clamps both handles", () => {
 
 test("planner distinguishes overrides, selected reference fields and generated values", () => {
   const selected = {fields:{K:"Em", Q:"3/8=60", M:"6/8"}, bpm:90};
-  const v = {properties:"reference", source:"reuse", duration_source:"audio", caption_mode:"custom", bpm:88};
+  const v = {properties:"reference", source:"reuse", duration_source:"selected bars", caption_mode:"custom", bpm:88};
   assert.deepEqual(planner.headerRows(v, selected).map(row => row[1]), ["88 BPM", "6/8", "Em"]);
   assert.deepEqual(planner.headerRows({...v, properties:"generated"}, selected).map(row => row[1]), ["88 BPM", "model", "model"]);
   assert.equal(planner.applicable(v).duration, false);

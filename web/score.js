@@ -23,7 +23,7 @@ function separator(node, before) {
 }
 export function bindReferenceTextbox(input, panel) {
   if (!input) return () => {};
-  input.placeholder = "Paste reference ABC, or drop an ABC or audio file";
+  input.placeholder = "Paste reference ABC or drop an ABC file";
   const over = event => {
     if (!Array.from(event.dataTransfer?.types ?? []).includes("Files")) return;
     event.preventDefault(); event.stopImmediatePropagation();
@@ -31,12 +31,12 @@ export function bindReferenceTextbox(input, panel) {
   };
   const drop = event => {
     const file = event.dataTransfer?.files?.[0];
-    if (!referenceFileKind(file)) return;
+    if (referenceFileKind(file) !== "ABC") return;
     event.preventDefault(); event.stopImmediatePropagation();
     void panel.load(file);
   };
   // Capture before the native textarea's drop handling and stop canvas routing
-  // from importing or transcribing the same file a second time.
+  // from importing the same file a second time.
   const options = {capture: true};
   input.addEventListener("dragover", over, options);
   input.addEventListener("drop", drop, options);
@@ -53,7 +53,7 @@ export function updateWidgets(node) {
     const w = node.widgets?.find(w => w.name === name);
     if (w && "disabled" in w) w.disabled = !enabled;
   }
-  // Keep the numeric controls for linked audio and unsupported notation.
+  // Keep the numeric controls for linked ABC and unsupported notation.
   for (const w of node.widgets) {
     if (["start_bar", "end_bar"].includes(w.name)) {
       const hide = v.source === "reuse" && !!node.aceMusicScorePanel?.data?.source?.bars;
@@ -105,7 +105,6 @@ export class ScorePanel {
       w.draw = function (...args) { if (!this.hidden) return draw?.apply(this, args); };
       w.computeSize = function (...args) { return this.hidden ? [0, -4] : compute?.apply(this, args) ?? [0, 20]; };
     }
-    // Dropping an .abc file or audio on the node does the same as this button.
     this.chooser = Object.assign(document.createElement("input"), {type: "file", hidden: true,
       accept: ".abc,audio/*,video/*,.wav,.mp3,.flac,.ogg,.opus,.m4a,.aac,.aif,.aiff"});
     this.chooser.onchange = () => { const file = this.chooser.files[0]; this.chooser.value = ""; if (file) void this.load(file); };
@@ -175,7 +174,6 @@ export class ScorePanel {
       body.append(track, barAxis(selected.bars));
     } else {
       body.textContent = this.data?.warnings?.[0] || (linked ? "Linked score and range resolve when run."
-        : v.source === "transcribe" ? "SheetSage2 will transcribe the connected audio."
         : v.source === "reuse" ? "Paste ABC below or open a reference file."
         : "Generate a new score" + (v.duration_source === "input" ? " · " + v.duration + " s" : ""));
     }
@@ -298,6 +296,14 @@ app.registerExtension({
       const previous = node[hook]; node[hook] = function (...args) {
         const value = previous?.apply(this,args);
         if (hook === "onGraphConfigured") {
+          // LiteGraph restores obsolete sockets from saved workflows. Remove
+          // this one after links are configured so LiteGraph reindexes them.
+          const audio = this.findInputSlot("audio");
+          if (audio >= 0) this.removeInput(audio);
+          for (const w of this.widgets) {
+            if (w.name === "source" && w.value === "transcribe") w.value = "reuse";
+            if (w.name === "duration_source" && w.value === "audio") w.value = "input";
+          }
           const [width, height] = this.computeSize();
           this.setSize([Math.max(this.size[0], width), Math.max(this.size[1], height)]);
         }
@@ -331,7 +337,7 @@ app.registerExtension({
     node.onDragOver = function (event) { return Array.from(event.dataTransfer?.types ?? []).includes("Files") || over?.call(this, event); };
     node.onDragDrop = async function (event) {
       const file = event.dataTransfer?.files?.[0];
-      return (file && await panel.load(file)) || await drop?.call(this, event) || false;
+      return (referenceFileKind(file) === "ABC" && await panel.load(file)) || await drop?.call(this, event) || false;
     };
     const compute = node.computeSize;
     node.computeSize = function (...args) { const size = compute.apply(this,args); return [Math.max(560,size[0]),Math.max(920,size[1])]; };

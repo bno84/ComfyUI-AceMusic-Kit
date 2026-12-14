@@ -119,19 +119,20 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
         return io.Schema(
             node_id="bno84.AceMusicAdvancedPlanner", display_name="ACE Music Advanced Planner",
             is_experimental=True, category="audio/ACE Music",
-            description="Compose ABC from a plan, or plan a cover from selected ABC or SheetSage2 audio.",
+            description="Compose ABC or reuse a score. Open an audio file to transcribe it into editable ABC.",
             inputs=[
                 io.Clip.Input("clip", optional=True, lazy=True),
-                io.Audio.Input("audio", optional=True, lazy=True),
-                io.AudioEncoder.Input("audio_encoder", optional=True, lazy=True, display_name="SheetSage2"),
+                io.AudioEncoder.Input("audio_encoder", optional=True, lazy=True, display_name="SheetSage2",
+                                      tooltip="Used only when opening an audio file in the reference editor."),
                 *prompt_inputs(),
-                io.Combo.Input("source", options=["generate", "reuse", "transcribe"], display_name="Score source"),
+                io.Combo.Input("source", options=["generate", "reuse"], display_name="Score source"),
                 io.String.Input("abc", default="", optional=True, lazy=True, multiline=True, dynamic_prompts=False,
                                 display_name="Reference ABC"),
-                io.Combo.Input("transcription_mode", options=["full", "melody"], display_name="Transcription"),
+                io.Combo.Input("transcription_mode", options=["full", "melody"], display_name="Transcription",
+                               tooltip="For the file picker. Full includes chords. Melody leaves the harmony open."),
                 io.Int.Input("start_bar", default=1, min=1, max=1000000, display_name="First reference bar"),
                 io.Int.Input("end_bar", default=0, min=0, max=1000000, display_name="Last reference bar (0 = end)"),
-                io.Combo.Input("duration_source", options=["input", "audio", "selected bars"], display_name="Duration source"),
+                io.Combo.Input("duration_source", options=["input", "selected bars"], display_name="Duration source"),
                 io.Combo.Input("properties", options=["generated", "reference", "locked"], display_name="Score properties",
                                tooltip="Locked requires tempo, key, language and beats per bar. Caption is independent."),
                 io.Float.Input("bpm", default=0, min=0, max=1000, step=0.1, display_name="Tempo (BPM)", tooltip=inherit),
@@ -147,19 +148,10 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
         )
 
     @classmethod
-    def check_lazy_status(cls, source, duration_source, caption_mode, properties, **inputs):
-        needed = []
-        if source == "reuse":
-            needed.append("abc")
-        if source == "transcribe" or duration_source == "audio":
-            needed.append("audio")
-        if source == "transcribe":
-            needed.append("audio_encoder")
-        pending = [name for name in needed if name in inputs and inputs[name] is None]
-        if pending:
-            return pending
-        # A transcription is only available during execute. A reference can
-        # lack any of the three header fields, requiring a model fallback.
+    def check_lazy_status(cls, source, caption_mode, properties, **inputs):
+        # The file picker queues SheetSage2 separately. Never load its encoder here.
+        if source == "reuse" and "abc" in inputs and inputs["abc"] is None:
+            return ["abc"]
         may_sample = caption_mode == "generate" or not inputs["language"].strip()
         if properties != "locked" and not may_sample:
             available = reference_fields(inputs["abc"]) if source == "reuse" and properties == "reference" and inputs.get("abc") else {}
@@ -171,31 +163,19 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
     @classmethod
     def execute(cls, source, duration, seed, properties, caption_mode, bpm, keyscale,
                 timesignature, language, plan_caption, start_bar, end_bar, duration_source, transcription_mode,
-                max_abc_tokens, caption="", lyrics="", clip=None, abc="", audio=None, audio_encoder=None,
+                max_abc_tokens, caption="", lyrics="", clip=None, abc="", audio_encoder=None,
                 plan_loop_depth=2, abc_loop_depth=2, max_plan_tokens=planning.MAX_PLAN_TOKENS, **settings):
         notes = []
-        if source == "transcribe":
-            if audio is None or audio_encoder is None:
-                raise ValueError("Connect audio and a SheetSage2 audio encoder to transcribe.")
-            scores = audio_encoder.generate_abc(audio["waveform"], audio["sample_rate"],
-                                                melody_only=transcription_mode == "melody")
-            if len(scores) != 1:
-                raise ValueError("Transcribe one reference recording at a time.")
-            abc = scores[0]
         if source == "generate":
             abc = ""
-        elif source in ("reuse", "transcribe"):
+        elif source == "reuse":
             if not abc or not abc.strip():
                 raise ValueError("A reference score is required.")
             abc, notes = score.select(abc, start_bar, end_bar)
         else:
             raise ValueError("Unknown score source.")
 
-        if duration_source == "audio":
-            if audio is None:
-                raise ValueError("Connect audio to use its duration.")
-            duration = audio["waveform"].shape[-1] / audio["sample_rate"]
-        elif duration_source == "selected bars":
+        if duration_source == "selected bars":
             if not abc:
                 raise ValueError("Select a reference to use its written duration.")
             duration = score.analyze(abc)["written_seconds"]

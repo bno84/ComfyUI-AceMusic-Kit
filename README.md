@@ -48,20 +48,19 @@ Share caption and lyrics with the music node. Choose a score source.
 
 - **generate** writes the plan first, then composes ABC from that exact plan.
 - **reuse** takes pasted or linked ABC. Select inclusive bars before planning.
-- **transcribe** takes one AUDIO and a SheetSage2 AUDIO_ENCODER from Audio
-  Encoder Loader. Full includes chords. Melody leaves the harmony open.
-  Select bars as for reuse. Save or reuse the resulting ABC to skip transcription.
-  If SheetSage2 reports a note at the very end that cannot fit the decoded
-  subbeat grid, try adding a second of silence. Audio duration includes that tail.
 
 The top strip previews the selected score. The lower strip shows the full
 reference. Drag across it to select bars or drag either edge to trim.
-Paste ABC in **reuse** mode, or choose **Open ABC or audio…** or drop a file
-on the node. Opening audio queues SheetSage2 using the connected encoder
+Paste or drop ABC, or choose **Open ABC or audio…** to select a file.
+Opening audio queues SheetSage2 using the connected encoder
 and fills the ABC editor. This switches to **reuse** with reference properties.
-Use **transcribe** for audio wired directly into the graph.
+Connect **Audio Encoder Loader** to **SheetSage2** for this action only.
+**Full** includes chords. **Melody** leaves the harmony open. Running the
+planner uses the ABC without loading the encoder or reading the recording.
+If the last note cannot fit the decoded subbeat grid, try adding a second
+of silence before transcription.
 
-Choose **input** for a fixed duration, **audio** for the whole recording, or
+Choose **input** for a fixed duration or
 **selected bars** for a written estimate from grouped ABC. The estimate uses
 the original score tempo and full bar lengths. It can differ from playback.
 
