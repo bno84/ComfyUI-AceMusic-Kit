@@ -15,7 +15,7 @@ class AceMusicOptionalSheetSage2(io.ComfyNode):
         files = folder_paths.get_filename_list("audio_encoders")
         return io.Schema(
             node_id="bno84.AceMusicOptionalSheetSage2",
-            display_name="ACE Music Load SheetSage2 (optional)",
+            display_name="Load SheetSage2 (optional)",
             category="audio/ACE Music",
             is_experimental=True,
             description="Connect to Advanced Planner. Only opening audio requires the encoder.",
