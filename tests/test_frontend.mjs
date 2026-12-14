@@ -471,3 +471,17 @@ test("both earlier layouts copy shared depth and keep top p, top k and budget di
     }
   }
 });
+
+test("Mode follows the ABC editor and restores the earlier bar range and melody choice", () => {
+  const node = {
+    widgets: ["properties", "source", "transcription_mode", "start_bar", "end_bar", "abc"].map(name => ({name})),
+    configure(data) { return data.widgets_values; },
+  };
+  planner.arrangeWidgets(node);
+  const old = ["reference", "reuse", "melody", 3, 9, "X:1"];
+  const values = node.configure({widgets_values: old});
+  assert.deepEqual(values, ["reference", "reuse", 3, 9, "X:1", "melody"]);
+  assert.deepEqual(node.configure({widgets_values: values}), values);
+  const prompt = {1:{inputs:{audio_encoder:["2",0]}}, 2:{inputs:{}}};
+  assert.equal(transcribe.buildTranscriptionPrompt(prompt,"1","song.wav").output["1"].inputs.mode, "full");
+});

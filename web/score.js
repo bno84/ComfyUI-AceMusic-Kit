@@ -110,7 +110,7 @@ export class ScorePanel {
     this.chooser.onchange = () => { const file = this.chooser.files[0]; this.chooser.value = ""; if (file) void this.load(file); };
     document.body.append(this.chooser);
     this.open = node.addWidget("button", OPEN, null, () => this.job ? void this.job.cancel() : this.chooser.click(), {serialize: false});
-    this.open.serialize = false; insertBefore(node, this.open, "__separator_duration_source");
+    this.open.serialize = false; insertBefore(node, this.open, "transcription_mode");
     this.refresh();
   }
   rangeHeight() { return this.data?.source?.bars && !this.executed ? 84 : 24; }

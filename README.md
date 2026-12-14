@@ -55,7 +55,8 @@ Paste or drop ABC, or choose **Open ABC or audio…** to select a file.
 Opening audio queues SheetSage2 using the connected encoder
 and fills the ABC editor. This switches to **reuse** with reference properties.
 Connect **Audio Encoder Loader** to **SheetSage2** for this action only.
-**Full** includes chords. **Melody** leaves the harmony open. Running the
+Set **Mode** below the file button before opening audio. The default **full**
+includes chords. **Melody** leaves the harmony open. Running the
 planner uses the ABC without loading the encoder or reading the recording.
 If the last note cannot fit the decoded subbeat grid, try adding a second
 of silence before transcription.

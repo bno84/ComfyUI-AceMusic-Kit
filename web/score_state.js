@@ -69,7 +69,7 @@ export function arrangeWidgets(node) {
   const groups = [
     "properties", "bpm", "timesignature", "keyscale", "language",
     "caption_mode", "plan_caption",
-    "source", "transcription_mode", "start_bar", "end_bar", "abc",
+    "source", "start_bar", "end_bar", "abc", "transcription_mode",
     "duration_source", "duration", "seed", "control_after_generate",
   ];
   const rank = name => groups.includes(name) ? groups.indexOf(name) : groups.length;
@@ -87,9 +87,17 @@ export function arrangeWidgets(node) {
   const ordered = node.widgets.map(w => w.name);
   const configure = node.configure;
   node.configure = function (data, ...args) {
-    const values = data?.widgets_values;
+    let values = data?.widgets_values;
     if (Array.isArray(values)) {
       const positional = typeof values[0] === "number";
+      // Earlier panels placed Mode immediately after Score source.
+      const firstBar = ordered.indexOf("start_bar");
+      if (!positional && firstBar >= 0 && ["full", "melody"].includes(values[firstBar])) {
+        values = values.slice();
+        const [mode] = values.splice(firstBar, 1);
+        values.splice(ordered.indexOf("transcription_mode"), 0, mode);
+        data = {...data, widgets_values: values};
+      }
       const old = legacy(positional ? original : ordered);
       if (values.length === old.length && old.includes("loop_depth")) {
         const saved = Object.fromEntries(old.map((name, i) => [name, values[i]]));

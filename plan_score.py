@@ -137,7 +137,7 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                 io.Combo.Input("source", options=["generate", "reuse"], display_name="Score source"),
                 io.String.Input("abc", default="", optional=True, lazy=True, multiline=True, dynamic_prompts=False,
                                 display_name="Reference ABC"),
-                io.Combo.Input("transcription_mode", options=["full", "melody"], display_name="Transcription",
+                io.Combo.Input("transcription_mode", options=["full", "melody"], default="full", display_name="Mode",
                                tooltip="For the file picker. Full includes chords. Melody leaves the harmony open."),
                 io.Int.Input("start_bar", default=1, min=1, max=1000000, display_name="First reference bar"),
                 io.Int.Input("end_bar", default=0, min=0, max=1000000, display_name="Last reference bar (0 = end)"),
