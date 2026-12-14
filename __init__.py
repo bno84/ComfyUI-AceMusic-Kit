@@ -16,7 +16,8 @@ class AceMusicPrompt(io.ComfyNode):
     def define_schema(cls):
         return io.Schema(
             node_id="bno84.AceMusicPrompt",
-            display_name="ACE Music Caption + Lyrics [Alpha]",
+            display_name="ACE Music Caption + Lyrics",
+            is_experimental=True,
             category="audio/ACE Music",
             description="Share the same caption and lyrics across ABC planning and text encoding.",
             inputs=[

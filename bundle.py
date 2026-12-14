@@ -16,7 +16,8 @@ class SaveAceMusicBundle(io.ComfyNode):
     @classmethod
     def define_schema(cls):
         return io.Schema(
-            node_id=BUNDLE, display_name="Save ACE Music FLAC + ABC + Plan [Alpha]",
+            node_id=BUNDLE, display_name="Save ACE Music FLAC + ABC + Plan",
+            is_experimental=True,
             category="audio/ACE Music", is_output_node=True, accept_all_inputs=True,
             description="Connect both outputs of ACE Music Flash Generate ABC to preserve the score and YAML plan.",
             inputs=[

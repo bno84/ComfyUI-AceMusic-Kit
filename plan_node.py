@@ -12,7 +12,8 @@ class AceMusicAdvancedPlan(io.ComfyNode):
         defaults = planning.SAMPLING_DEFAULTS["plan"]
         return io.Schema(
             node_id="bno84.AceMusicAdvancedPlan",
-            display_name="ACE Music Advanced Plan [Alpha]",
+            display_name="ACE Music Advanced Plan",
+            is_experimental=True,
             category="audio/ACE Music",
             description="Generate YAML without ABC, or pass through an existing plan unchanged.",
             inputs=[
