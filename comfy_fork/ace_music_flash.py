@@ -14,6 +14,7 @@ from . import plan_fields
 
 INSTRUCTION = "Generate audio semantic tokens based on the given conditions:"
 FRAMES_PER_SECOND = 25
+MAX_PLAN_TOKENS = 1024
 
 
 class StageSampling(NamedTuple):
@@ -64,6 +65,7 @@ class FlashStages:
                 raise ValueError("Expected a YAML mapping in the ACE Music Flash plan")
             return meta
 
+        limit = tokens.get("max_plan_tokens", MAX_PLAN_TOKENS)
         duration_line = f"duration: {duration:.15g}"
         if plan:
             body = plan.removeprefix("<think>").removesuffix("</think>").strip()
@@ -73,12 +75,12 @@ class FlashStages:
         else:
             for attempt in range(5):
                 seed = tokens["seed"] + attempt * 1_000_003
-                plan = tok.lm.decode(self._run_stage(tokens, chat, "plan", 1024, seed), skip_special_tokens=False)
+                plan = tok.lm.decode(self._run_stage(tokens, chat, "plan", limit, seed), skip_special_tokens=False)
                 field = re.search(r"(?m)^duration:.*$", plan)
                 if plan.endswith("</think>") and (field is None or field[0] != duration_line):
                     boundary = field or re.search(r"(?m)^(keyscale|language|timesignature):|</think>", plan)
                     partial = plan[:boundary.start()] + duration_line + "\n"
-                    plan = partial + tok.lm.decode(self._run_stage(tokens, chat + partial, "plan", 1024, seed), skip_special_tokens=False)
+                    plan = partial + tok.lm.decode(self._run_stage(tokens, chat + partial, "plan", limit, seed), skip_special_tokens=False)
                 try:
                     if not plan.endswith("</think>"):
                         raise ValueError("ACE Music Flash did not finish the plan")
@@ -105,11 +107,12 @@ class FlashStages:
         if seed is not None:
             tokens = dict(tokens, seed=seed)
         if self.plan_only and "plan_fields" in tokens:
+            limit = tokens.get("max_plan_tokens", MAX_PLAN_TOKENS)
             for attempt in range(5):
                 stage_seed = tokens["seed"] + attempt * 1_000_003
 
                 def continuation(prefix):
-                    ids = self._run_stage(tokens, tokens["chat"] + prefix, "plan", 1024, stage_seed)
+                    ids = self._run_stage(tokens, tokens["chat"] + prefix, "plan", limit, stage_seed)
                     return tokens["tokenizer"].lm.decode(ids, skip_special_tokens=False)
 
                 try:

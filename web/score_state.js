@@ -26,11 +26,12 @@ export function applicable(v) {
   const active = {
     duration: v.duration_source === "input", plan_caption: v.caption_mode === "custom",
     start_bar: v.source !== "generate", end_bar: v.source !== "generate",
+    max_plan_tokens: !fixed,
     max_abc_tokens: v.source === "generate",
   };
   for (const name of Object.keys(v)) {
     if (name.startsWith("abc_")) active[name] = v.source === "generate";
-    if (/^plan_(temperature|top_k|top_p|repetition_penalty|penalty_window)$/.test(name)) active[name] = !fixed;
+    if (/^plan_(temperature|top_k|top_p|repetition_penalty|penalty_window|loop_depth)$/.test(name)) active[name] = !fixed;
   }
   return active;
 }
@@ -59,16 +60,35 @@ export function arrangeWidgets(node) {
     "properties", "bpm", "timesignature", "keyscale", "language",
     "caption_mode", "plan_caption",
     "source", "transcription_mode", "start_bar", "end_bar", "abc",
-    "duration_source", "duration", "seed", "control_after_generate", "loop_depth",
+    "duration_source", "duration", "seed", "control_after_generate",
   ];
   const rank = name => groups.includes(name) ? groups.indexOf(name) : groups.length;
   node.widgets.sort((a, b) => rank(a.name) - rank(b.name));
   const indices = node.widgets.map(w => original.indexOf(w.name));
+  // The earlier schema put one shared depth before plan sampling, top k
+  // before top p, and the ABC budget before the ABC sampler.
+  const legacy = names => names.flatMap(name => {
+    if (name === "plan_temperature") return ["loop_depth", name];
+    if (name === "abc_temperature") return ["max_abc_tokens", name];
+    if (name.endsWith("_top_p")) return [name.replace(/_p$/, "_k"), name];
+    if (name.endsWith("_top_k") || name.endsWith("_loop_depth") || name.startsWith("max_")) return [];
+    return [name];
+  });
+  const ordered = node.widgets.map(w => w.name);
   const configure = node.configure;
   node.configure = function (data, ...args) {
     const values = data?.widgets_values;
-    if (Array.isArray(values) && typeof values[0] === "number" && values.length === indices.length) {
-      data = {...data, widgets_values: indices.map(i => values[i])};
+    if (Array.isArray(values)) {
+      const positional = typeof values[0] === "number";
+      const old = legacy(positional ? original : ordered);
+      if (values.length === old.length && old.includes("loop_depth")) {
+        const saved = Object.fromEntries(old.map((name, i) => [name, values[i]]));
+        const migrated = ordered.map(name => name.endsWith("_loop_depth")
+          ? saved.loop_depth : saved[name] ?? node.widgets.find(w => w.name === name)?.value);
+        data = {...data, widgets_values: migrated};
+      } else if (positional && values.length === indices.length) {
+        data = {...data, widgets_values: indices.map(i => values[i])};
+      }
     }
     return configure.call(this, data, ...args);
   };

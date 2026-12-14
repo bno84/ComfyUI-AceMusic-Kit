@@ -79,7 +79,10 @@ a description, reuses the prompt or takes custom text. The planner writes
 bpm, caption, duration, keyscale, language and timesignature in that order.
 Each generated field sees all earlier overrides. For example, a generated
 caption sees the chosen BPM. Key and metre follow the caption.
-Expand advanced settings for separate plan and ABC sampling controls.
+Plan and ABC each have temperature, top p, top k, repetition penalty,
+repetition window, token budget and loop depth, in that order. Plan sampling
+defaults to 1,024 tokens per call and ABC to 8,192. Both depths default to 2.
+Opening an older workflow copies its shared depth into both controls.
 
 ## Browse and restore songs
 

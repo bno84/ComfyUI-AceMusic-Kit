@@ -35,7 +35,7 @@ responses = iter(["unfinished", "<think>\nduration: 12\nbpm: 120\n</think>", "X:
 def stage(ids, limit, name, seed, device, dtype, tokenizer, sampling, depth):
     if name == "plan":
         assert depth == 3 and tuple(sampling) == (20, 0.8, 0.6, 12, 1.1)
-    calls.append((name, seed, tokenizer.decode(ids)))
+    calls.append((name, seed, tokenizer.decode(ids), limit, depth))
     result = next(responses)
     return tokenizer.encode(result).ids if isinstance(result, str) else result
 
@@ -75,6 +75,16 @@ assert "audio_encoder" in AceMusicAdvancedPlanner.INPUT_TYPES()["optional"]
 responses = iter(["bpm: 93\ncaption: Blue\nduration: 55\n</think>",
                   "keyscale: D minor\nlanguage: en\ntimesignature: 4\n</think>"])
 result = AceMusicGeneratePlan.execute(clip, 12, 4, caption="jazz", lyrics="hello", plan_temperature=0.6, plan_top_k=20,
-                                  plan_top_p=0.8, plan_penalty_window=12, plan_repetition_penalty=1.1, loop_depth=3)
+                                  plan_top_p=0.8, plan_penalty_window=12, plan_repetition_penalty=1.1, plan_loop_depth=3)
 assert calls[-1][2].endswith("<think>\nbpm: 93\ncaption: Blue\nduration: 12\n")
 assert result.result[0] == "bpm: 93\ncaption: Blue\nduration: 12\nkeyscale: D minor\nlanguage: en\ntimesignature: 4"
+
+responses = iter(["caption: Swing\nduration: 12\n</think>", "X:1\nK:C\nC|\n</abc>"])
+AceMusicAdvancedPlanner.execute(
+    source="generate", duration=12, seed=4, clip=clip, properties="locked", caption_mode="generate",
+    bpm=120, keyscale="C major", timesignature=4, language="en", plan_caption="", start_bar=1,
+    end_bar=0, duration_source="input", transcription_mode="full", plan_temperature=0.6,
+    plan_top_k=20, plan_top_p=0.8, plan_penalty_window=12, plan_repetition_penalty=1.1,
+    max_plan_tokens=256, plan_loop_depth=3, max_abc_tokens=2048, abc_loop_depth=5)
+assert [(name, limit, depth) for name, _, _, limit, depth in calls[-2:]] == [
+    ("plan", 256, 3), ("abc", 2048, 5)]

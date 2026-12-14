@@ -438,3 +438,29 @@ test("planner restores positional values from before the timeline layout exactly
   assert.deepEqual(node.configure({widgets_values: values}), values);
   assert.equal(old.widgets_values[0], 19);
 });
+
+test("both earlier layouts copy shared depth and keep top p, top k and budget distinct", () => {
+  const make = stage => ["temperature","top_p","top_k","repetition_penalty","penalty_window"].map(
+    key => stage + "_" + key).concat("max_" + stage + "_tokens", stage + "_loop_depth");
+  for (const advanced of [true, false]) {
+    const names = ["duration", ...make("plan"), ...(advanced ? ["properties", ...make("abc"), "abc"] : [])];
+    const node = {widgets:names.map(name => ({name, value:name === "max_plan_tokens" ? 1024 : null})),
+      configure(data) {return Object.fromEntries(this.widgets.map((w,i) => [w.name,data.widgets_values[i]]));}};
+    planner.arrangeWidgets(node);
+    const plan = [5, 0.6, 32, 0.8, 1.1, 12], abc = [3456, 0.7, 42, 0.9, 1.2, 20];
+    const layouts = advanced ? [[30,...plan,"reference",...abc,"X:1"], ["reference","X:1",30,...plan,...abc]] : [[30,...plan]];
+    for (const widgets_values of layouts) {
+      const v = node.configure({widgets_values});
+      assert.equal(v.plan_loop_depth, 5);
+      assert.equal(v.max_plan_tokens, 1024);
+      assert.equal(v.plan_top_p, 0.8);
+      assert.equal(v.plan_top_k, 32);
+      if (advanced) {
+        assert.equal(v.abc_loop_depth, 5);
+        assert.equal(v.max_abc_tokens, 3456);
+        assert.equal(v.abc_top_p, 0.9);
+        assert.equal(v.abc_top_k, 42);
+      }
+    }
+  }
+});

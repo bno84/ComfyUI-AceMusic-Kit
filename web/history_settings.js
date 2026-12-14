@@ -8,7 +8,7 @@ const STAGES = new Map([
 ]);
 const PRIMITIVES = new Set(["PrimitiveNode", "PrimitiveInt", "PrimitiveFloat", "PrimitiveString",
   "PrimitiveStringMultiline", "PrimitiveBoolean"]);
-const SAMPLING = /^(?:(?:abc|music|plan)_(?:temperature|top_p|top_k|repetition_penalty|penalty_window)|loop_depth|max_abc_tokens|steps|cfg|sampler_name|sampler|scheduler|denoise|start_at_step|end_at_step)$/;
+const SAMPLING = /^(?:(?:abc|music|plan)_(?:temperature|top_p|top_k|repetition_penalty|penalty_window|loop_depth)|loop_depth|max_(?:abc|plan)_tokens|steps|cfg|sampler_name|sampler|scheduler|denoise|start_at_step|end_at_step)$/;
 
 function source(prompt, id, name) {
   for (let depth = 0; depth < 32; depth++) {

@@ -10,13 +10,25 @@ from .comfy_fork import nodes_ace as planning, plan_fields
 
 def sampling_inputs(stage):
     defaults = planning.SAMPLING_DEFAULTS[stage]
+    label = "Plan" if stage == "plan" else "ABC"
+    budget = planning.MAX_PLAN_TOKENS if stage == "plan" else planning.MAX_ABC_TOKENS
     return [
-        io.Float.Input(f"{stage}_temperature", default=defaults.temperature, min=0.05, max=2, step=0.05, advanced=True),
-        io.Int.Input(f"{stage}_top_k", default=defaults.top_k, min=1, max=1000, advanced=True),
-        io.Float.Input(f"{stage}_top_p", default=defaults.top_p, min=0.01, max=1, step=0.01, advanced=True),
-        io.Float.Input(f"{stage}_repetition_penalty", default=defaults.repetition_penalty,
-                       min=1, max=2, step=0.005, advanced=True),
-        io.Int.Input(f"{stage}_penalty_window", default=defaults.penalty_window, min=0, max=100, advanced=True),
+        io.Float.Input(f"{stage}_temperature", display_name=f"{label} temperature",
+                       default=defaults.temperature, min=0.05, max=2, step=0.05, advanced=True),
+        io.Float.Input(f"{stage}_top_p", display_name=f"{label} top p",
+                       default=defaults.top_p, min=0.01, max=1, step=0.01, advanced=True),
+        io.Int.Input(f"{stage}_top_k", display_name=f"{label} top k",
+                     default=defaults.top_k, min=1, max=1000, advanced=True),
+        io.Float.Input(f"{stage}_repetition_penalty", display_name=f"{label} repetition penalty",
+                       default=defaults.repetition_penalty, min=1, max=2, step=0.005, advanced=True),
+        io.Int.Input(f"{stage}_penalty_window", display_name=f"{label} repetition window",
+                     default=defaults.penalty_window, min=0, max=100, advanced=True),
+        io.Int.Input(f"max_{stage}_tokens", display_name=f"{label} token budget",
+                     default=budget, min=1, max=budget, advanced=True,
+                     tooltip="Maximum tokens per sampling call. Fixed fields can require additional calls." if stage == "plan"
+                     else "Maximum tokens for the ABC score."),
+        io.Int.Input(f"{stage}_loop_depth", display_name=f"{label} loop depth",
+                     default=2, min=1, max=20, advanced=True),
     ]
 
 
@@ -26,7 +38,6 @@ def prompt_inputs():
         io.String.Input("lyrics", optional=True, force_input=True),
         io.Float.Input("duration", default=30, min=0.08, max=600, step=0.04),
         io.Int.Input("seed", default=0, min=0, max=planning.MAX_SEED, control_after_generate=True),
-        io.Int.Input("loop_depth", default=2, min=1, max=20, advanced=True),
         *sampling_inputs("plan"),
     ]
 
@@ -43,8 +54,8 @@ class AceMusicGeneratePlan(io.ComfyNode):
         )
 
     @classmethod
-    def execute(cls, clip, duration, seed, caption="", lyrics="", **settings):
-        return io.NodeOutput(planning.generate_plan(clip, caption, lyrics, duration, seed, plan_fields={}, **settings))
+    def execute(cls, clip, duration, seed, caption="", lyrics="", plan_loop_depth=2, **settings):
+        return io.NodeOutput(planning.generate_plan(clip, caption, lyrics, duration, seed, plan_fields={}, loop_depth=plan_loop_depth, **settings))
 
 
 def reference_fields(abc):
@@ -129,8 +140,6 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                 io.String.Input("language", default="", placeholder="en or zxx", tooltip=inherit),
                 io.Combo.Input("caption_mode", options=["generate", "reuse prompt", "custom"], display_name="Plan caption"),
                 io.String.Input("plan_caption", default="", multiline=True, dynamic_prompts=False, display_name="Custom caption"),
-                io.Int.Input("max_abc_tokens", default=planning.MAX_ABC_TOKENS, min=1,
-                             max=planning.MAX_ABC_TOKENS, advanced=True),
                 *sampling_inputs("abc"),
             ],
             outputs=[io.String.Output("abc", display_name="ABC"), io.String.Output("plan", display_name="Plan"),
@@ -162,7 +171,8 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
     @classmethod
     def execute(cls, source, duration, seed, properties, caption_mode, bpm, keyscale,
                 timesignature, language, plan_caption, start_bar, end_bar, duration_source, transcription_mode,
-                max_abc_tokens, caption="", lyrics="", clip=None, abc="", audio=None, audio_encoder=None, **settings):
+                max_abc_tokens, caption="", lyrics="", clip=None, abc="", audio=None, audio_encoder=None,
+                plan_loop_depth=2, abc_loop_depth=2, max_plan_tokens=planning.MAX_PLAN_TOKENS, **settings):
         notes = []
         if source == "transcribe":
             if audio is None or audio_encoder is None:
@@ -199,9 +209,11 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
         else:
             if clip is None:
                 raise ValueError("Connect ACE Music Flash CLIP to generate missing plan fields.")
-            plan = planning.generate_plan(clip, caption, lyrics, duration, seed, plan_fields=fields, **settings)
+            plan = planning.generate_plan(clip, caption, lyrics, duration, seed, plan_fields=fields,
+                                          max_plan_tokens=max_plan_tokens, loop_depth=plan_loop_depth, **settings)
         if source == "generate":
-            abc, _ = planning.generate_abc(clip, caption, lyrics, duration, seed, max_abc_tokens, plan, **settings)
+            abc, _ = planning.generate_abc(clip, caption, lyrics, duration, seed, max_abc_tokens, plan,
+                                           loop_depth=abc_loop_depth, **settings)
             if not abc.strip():
                 raise ValueError("ACE Music Flash returned an empty score.")
         notes.append(f"Score: {source}. Properties: {properties}. Plan caption: {caption_mode}.")

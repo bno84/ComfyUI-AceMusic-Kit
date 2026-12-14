@@ -69,8 +69,8 @@ export class ScorePanel {
   constructor(node) {
     this.node = node; this.request = 0;
     arrangeWidgets(node);
-    const labels = {duration:"Duration (s)", seed:"Seed", language:"Language", loop_depth:"Loop depth",
-      max_abc_tokens:"ABC token budget", control_after_generate:"After generation"};
+    const labels = {duration:"Duration (s)", seed:"Seed", language:"Language",
+      control_after_generate:"After generation"};
     for (const w of node.widgets) {
       if (labels[w.name]) w.label = labels[w.name];
       if (w.name === "abc") {
@@ -82,10 +82,6 @@ export class ScorePanel {
         w.options.getMaxHeight = () => w.disabled ? 0 : 110;
         if (w.element) w.element.placeholder = "Custom plan caption";
       }
-      if (/^(abc_|plan_)/.test(w.name) && w.name !== "plan_caption") {
-        const [stage, ...words] = w.name.split("_");
-        w.label = (stage === "abc" ? "ABC" : "Plan") + " " + words.join(" ");
-      }
     }
     this.root = element("div"); this.root.className = "acemusic-score-timeline";
     this.root.style.cssText = "width:100%;font:12px sans-serif;color:#ccd6e0;box-sizing:border-box;overflow:hidden";
@@ -95,7 +91,7 @@ export class ScorePanel {
     const timeline = node.addDOMWidget("score_timeline", "score_timeline", this.root,
       {serialize: false, getMinHeight: () => 94, getMaxHeight: () => 94, hideOnZoom:false});
     timeline.serialize = false; insertBefore(node, timeline, "properties");
-    for (const before of ["properties", "caption_mode", "source", "duration_source", "loop_depth", "max_abc_tokens"]) separator(node, before);
+    for (const before of ["properties", "caption_mode", "source", "duration_source", "plan_temperature", "abc_temperature"]) separator(node, before);
     this.range = element("div"); this.range.className = "acemusic-score-range";
     this.range.style.cssText = "width:100%;box-sizing:border-box;color:#ccd6e0;font:11px/18px sans-serif";
     this.rangeSummary = element("div"); this.rangeSummary.className="acemusic-source-summary";
@@ -295,6 +291,7 @@ export class ScorePanel {
 app.registerExtension({
   name: "bno84.AceMusicPlannerPanel",
   nodeCreated(node) {
+    if (node.comfyClass === "bno84.AceMusicGeneratePlan") return arrangeWidgets(node);
     if (node.comfyClass !== "bno84.AceMusicAdvancedPlanner") return;
     const panel = node.aceMusicScorePanel = new ScorePanel(node);
     for (const hook of ["onConfigure", "onGraphConfigured", "onWidgetChanged", "onConnectionsChange"]) {

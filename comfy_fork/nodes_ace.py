@@ -5,7 +5,7 @@
 
 from copy import copy
 
-from .ace_music_flash import FRAMES_PER_SECOND, SAMPLING_DEFAULTS, FlashStages
+from .ace_music_flash import FRAMES_PER_SECOND, MAX_PLAN_TOKENS, SAMPLING_DEFAULTS, FlashStages
 
 
 MAX_ABC_TOKENS = 8192
@@ -49,11 +49,15 @@ def _tokens(clip, caption, lyrics, duration, seed, plan, **options):
     return tokens
 
 
-def generate_plan(clip, caption, lyrics, duration, seed, *, loop_depth=2, plan_fields=None, **widgets):
+def generate_plan(clip, caption, lyrics, duration, seed, *, loop_depth=2, plan_fields=None,
+                  max_plan_tokens=MAX_PLAN_TOKENS, **widgets):
     """Sample YAML without spending tokens on a score."""
     _validate(clip, duration, seed)
+    if type(max_plan_tokens) is not int or not 1 <= max_plan_tokens <= MAX_PLAN_TOKENS:
+        raise ValueError(f"Plan token budget must be an integer between 1 and {MAX_PLAN_TOKENS}.")
     tokens = _tokens(clip, caption, lyrics, duration, seed, "",
                      sampling=flash_sampling(widgets, "plan"), loop_depth=loop_depth)
+    tokens["max_plan_tokens"] = max_plan_tokens
     if plan_fields is not None:
         tokens["plan_fields"] = dict(plan_fields, duration=duration)
     ids = _view(clip, plan_only=True).generate(tokens, seed=seed)

@@ -41,8 +41,18 @@ def run(**kwargs):
 class PlanScoreTests(unittest.TestCase):
     def test_schemas(self):
         names = {field["name"] for field in combo.AceMusicGeneratePlan.define_schema()["inputs"]}
-        self.assertFalse({"plan", "plan_mode"} & names)
+        self.assertFalse({"plan", "plan_mode", "loop_depth"} & names)
+        def controls(stage):
+            return [f"{stage}_{key}" for key in ("temperature", "top_p", "top_k", "repetition_penalty",
+                                                "penalty_window")] + [f"max_{stage}_tokens", f"{stage}_loop_depth"]
+        standalone = [field["name"] for field in combo.AceMusicGeneratePlan.define_schema()["inputs"]]
+        self.assertEqual(standalone[-7:], controls("plan"))
         with patch.object(io, "Audio", input_kind(), create=True), patch.object(io, "AudioEncoder", input_kind(), create=True):
+            inputs = [field["name"] for field in node.define_schema()["inputs"]]
+            self.assertNotIn("loop_depth", inputs)
+            for stage in ("plan", "abc"):
+                start = inputs.index(f"{stage}_temperature")
+                self.assertEqual(inputs[start:start + 7], controls(stage))
             self.assertEqual([o["name"] for o in node.define_schema()["outputs"]], ["abc", "plan", "duration", "report"])
 
     def test_selected_reference_and_overrides(self):
