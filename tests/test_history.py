@@ -388,5 +388,19 @@ class AceMusicMetadataTests(unittest.TestCase):
         self.assertEqual(history.planner_spans(prompt, 14), [])
 
 
+class AdvancedPlanHistoryTests(unittest.TestCase):
+    def test_plan_seed_precedes_score_only_when_generated(self):
+        prompt = {
+            "1": {"class_type": "bno84.AceMusicAdvancedScore", "inputs": {"seed": 12}},
+            "2": {"class_type": "bno84.AceMusicAdvancedPlan", "inputs": {
+                "plan_mode": "generate", "plan_mode.seed": 42, "plan_mode.caption": "jazz", "plan_mode.lyrics": "hi",
+            }},
+        }
+        self.assertEqual(history.first_seed(prompt), 42)
+        self.assertEqual(history.lyrics_caption(prompt)["caption"], "jazz")
+        prompt["2"]["inputs"] = {"plan_mode": "use supplied plan", "plan_mode.plan": "bpm: 123"}
+        self.assertEqual(history.first_seed(prompt), 12)
+
+
 if __name__ == "__main__":
     unittest.main()

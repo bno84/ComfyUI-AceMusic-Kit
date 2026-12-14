@@ -332,3 +332,15 @@ test("saver orders new and saved sockets while keeping links on the same named f
     }
   }
 });
+
+test("standalone plan controls have a separate history stage and keep dynamic widget names", () => {
+  const values = settings.runSettings({
+    1: {class_type: "bno84.AceMusicAdvancedPlan", inputs: {
+      plan_mode: "generate", "plan_mode.seed": 42, "plan_mode.plan_top_k": 23, "plan_mode.loop_depth": 3,
+    }},
+  });
+  assert.deepEqual(values.map(v => [v.stage, v.group, v.name]), [
+    ["Plan", "seed", "plan_mode.seed"], ["Plan", "sampling", "plan_mode.plan_top_k"],
+    ["Plan", "sampling", "plan_mode.loop_depth"],
+  ]);
+});

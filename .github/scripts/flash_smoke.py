@@ -12,7 +12,22 @@ args.cpu = True
 import torch
 from comfy.sd import CLIP
 from comfy.text_encoders.ace_music_flash import AceMusicFlashTokenizer
-from comfy_fork.nodes_ace import generate_abc, generate_music, generate_plan
+from comfy_fork.nodes_ace import generate_abc, generate_music
+from comfy_api.latest import _io
+from types import ModuleType
+
+pack = ModuleType("flash_test_pack")
+pack.__path__ = [str(Path(__file__).resolve().parents[2])]
+sys.modules[pack.__name__] = pack
+from flash_test_pack.plan_node import AceMusicAdvancedPlan
+
+
+def run_plan(mode, **inputs):
+    live = {"plan_mode": mode, **{"plan_mode." + k: v for k, v in inputs.items()}}
+    schema, _, data = _io.get_finalized_class_inputs(AceMusicAdvancedPlan.INPUT_TYPES(), live)
+    assert set(schema["required"]) == set(live)
+    return AceMusicAdvancedPlan.execute(**_io.build_nested_inputs(live, data)).result[0]
+
 
 
 class Codec:
@@ -28,6 +43,8 @@ responses = iter(["unfinished", "<think>\nduration: 12\nbpm: 120\n</think>", "X:
 
 
 def stage(ids, limit, name, seed, device, dtype, tokenizer, sampling, depth):
+    if name == "plan":
+        assert depth == 3 and tuple(sampling) == (20, 0.8, 0.6, 12, 1.1)
     calls.append((name, seed, tokenizer.decode(ids)))
     result = next(responses)
     return tokenizer.encode(result).ids if isinstance(result, str) else result
@@ -48,7 +65,18 @@ clip.load_model = Mock()
 clip.layer_idx = clip.apply_hooks_to_conds = None
 clip.tokenizer_options = {}
 
-plan = generate_plan(clip, "jazz", "hello", 12, 4)
+raw = "# keep this comment\nbpm: 120\n"
+assert run_plan("use supplied plan", plan=raw) == raw
+for invalid in ("", "bpm: [", "plain text", "{}"):
+    try:
+        run_plan("use supplied plan", plan=invalid)
+    except ValueError:
+        continue
+    raise AssertionError(invalid)
+assert not calls
+plan = run_plan("generate", clip=clip, caption="jazz", lyrics="hello", duration=12, seed=4,
+                plan_temperature=0.6, plan_top_k=20, plan_top_p=0.8, plan_penalty_window=12,
+                plan_repetition_penalty=1.1, loop_depth=3)
 assert plan == "duration: 12\nbpm: 120"
 assert [c[:2] for c in calls] == [("plan", 4), ("plan", 1000007)]
 abc, plan = generate_abc(clip, "jazz", "hello", 15, 5, plan=plan)

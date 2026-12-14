@@ -169,11 +169,13 @@ def lyrics_caption(prompt):
             return text(inputs.get(name), seen) if name else None
         return text(inputs.get("value"), seen)
 
-    preferred = ("bno84.AceMusicPrompt", "bno84.LyricsStyle", "TextEncodeAceMusicFlash", "AceMusicFlashGenerateABC", "bno84.AceMusicAdvancedScore")
+    preferred = ("bno84.AceMusicPrompt", "bno84.LyricsStyle", "TextEncodeAceMusicFlash", "AceMusicFlashGenerateABC", "bno84.AceMusicAdvancedScore", "bno84.AceMusicAdvancedPlan")
     nodes = sorted(prompt.values(), key=lambda node: preferred.index(node.get("class_type"))
                    if node.get("class_type") in preferred else len(preferred))
     for node in nodes:
         inputs = node.get("inputs", {})
+        if node.get("class_type") == "bno84.AceMusicAdvancedPlan":
+            inputs = {k.removeprefix("plan_mode."): v for k, v in inputs.items()}
         instrumental = inputs.get("instrumental") if isinstance(inputs.get("instrumental"), bool) else None
         prefix = "instrumental_" if instrumental and node.get("class_type") == "bno84.LyricsStyle" and "instrumental_lyrics" in inputs else ""
         lyrics = text(inputs.get(prefix + "lyrics"))
@@ -188,8 +190,8 @@ def lyrics_caption(prompt):
 
 
 SEED_INPUTS = ("seed", "noise_seed")
-# Score planning runs first, so its seed is where a song starts.
-SEED_ORDER = ("bno84.AceMusicAdvancedScore", "AceMusicFlashGenerateABC", "bno84.YuE2AdvancedScore", "YuE2GenerateABC",
+# A standalone plan can precede score generation.
+SEED_ORDER = ("bno84.AceMusicAdvancedPlan", "bno84.AceMusicAdvancedScore", "AceMusicFlashGenerateABC", "bno84.YuE2AdvancedScore", "YuE2GenerateABC",
               "bno84.YuE2ExtendABC", "SampleAceMusicFlash", "YuE2GenerateMusic")
 
 
@@ -219,7 +221,8 @@ def first_seed(prompt):
         return SEED_ORDER.index(kind) if kind in SEED_ORDER else len(SEED_ORDER)
 
     for _, node in sorted(prompt.items(), key=order):
-        for name in SEED_INPUTS:
+        names = ("plan_mode.seed",) if node.get("class_type") == "bno84.AceMusicAdvancedPlan" else SEED_INPUTS
+        for name in names:
             if name in node.get("inputs", {}):
                 seed = root(node["inputs"][name])
                 if seed is not None:

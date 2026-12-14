@@ -37,6 +37,18 @@ Expand **Embedded ABC** or **Embedded YAML plan** to read the saved text.
 reuse mode and resets the bar range to the whole score. Disconnect linked
 reference fields first. If several targets exist, choose one from the menu.
 
+## Plan before generating ABC
+
+**ACE Music Advanced Plan** outputs one YAML string. Choose **generate**
+to connect the core ACE Music Flash CLIP, caption, lyrics, duration and seed.
+Adjust temperature, top-k, top-p, repetition penalty, penalty window and
+loop depth here. This stage stops before ABC generation.
+
+Choose **use supplied plan** to paste or connect an existing YAML mapping.
+The node preserves comments and formatting and needs no model in this mode.
+Connect its output to Advanced Score's plan input. Keep duration consistent
+across stages and save the plan returned by the score stage.
+
 ## Reuse or select bars
 
 **ACE Music Advanced Score** accepts a supplied ABC score and plan in
@@ -102,7 +114,7 @@ Advanced Score uses the Python fork in [comfy_fork](comfy_fork). Its
 [entry points](comfy_fork/nodes_ace.py) can generate a YAML plan alone,
 generate ABC from a supplied or fresh plan, and produce music conditioning.
 A supplied plan skips plan sampling. The duration input still overrides
-the YAML duration. Plan-only and conditioning calls are Python APIs.
+the YAML duration. The separate conditioning call is a Python API.
 Existing core nodes keep their original behavior.
 
 ComfyUI still provides the loader, tokenizer, model weights, token sampling

@@ -1,6 +1,7 @@
 // Use compiled IDs so a primitive in a subgraph is still addressable.
 // Only follow known pass-throughs. A computed input belongs to its upstream node.
 const STAGES = new Map([
+  ["bno84.AceMusicAdvancedPlan", "Plan"],
   ["AceMusicFlashGenerateABC", "Planning"], ["bno84.AceMusicAdvancedScore", "Planning"],
   ["TextEncodeAceMusicFlash", "Encoding"], ["SampleAceMusicFlash", "Sampling"],
   ["KSampler", "Sampling"], ["KSamplerAdvanced", "Sampling"],
@@ -39,7 +40,8 @@ export function runSettings(prompt, detail = {}) {
     const stage = STAGES.get(type);
     if (!stage || (type.startsWith("KSampler") && !aceConditioning(prompt, node.inputs?.positive))) continue;
     for (const name of Object.keys(node.inputs ?? {})) {
-      const field = name === "noise_seed" ? "seed" : name;
+      const field = type === "bno84.AceMusicAdvancedPlan" ? name.replace(/^plan_mode\./, "")
+        : name === "noise_seed" ? "seed" : name;
       const group = ["lyrics", "caption", "duration", "seed"].includes(field) ? field
         : SAMPLING.test(field) ? "sampling" : null;
       if (!group) continue;
