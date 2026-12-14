@@ -12,7 +12,7 @@ from .history import score_label
 from .saved_score import BUNDLE, LABEL_PROPERTY, PLAN_PROPERTY, PROPERTY, embed_abc, strip_abc
 
 
-class SaveAceMusicBundle(io.ComfyNode):
+class SaveAceMusicFlacAbcPlan(io.ComfyNode):
     @classmethod
     def define_schema(cls):
         return io.Schema(

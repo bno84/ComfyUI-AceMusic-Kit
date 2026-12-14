@@ -135,7 +135,7 @@ def read_song(flac):
     elif file_abc is not None:
         abc, source = file_abc, "file"
     elif plan or any(isinstance(node, dict) and node.get("class_type") in
-                     ("TextEncodeAceMusicFlash", "SampleAceMusicFlash", "bno84.SaveAceMusicBundle")
+                     ("TextEncodeAceMusicFlash", "SampleAceMusicFlash", "bno84.SaveAceMusicFlacAbcPlan")
                      for node in (embedded_prompt(tags) or {}).values()):
         abc, source = "", None
     else:
@@ -164,12 +164,12 @@ def lyrics_caption(prompt):
         seen.add(key)
         upstream = prompt.get(key, {})
         inputs = upstream.get("inputs", {})
-        if upstream.get("class_type") == "bno84.AceMusicPrompt":
+        if upstream.get("class_type") == "bno84.AceMusicCaptionLyrics":
             name = {0: "caption", 1: "lyrics"}.get(value[1])
             return text(inputs.get(name), seen) if name else None
         return text(inputs.get("value"), seen)
 
-    preferred = ("bno84.AceMusicPrompt", "bno84.LyricsStyle", "TextEncodeAceMusicFlash", "AceMusicFlashGenerateABC", "bno84.AceMusicAdvancedPlanner", "bno84.AceMusicGeneratePlan")
+    preferred = ("bno84.AceMusicCaptionLyrics", "bno84.LyricsStyle", "TextEncodeAceMusicFlash", "AceMusicFlashGenerateABC", "bno84.AceMusicAdvancedPlanner", "bno84.AceMusicGeneratePlan")
     nodes = sorted(prompt.values(), key=lambda node: preferred.index(node.get("class_type"))
                    if node.get("class_type") in preferred else len(preferred))
     for node in nodes:
@@ -230,7 +230,7 @@ def first_seed(prompt):
 def player_info(prompt):
     """FLAC title and artist typed into Save ACE Music / YuE2 FLAC + ABC; empty when not set or linked."""
     for node in (prompt or {}).values():
-        if node.get("class_type") in ("bno84.SaveAceMusicBundle", "bno84.SaveYuE2Bundle"):
+        if node.get("class_type") in ("bno84.SaveAceMusicFlacAbcPlan", "bno84.SaveYuE2Bundle"):
             inputs = node.get("inputs", {})
             text = lambda name: inputs[name].strip() if isinstance(inputs.get(name), str) else ""
             return {"title": text("flac_title"), "artist": text("flac_artist")}

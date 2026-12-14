@@ -20,11 +20,11 @@ spec.loader.exec_module(kit)
 abc = "X:1\nM:4/4\nL:1/8\nK:C\nV: Vocal\nC8|\nV: Ins\nz8|\n"
 plan = "bpm: 120\ncaption: |\n  Café = 夜\n  Keep these spaces.  \n"
 audio = {"waveform": torch.zeros(2, 2, 4410), "sample_rate": 44100}
-save, embed = kit.SaveAceMusicBundle, kit.EmbedAceMusicKitSong
+save, embed = kit.SaveAceMusicFlacAbcPlan, kit.EmbedAceMusicKitSong
 prompt = {
-    "1": {"class_type": "bno84.AceMusicPrompt", "inputs": {"lyrics": "words", "caption": "jazz"}},
+    "1": {"class_type": "bno84.AceMusicCaptionLyrics", "inputs": {"lyrics": "words", "caption": "jazz"}},
     "2": {"class_type": "AceMusicFlashGenerateABC", "inputs": {"seed": 123}},
-    "12": {"class_type": "bno84.SaveAceMusicBundle", "inputs": {"flac_title": "Title", "flac_artist": "Artist"}},
+    "12": {"class_type": "bno84.SaveAceMusicFlacAbcPlan", "inputs": {"flac_title": "Title", "flac_artist": "Artist"}},
 }
 
 
@@ -47,7 +47,7 @@ def restore(files):
 
 
 original = {"workflow": {"nodes": [
-    {"id": 12, "type": "bno84.SaveAceMusicBundle", "properties": {"acemusic_plan": "old"}},
+    {"id": 12, "type": "bno84.SaveAceMusicFlacAbcPlan", "properties": {"acemusic_plan": "old"}},
     {"id": 13, "type": "bno84.SaveYuE2Bundle", "properties": {"yue2_abc": "other"}},
 ]}}
 with tempfile.TemporaryDirectory() as directory:

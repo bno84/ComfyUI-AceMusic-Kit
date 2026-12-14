@@ -19,7 +19,7 @@ function source(prompt, id, name) {
     const type = prompt[id]?.class_type;
     if (PRIMITIVES.has(type)) name = "value";
     else if (type === "SeedNode") name = "seed";
-    else if (type === "bno84.AceMusicPrompt") name = ["caption", "lyrics"][value[1]];
+    else if (type === "bno84.AceMusicCaptionLyrics") name = ["caption", "lyrics"][value[1]];
     else return null;
   }
   return null;

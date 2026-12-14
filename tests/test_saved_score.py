@@ -106,7 +106,7 @@ class MixedMetadataTests(unittest.TestCase):
         self.assertEqual(graph['nodes'][0]['properties'][PROPERTY], 'new')
         self.assertEqual(PROPERTY, 'acemusic_abc')
         self.assertEqual(saved_score.TAG, 'ACEMUSIC_ABC')
-        self.assertEqual(BUNDLE, 'bno84.SaveAceMusicBundle')
+        self.assertEqual(BUNDLE, 'bno84.SaveAceMusicFlacAbcPlan')
 
 
 if __name__ == "__main__":

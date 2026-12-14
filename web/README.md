@@ -1,6 +1,6 @@
 # ACE Music Flash frontend
 
-`bno84.AceMusicPrompt` uses ComfyUI's multiline caption and lyrics widgets.
+`bno84.AceMusicCaptionLyrics` uses ComfyUI's multiline caption and lyrics widgets.
 `saved_score.js` adds the audio player, score summary, ABC and YAML viewers,
 preview and reference actions to the ACE Music saver. It reads execution
 results and saved workflow properties without extra server routes.

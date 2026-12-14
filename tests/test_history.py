@@ -342,7 +342,7 @@ class AceMusicMetadataTests(unittest.TestCase):
     def test_prompt_caption_and_lyrics_take_priority(self):
         prompt = {
             '1': {'class_type': 'TextEncodeAceMusicFlash', 'inputs': {'caption': 'other', 'lyrics': 'other'}},
-            '2': {'class_type': 'bno84.AceMusicPrompt', 'inputs': {'caption': 'jazz', 'lyrics': '[verse]\nHello'}},
+            '2': {'class_type': 'bno84.AceMusicCaptionLyrics', 'inputs': {'caption': 'jazz', 'lyrics': '[verse]\nHello'}},
         }
         self.assertEqual(history.lyrics_caption(prompt), {'caption': 'jazz', 'lyrics': '[verse]\nHello', 'instrumental': None})
 
@@ -360,7 +360,7 @@ class AceMusicMetadataTests(unittest.TestCase):
 
     def test_caption_output_links_are_not_confused_with_lyrics(self):
         prompt = {
-            '1': {'class_type': 'bno84.AceMusicPrompt', 'inputs': {'caption': 'caption', 'lyrics': 'lyrics'}},
+            '1': {'class_type': 'bno84.AceMusicCaptionLyrics', 'inputs': {'caption': 'caption', 'lyrics': 'lyrics'}},
             '2': {'class_type': 'TextEncodeAceMusicFlash', 'inputs': {'caption': ['1', 0], 'lyrics': ['1', 1]}},
         }
         self.assertEqual(history.lyrics_caption(prompt)['caption'], 'caption')
@@ -378,9 +378,9 @@ class AceMusicMetadataTests(unittest.TestCase):
         self.assertEqual(history.first_seed(prompt), 3)
 
     def test_ace_player_info_and_workflow_score(self):
-        prompt = {'1': {'class_type': 'bno84.SaveAceMusicBundle', 'inputs': {'flac_title': ' New ', 'flac_artist': ' Artist '}}}
+        prompt = {'1': {'class_type': 'bno84.SaveAceMusicFlacAbcPlan', 'inputs': {'flac_title': ' New ', 'flac_artist': ' Artist '}}}
         self.assertEqual(history.player_info(prompt), {'title': 'New', 'artist': 'Artist'})
-        graph = {'nodes': [{'type': 'bno84.SaveAceMusicBundle', 'properties': {'acemusic_abc': SCORE}}]}
+        graph = {'nodes': [{'type': 'bno84.SaveAceMusicFlacAbcPlan', 'properties': {'acemusic_abc': SCORE}}]}
         tags = {'workflow': json.dumps(graph), 'yue2_abc': 'legacy'}
         self.assertEqual(history.embedded_abc(tags), SCORE)
         self.assertEqual(history.embedded_abc({'acemusic_abc': SCORE}), SCORE)

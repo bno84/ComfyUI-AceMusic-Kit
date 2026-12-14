@@ -2,7 +2,7 @@
 // the saved FLAC also restores the panel. ACE Music Flash adds the YAML plan.
 import { app } from "../../scripts/app.js";
 
-const NODE = "bno84.SaveAceMusicBundle";
+const NODE = "bno84.SaveAceMusicFlacAbcPlan";
 const SAVED_ABC = "acemusic_abc";
 const PLAN = "acemusic_plan";
 const LABEL = "acemusic_label";

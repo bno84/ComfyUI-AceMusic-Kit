@@ -77,7 +77,7 @@ test("player controls precede audioUI and leave YuE2 nodes alone", () => {
     input: {required: {audio: [], filename_prefix: []}, optional: {flac_title: [], plan: []}}};
   app.extension.beforeRegisterNodeDef(null, data);
   assert.equal(data.input.required.audioUI, undefined);
-  data.name = "bno84.SaveAceMusicBundle";
+  data.name = "bno84.SaveAceMusicFlacAbcPlan";
   app.extension.beforeRegisterNodeDef(null, data);
   assert.deepEqual(data.input_order.required, ["audio", "filename_prefix", "flac_title", "audioUI"]);
   assert.deepEqual(data.input_order.optional, ["plan"]);
@@ -112,7 +112,7 @@ test("the saver panel restores workflow properties and replaces stale text on ex
   globalThis.document = {getElementById: () => true, createElement: element, createElementNS: element};
   try {
     const node = {
-      comfyClass: "bno84.SaveAceMusicBundle",
+      comfyClass: "bno84.SaveAceMusicFlacAbcPlan",
       properties: {acemusic_abc: "old", acemusic_plan: "old plan"},
       addDOMWidget: () => ({options: {}}),
     };
@@ -310,7 +310,7 @@ test("saver orders new and saved sockets while keeping links on the same named f
   const inputs = ["audio", "abc", "plan", "lyrics", "caption", "instrumental"];
   const outputs = ["files", "audio", "abc", "title", "artist", "plan"];
   const node = {
-    type: "bno84.SaveAceMusicBundle", id: 45,
+    type: "bno84.SaveAceMusicFlacAbcPlan", id: 45,
     inputs: inputs.map((name, i) => ({name, link: i})),
     outputs: outputs.map((name, i) => ({name, links: [10+i], slot_index: i})),
   };

@@ -9,12 +9,12 @@ from .model_files import missing_message, resolve
 DEFAULT = "sheetsage2_bf16.safetensors"
 
 
-class AceMusicOptionalSheetSage2(io.ComfyNode):
+class LoadSheetSage2Optional(io.ComfyNode):
     @classmethod
     def define_schema(cls):
         files = folder_paths.get_filename_list("audio_encoders")
         return io.Schema(
-            node_id="bno84.AceMusicOptionalSheetSage2",
+            node_id="bno84.LoadSheetSage2Optional",
             display_name="Load SheetSage2 (optional)",
             category="audio/ACE Music",
             is_experimental=True,

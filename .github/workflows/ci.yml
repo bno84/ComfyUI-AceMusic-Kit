@@ -57,8 +57,8 @@ jobs:
           python pack/.github/scripts/comfyui_smoke.py comfyui
           --pack ComfyUI-AceMusic-Kit --cnr-id comfyui-acemusic-kit
           --node bno84.AceMusicGeneratePlan --node bno84.AceMusicAdvancedPlanner
-          --node bno84.AceMusicPrompt --node bno84.AceMusicOptionalSheetSage2
-          --node bno84.SaveAceMusicBundle --node bno84.EmbedAceMusicKitSong
+          --node bno84.AceMusicCaptionLyrics --node bno84.LoadSheetSage2Optional
+          --node bno84.SaveAceMusicFlacAbcPlan --node bno84.EmbedAceMusicKitSong
           --node bno84.AceMusicSongHistory --route /acemusic-kit/history
           --route /extensions/ComfyUI-AceMusic-Kit/song_history.js
           --route /extensions/ComfyUI-AceMusic-Kit/embed_song.js

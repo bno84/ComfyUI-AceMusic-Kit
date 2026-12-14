@@ -13,7 +13,7 @@ class OptionalSheetSageTests(unittest.TestCase):
         modules = {"folder_paths": folders, "comfy_api.latest": api, "comfy_extras.nodes_audio_encoder": native}
         with patch.dict(sys.modules, modules), patch.object(io, "AudioEncoder", input_kind(), create=True):
             module = importlib.import_module(package.__name__ + ".optional_sheetsage")
-            node = module.AceMusicOptionalSheetSage2
+            node = module.LoadSheetSage2Optional
             name = module.DEFAULT
             self.assertEqual(node.define_schema()["inputs"][0]["options"], [name])
             self.assertTrue(node.validate_inputs(name))

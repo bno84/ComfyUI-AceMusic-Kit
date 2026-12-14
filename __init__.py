@@ -2,20 +2,20 @@
 
 from comfy_api.latest import ComfyExtension, io
 
-from .bundle import SaveAceMusicBundle
+from .bundle import SaveAceMusicFlacAbcPlan
 from .embed_song import EmbedAceMusicKitSong
-from .optional_sheetsage import AceMusicOptionalSheetSage2
+from .optional_sheetsage import LoadSheetSage2Optional
 from .plan_score import AceMusicGeneratePlan, AceMusicAdvancedPlanner
 from .song_history import AceMusicSongHistory
 
 WEB_DIRECTORY = "./web"
 
 
-class AceMusicPrompt(io.ComfyNode):
+class AceMusicCaptionLyrics(io.ComfyNode):
     @classmethod
     def define_schema(cls):
         return io.Schema(
-            node_id="bno84.AceMusicPrompt",
+            node_id="bno84.AceMusicCaptionLyrics",
             display_name="ACE Music Caption + Lyrics",
             is_experimental=True,
             category="audio/ACE Music",
@@ -37,8 +37,8 @@ class AceMusicPrompt(io.ComfyNode):
 
 class AceMusicKitExtension(ComfyExtension):
     async def get_node_list(self):
-        return [AceMusicPrompt, AceMusicGeneratePlan, AceMusicAdvancedPlanner, AceMusicOptionalSheetSage2,
-                SaveAceMusicBundle, EmbedAceMusicKitSong, AceMusicSongHistory]
+        return [AceMusicCaptionLyrics, AceMusicGeneratePlan, AceMusicAdvancedPlanner, LoadSheetSage2Optional,
+                SaveAceMusicFlacAbcPlan, EmbedAceMusicKitSong, AceMusicSongHistory]
 
 
 async def comfy_entrypoint():

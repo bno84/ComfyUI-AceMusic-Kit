@@ -104,7 +104,7 @@ class WriteTagsTest(unittest.TestCase):
         self.assertEqual(flac_tags.saved_tags(ABC, {}, metadata=False, plan=plan), {})
 
     def test_plan_fallback_requires_the_same_score(self):
-        graph = {"nodes": [{"type": "bno84.SaveAceMusicBundle",
+        graph = {"nodes": [{"type": "bno84.SaveAceMusicFlacAbcPlan",
                             "properties": {"acemusic_abc": ABC, "acemusic_plan": "bpm: 158"}}]}
         tags = {"workflow": json.dumps(graph)}
         self.assertEqual(history.embedded_plan(tags), "bpm: 158")
