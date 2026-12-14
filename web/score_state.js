@@ -1,0 +1,75 @@
+export function referenceFileKind(file) {
+  if (/\.abc$/i.test(file?.name ?? "")) return "ABC";
+  if ((file?.type?.startsWith("audio/") || file?.type?.startsWith("video/")) || /\.(wav|mp3|flac|ogg|opus|m4a|aac|aiff?|weba|mp4|webm|mov|mkv)$/i.test(file?.name ?? "")) return "Transcribe";
+  return null;
+}
+export function rangeSelection(total, start, end, side, from, to) {
+  const clamp = n => Math.max(0, Math.min(total - 1, Math.floor(n)));
+  if (side === 0) return [Math.min(Math.max(1, Math.round(to) + 1), end), end];
+  if (side === 1) return [start, Math.max(start, Math.min(total, Math.round(to)))];
+  return [Math.min(clamp(from), clamp(to)) + 1, Math.max(clamp(from), clamp(to)) + 1];
+}
+
+export function readValues(node) {
+  return Object.fromEntries(node.widgets.filter(w => w.serialize !== false).map(w => [w.name, w.value]));
+}
+
+export function setValues(node, values) {
+  const changed = node.widgets.filter(w => Object.hasOwn(values, w.name));
+  for (const w of changed) w.value = values[w.name];
+  for (const w of changed) w.callback?.(w.value);
+  node.graph?.setDirtyCanvas?.(true, true);
+}
+
+export function applicable(v) {
+  const fixed = v.bpm && v.keyscale?.trim() && v.timesignature && v.language?.trim() && v.caption_mode !== "generate";
+  const active = {
+    duration: v.duration_source === "input", plan_caption: v.caption_mode === "custom",
+    start_bar: v.source !== "generate", end_bar: v.source !== "generate",
+    max_abc_tokens: v.source === "generate",
+  };
+  for (const name of Object.keys(v)) {
+    if (name.startsWith("abc_")) active[name] = v.source === "generate";
+    if (/^plan_(temperature|top_k|top_p|repetition_penalty|penalty_window)$/.test(name)) active[name] = !fixed;
+  }
+  return active;
+}
+
+export function headerRows(v, selected, executed) {
+  const fields = selected?.fields ?? {};
+  const reference = v.properties === "reference" || executed;
+  const fallback = v.properties === "locked" ? "required" : "model";
+  const meter = fields.M;
+  const beats = meter === "C" ? 4 : meter === "C|" ? 2 : Number(meter?.split("/")[0]);
+  const tempo = v.bpm || (reference && fields.Q && selected.bpm);
+  const key = v.keyscale?.trim() || (reference && fields.K);
+  const count = v.timesignature || (reference && beats);
+  return [
+    ["Tempo", tempo ? tempo + " BPM" : fallback, v.bpm],
+    ["Meter", count ? (count === beats ? meter : count + " beats") : fallback, v.timesignature],
+    ["Key", key || fallback, v.keyscale],
+  ];
+}
+
+// Older workflows saved positional widget values starting with duration.
+// Record the original order before arranging the panel, including seed controls.
+export function arrangeWidgets(node) {
+  const original = node.widgets.map(w => w.name);
+  const groups = [
+    "properties", "bpm", "timesignature", "keyscale", "language",
+    "caption_mode", "plan_caption",
+    "source", "transcription_mode", "start_bar", "end_bar", "abc",
+    "duration_source", "duration", "seed", "control_after_generate", "loop_depth",
+  ];
+  const rank = name => groups.includes(name) ? groups.indexOf(name) : groups.length;
+  node.widgets.sort((a, b) => rank(a.name) - rank(b.name));
+  const indices = node.widgets.map(w => original.indexOf(w.name));
+  const configure = node.configure;
+  node.configure = function (data, ...args) {
+    const values = data?.widgets_values;
+    if (Array.isArray(values) && typeof values[0] === "number" && values.length === indices.length) {
+      data = {...data, widgets_values: indices.map(i => values[i])};
+    }
+    return configure.call(this, data, ...args);
+  };
+}

@@ -19,7 +19,7 @@ def input_kind():
 
 
 io = types.SimpleNamespace(
-    ComfyNode=object, Schema=lambda **options: options, NodeOutput=lambda *values: values,
+    ComfyNode=object, Schema=lambda **options: options, NodeOutput=lambda *values, **kwargs: values,
     Clip=input_kind(), Combo=input_kind(), String=input_kind(), Float=input_kind(), Int=input_kind(),
 )
 api = types.ModuleType("comfy_api.latest")

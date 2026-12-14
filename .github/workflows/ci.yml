@@ -63,5 +63,6 @@ jobs:
           --route /extensions/ComfyUI-AceMusic-Kit/song_history.js
           --route /extensions/ComfyUI-AceMusic-Kit/embed_song.js
           --route /extensions/ComfyUI-AceMusic-Kit/saved_score.js
+          --route /extensions/ComfyUI-AceMusic-Kit/score.js
           --node AceMusicFlashGenerateABC --node TextEncodeAceMusicFlash
           --node EmptyAceMusicFlashLatentAudio --node SampleAceMusicFlash

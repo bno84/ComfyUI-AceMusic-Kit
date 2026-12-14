@@ -102,3 +102,38 @@ def analyze(abc):
     )
     return dict(bars=score.length, voices=list(score.voices), sections=sections, bpm=bpm,
                 written_seconds=written_seconds, diagnostics=diagnostics)
+
+
+def timeline(abc):
+    """Section times follow the written tempo changes, including compound beats."""
+    from .history import parse_score, summary
+    parsed = parse_score(abc)
+    data = summary(parsed)
+    groups = data.pop("groups")
+    index = 0
+    for section in data["sections"]:
+        stop = section["bar"] + section["bars"]
+        section["seconds"] = 0
+        while index < len(groups) and groups[index]["bar"] < stop:
+            section["seconds"] += groups[index]["seconds"]
+            index += 1
+    data["voices"] = len(parsed["voices"]) or 1
+    data["bpm"] = tempo(data["fields"].get("Q", "")) or 120
+    return data
+
+
+def preview(abc, start=1, end=0):
+    """Keep the original range editable even when a proposed cut is invalid."""
+    if not isinstance(abc, str) or not abc.strip():
+        raise ValueError("Paste or open an ABC score.")
+    # Bound expanded multibar rests before the splice parser materializes bars.
+    if len(abc) > 500_000 or sum(int(n) for n in re.findall(r"Z(\d+)", abc)) > 50_000:
+        raise ValueError("Score is too large for a live preview.")
+    source = timeline(abc)
+    if not source["bars"]:
+        raise ValueError("No complete bars found in the reference.")
+    try:
+        selected, warnings = select(abc, start, end)
+        return dict(source=source, selected=timeline(selected), warnings=warnings)
+    except ValueError as exc:
+        return dict(source=source, selected=None, warnings=[str(exc)])

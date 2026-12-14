@@ -218,4 +218,4 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
         else:
             notes.append(f"{facts['bars']} bars, {facts['written_seconds']:.1f} s at written bar lengths.")
             notes.extend(facts["diagnostics"])
-        return io.NodeOutput(abc, plan, float(duration), "\n".join(notes))
+        return io.NodeOutput(abc, plan, float(duration), "\n".join(notes), ui={"planner_abc": [abc]})

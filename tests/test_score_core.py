@@ -58,3 +58,19 @@ class ScoreCoreTests(unittest.TestCase):
         self.assertIn("% verse\n", part)
         with self.assertRaisesRegex(ValueError, "Choose bars"):
             score.select(abc, 11, 12)
+
+class PreviewTests(unittest.TestCase):
+    def test_selected_key_and_written_section_lengths(self):
+        data = score.preview(NATIVE, 11)
+        self.assertEqual(data["source"]["bars"], 11)
+        self.assertEqual(data["selected"]["fields"]["K"], "Am")
+        self.assertAlmostEqual(data["selected"]["sections"][0]["seconds"], 240 / 145, places=3)
+        self.assertEqual(data["source"]["voices"], 2)
+
+    def test_bad_cut_keeps_source_and_rest_expansion_is_bounded(self):
+        data = score.preview(NATIVE, 99)
+        self.assertEqual(data["source"]["bars"], 11)
+        self.assertIsNone(data["selected"])
+        self.assertTrue(data["warnings"])
+        with self.assertRaises(ValueError):
+            score.preview(HEADER + "Z999999999|", 2)

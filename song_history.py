@@ -9,6 +9,7 @@ from aiohttp import web
 from comfy_api.latest import io
 from server import PromptServer
 
+from .score import preview
 from .history import SongIndex, resolve_song, slice_score, song_detail
 
 
@@ -45,6 +46,17 @@ def selection(root, path, start, end):
 
 if getattr(PromptServer, "instance", None) is not None:
     routes = PromptServer.instance.routes
+
+    @routes.post("/acemusic-kit/score/preview")
+    async def score_preview(request):
+        try:
+            body = await request.json()
+            if not isinstance(body, dict):
+                raise ValueError("Expected ABC and a bar range.")
+            data = await asyncio.to_thread(preview, body.get("abc"), body.get("start", 1), body.get("end", 0))
+            return web.json_response(data)
+        except (ValueError, ArithmeticError) as exc:
+            return web.json_response({"error": str(exc)}, status=400)
 
     @routes.get("/acemusic-kit/history")
     async def history(request):

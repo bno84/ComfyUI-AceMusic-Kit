@@ -352,3 +352,89 @@ test("Advanced Planner takes selected ABC without the old song's plan", () => {
   saved.useReference(node, "K:Em");
   assert.deepEqual(widgets.map(w => w.value), ["reuse", "K:Em", "reference", 1, 0, 95]);
 });
+
+const planner = await load("score_state.js");
+const transcribe = await load("reference_transcribe.js");
+
+test("planner drag supports reverse selection and clamps both handles", () => {
+  assert.deepEqual(planner.rangeSelection(16, 1, 16, null, 5.8, 2.1), [3, 6]);
+  assert.deepEqual(planner.rangeSelection(16, 3, 8, 0, 0, 15), [8, 8]);
+  assert.deepEqual(planner.rangeSelection(16, 3, 8, 1, 0, 0), [3, 3]);
+});
+
+test("planner distinguishes overrides, selected reference fields and generated values", () => {
+  const selected = {fields:{K:"Em", Q:"3/8=60", M:"6/8"}, bpm:90};
+  const v = {properties:"reference", source:"reuse", duration_source:"audio", caption_mode:"custom", bpm:88};
+  assert.deepEqual(planner.headerRows(v, selected).map(row => row[1]), ["88 BPM", "6/8", "Em"]);
+  assert.deepEqual(planner.headerRows({...v, properties:"generated"}, selected).map(row => row[1]), ["88 BPM", "model", "model"]);
+  assert.equal(planner.applicable(v).duration, false);
+  assert.equal(planner.applicable(v).plan_caption, true);
+  assert.equal(planner.applicable(v).max_abc_tokens, false);
+});
+
+test("dropped audio queues the connected encoder without the Flash graph", () => {
+  const prompt = {"1":{class_type:"AudioEncoderLoader",inputs:{audio_encoder_name:"sheet"}},
+    "2":{class_type:"CheckpointLoaderSimple",inputs:{}},
+    "3":{inputs:{clip:["2",1], audio_encoder:["1",0], transcription_mode:"melody"}}};
+  const {output,sinkId} = transcribe.buildTranscriptionPrompt(prompt, "3", "song.wav");
+  assert.equal(output["2"], undefined);
+  assert.equal(output["3"].inputs.mode, "melody");
+  assert.equal(output["3"].class_type, "SheetSage2AudioToABC");
+  assert.deepEqual(output[sinkId].inputs.source, ["3",0]);
+  assert.equal(planner.referenceFileKind({name:"song.ABC"}), "ABC");
+  assert.equal(planner.referenceFileKind({name:"song.wav"}), "Transcribe");
+});
+// A host that runs jobs elsewhere: ComfyUI's history and queue stay empty, only events arrive.
+function remoteHost({ history = {}, queue = { queue_running: [], queue_pending: [] } } = {}) {
+  const listeners = new Map(), queued = [];
+  return {
+    queued,
+    addEventListener(name, listener) { listeners.set(name, listener); },
+    removeEventListener(name) { listeners.delete(name); },
+    emit(name, detail) { listeners.get(name)?.({ detail }); },
+    async queuePrompt(_, body) { queued.push(body); return { prompt_id: "p1" }; },
+    async fetchApi(path) {
+      return new Response(JSON.stringify(path.startsWith("/history") ? history : queue), { status: 200 });
+    },
+  };
+}
+const tick = (ms) => new Promise((done) => setTimeout(done, ms));
+
+test("transcription waits for its events when the host lists no history or queue", async () => {
+  const api = remoteHost();
+  const job = transcribe.queueTranscription(api, { output: { a: {} }, sinkId: "sink", workflow: { nodes: [] } }, () => {}, { pollInterval: 5 });
+  await tick(40);  // several empty polls
+  api.emit("executed", { prompt_id: "p1", node: "sink", output: { text: ["X:1"] } });
+  api.emit("execution_success", { prompt_id: "p1" });
+  assert.equal(await job.promise, "X:1");
+  assert.deepEqual(api.queued[0], { output: { a: {} }, workflow: { nodes: [] } });
+});
+
+test("transcription without a result fails once it reports success", async () => {
+  const api = remoteHost();
+  const job = transcribe.queueTranscription(api, { output: {}, sinkId: "sink" }, () => {}, { pollInterval: 5 });
+  await tick(10);
+  api.emit("execution_success", { prompt_id: "p1" });
+  await assert.rejects(job.promise, /finished without an ABC score/);
+});
+
+test("a job ComfyUI listed and then lost still fails", async () => {
+  const api = remoteHost({ queue: { queue_running: [[0, "p1"]], queue_pending: [] } });
+  const job = transcribe.queueTranscription(api, { output: {}, sinkId: "sink" }, () => {}, { pollInterval: 5 });
+  await tick(10);
+  api.fetchApi = async (path) => new Response(JSON.stringify(path.startsWith("/history") ? {} : { queue_running: [], queue_pending: [] }));
+  await assert.rejects(job.promise, /no longer in the queue/);
+});
+
+test("planner restores positional values from before the timeline layout exactly once", () => {
+  const node = {
+    widgets: ["duration","seed","source","properties","abc"].map(name => ({name})),
+    configure(data) { return data.widgets_values; },
+  };
+  planner.arrangeWidgets(node);
+  const old = {widgets_values: [19, 3, "reuse", "reference", "X:1"]};
+  const values = node.configure(old);
+  assert.deepEqual(values, ["reference", "reuse", "X:1", 19, 3]);
+  assert.deepEqual(node.configure({widgets_values: values}), values);
+  assert.equal(old.widgets_values[0], 19);
+});
