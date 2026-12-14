@@ -251,8 +251,50 @@ export class SavedScorePanel {
   }
 }
 
+const INPUTS = ["plan", "abc", "audio", "lyrics", "caption", "instrumental"];
+const OUTPUTS = ["plan", "abc", "audio", "files", "title", "artist"];
+
+// ComfyUI builds required inputs before optional ones. Keep audio required
+// while putting the two optional strings above it in the editor.
+function orderSlots(slots, names) {
+  if (!slots?.length) return;
+  const rank = slot => {
+    const index = names.indexOf(slot.name === "style" ? "caption" : slot.name);
+    return index < 0 ? names.length : index;
+  };
+  slots.sort((a, b) => rank(a) - rank(b));
+  slots.forEach((slot, index) => {
+    if (slot.slot_index != null) slot.slot_index = index;
+  });
+}
+
+// Workflows store links by index. Update both compact and object-form links
+// before LiteGraph configures the nodes, including inside subgraphs.
+export function orderSaverLinks(workflow) {
+  for (const graph of [workflow, ...(workflow.definitions?.subgraphs ?? [])]) {
+    const savers = (graph.nodes ?? []).filter(node => node.type === NODE);
+    if (!savers.length) continue;
+    const links = new Map((graph.links ?? []).map(link => [link.id ?? link[0], link]));
+    for (const node of savers) {
+      orderSlots(node.inputs, INPUTS);
+      orderSlots(node.outputs, OUTPUTS);
+      node.inputs?.forEach((input, index) => {
+        const link = links.get(input.link);
+        if (link) link[Array.isArray(link) ? 4 : "target_slot"] = index;
+      });
+      node.outputs?.forEach((output, index) => {
+        for (const id of output.links ?? []) {
+          const link = links.get(id);
+          if (link) link[Array.isArray(link) ? 2 : "origin_slot"] = index;
+        }
+      });
+    }
+  }
+}
+
 app.registerExtension({
   name: "bno84.AceMusicSavedScore",
+  beforeConfigureGraph: orderSaverLinks,
   beforeRegisterNodeDef(_type, data) {
     if (data.name !== NODE) return;
     // The native player needs audioUI after the player metadata controls.
@@ -270,6 +312,7 @@ app.registerExtension({
   },
   nodeCreated(node) {
     if (node.comfyClass !== NODE) return;
+    orderSlots(node.inputs, INPUTS);
     const panel = new SavedScorePanel(node);
     node.aceMusicSavedScore = panel;
     const configure = node.onConfigure;

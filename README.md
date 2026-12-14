@@ -80,9 +80,10 @@ An ordinary Save Audio file containing only links to generated outputs
 cannot recover those strings.
 
 The earlier development build's path loader has been removed. Replace it
-with the embed node and select the FLAC. Saver outputs now start with
-`files`, followed by `audio`, `abc`, `title`, `artist` and `plan`. Check
-output links in graphs saved with the previous slot order.
+with the embed node and select the FLAC. The saver starts with `plan`, `abc`, `audio`
+on both sides. The remaining inputs are `lyrics`, `caption`, `instrumental`
+and the remaining outputs are `files`, `title`, `artist`. The editor remaps
+named links on load. Update numeric output indices in older API prompts.
 
 ## Development
 

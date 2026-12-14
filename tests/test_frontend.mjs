@@ -305,3 +305,30 @@ test("history panel opens a scored song and a plan-only song, then releases the 
     delete globalThis.document;
   }
 });
+
+test("saver orders new and saved sockets while keeping links on the same named fields", () => {
+  const inputs = ["audio", "abc", "plan", "lyrics", "caption", "instrumental"];
+  const outputs = ["files", "audio", "abc", "title", "artist", "plan"];
+  const node = {
+    type: "bno84.SaveAceMusicBundle", id: 45,
+    inputs: inputs.map((name, i) => ({name, link: i})),
+    outputs: outputs.map((name, i) => ({name, links: [10+i], slot_index: i})),
+  };
+  const links = [...inputs.map((_, i) => [i, 6, 0, 45, i, "STRING"]),
+    ...outputs.map((_, i) => [10+i, 45, i, 46, 0, "STRING"])];
+  const inner = {nodes: [structuredClone(node)], links: links.map(([id, , origin_slot, , target_slot]) =>
+    ({id, origin_slot, target_slot}))};
+  const graph = {nodes: [node], links, definitions: {subgraphs: [inner]}};
+  app.extension.beforeConfigureGraph(graph);
+  app.extension.beforeConfigureGraph(graph);
+  for (const current of [graph, inner]) {
+    const [saver] = current.nodes;
+    assert.deepEqual(saver.inputs.map(s => s.name), ["plan", "abc", "audio", "lyrics", "caption", "instrumental"]);
+    assert.deepEqual(saver.outputs.map(s => s.name), ["plan", "abc", "audio", "files", "title", "artist"]);
+    for (const link of current.links) {
+      const id = link.id ?? link[0];
+      if (id < 10) assert.equal(saver.inputs[link.target_slot ?? link[4]].name, inputs[id]);
+      else assert.equal(saver.outputs[link.origin_slot ?? link[2]].name, outputs[id - 10]);
+    }
+  }
+});

@@ -20,10 +20,17 @@ class SaveAceMusicBundle(io.ComfyNode):
             category="audio/ACE Music", is_output_node=True, accept_all_inputs=True,
             description="Connect both outputs of ACE Music Flash Generate ABC to preserve the score and YAML plan.",
             inputs=[
-                io.Audio.Input("audio"),
-                io.String.Input("abc", force_input=True, optional=True),
                 io.String.Input("plan", force_input=True, optional=True,
                                 tooltip="Connect the YAML plan from Generate ABC. Leave empty for a YuE2 score."),
+                io.String.Input("abc", force_input=True, optional=True),
+                io.Audio.Input("audio"),
+                # Link-only, for FLAC player info; unconnected or empty means none.
+                io.String.Input("lyrics", force_input=True, optional=True,
+                                tooltip="Written to the FLAC's lyrics with FLAC player info. Connect the lyrics used for this song."),
+                io.String.Input("caption", force_input=True, optional=True,
+                                tooltip="Written as the FLAC's comment with FLAC player info. Connect the ACE Music caption."),
+                io.Boolean.Input("instrumental", force_input=True, optional=True,
+                                 tooltip="Whether this song is instrumental."),
                 io.String.Input("filename_prefix", default="audio/acemusic/song"),
                 io.Boolean.Input("flac_player_info", display_name="FLAC player info", default=False, optional=True,
                                  tooltip="Also write the title, artist, lyrics, caption (as the comment), BPM and key into the FLAC, "
@@ -36,22 +43,15 @@ class SaveAceMusicBundle(io.ComfyNode):
                                         "Empty: none, and players show the file name."),
                 io.Boolean.Input("flac_instrumental_lyrics", display_name="FLAC lyrics for instrumental", default=True, optional=True,
                                  tooltip="Also write lyrics for instrumental mode, its section tags such as [intro], into FLAC player info."),
-                # Link-only, for FLAC player info; unconnected or empty means none.
-                io.String.Input("lyrics", force_input=True, optional=True,
-                                tooltip="Written to the FLAC's lyrics with FLAC player info. Connect the lyrics used for this song."),
-                io.String.Input("caption", force_input=True, optional=True,
-                                tooltip="Written as the FLAC's comment with FLAC player info. Connect the ACE Music caption."),
-                io.Boolean.Input("instrumental", force_input=True, optional=True,
-                                 tooltip="Whether this song is instrumental."),
             ],
             hidden=[io.Hidden.prompt, io.Hidden.extra_pnginfo, io.Hidden.unique_id],
             outputs=[
-                io.String.Output("files", tooltip="All saved FLAC and ABC paths, one per line."),
-                io.Audio.Output("audio"),
+                io.String.Output("plan"),
                 io.String.Output("abc"),
+                io.Audio.Output("audio"),
+                io.String.Output("files", tooltip="All saved FLAC and ABC paths, one per line."),
                 io.String.Output("title"),
                 io.String.Output("artist"),
-                io.String.Output("plan"),
             ],
         )
 
@@ -100,7 +100,7 @@ class SaveAceMusicBundle(io.ComfyNode):
                 files.append(str(score))
                 scores.append(ui.SavedResult(score.name, item.subfolder, io.FolderType.output))
         return io.NodeOutput(
-            "\n".join(files), audio, abc, info.get("TITLE", ""), info.get("ARTIST", ""), plan,
+            plan, abc, audio, "\n".join(files), info.get("TITLE", ""), info.get("ARTIST", ""),
             ui={**ui.SavedAudios(saved).as_dict(), "files": scores,
                 PROPERTY: [abc], PLAN_PROPERTY: [plan], LABEL_PROPERTY: [label]},
         )

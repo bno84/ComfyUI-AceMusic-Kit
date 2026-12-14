@@ -56,7 +56,7 @@ with tempfile.TemporaryDirectory() as directory:
         save.hidden = SimpleNamespace(extra_pnginfo=extra, unique_id="12", prompt=prompt)
         result = save.execute(audio, abc, "audio/song", plan, flac_player_info=True,
                               flac_artist=" Artist ", flac_title=" Title ", caption="jazz", lyrics="words")
-        files, returned, score, title, artist, yaml = result.result
+        yaml, score, returned, files, title, artist = result.result
         assert returned is audio and (score, title, artist, yaml) == (abc, "Title", "Artist", plan)
         assert len(files.splitlines()) == 4 and all(Path(name).exists() for name in files.splitlines())
         assert len(result.ui["files"]) == 2 and result.ui["acemusic_plan"] == [plan]
@@ -79,7 +79,7 @@ with tempfile.TemporaryDirectory() as directory:
 
     for score, yaml in ((abc, ""), ("", plan)):
         save.hidden = SimpleNamespace(extra_pnginfo=original, unique_id="12", prompt={})
-        files, _, _, title, artist, _ = save.execute(
+        _, _, _, files, title, artist = save.execute(
             audio, abc=score, plan=yaml, flac_title="Track", flac_artist="Band").result
         assert (title, artist) == ("Track", "Band")
         path = Path(files.splitlines()[0])
@@ -91,11 +91,11 @@ with tempfile.TemporaryDirectory() as directory:
         assert kit.history.embedded_plan({"workflow": tags["workflow"]}) == yaml
 
     path = save.execute(audio, abc, flac_player_info=True, instrumental=True,
-                        lyrics="[intro]", flac_instrumental_lyrics=False).result[0].splitlines()[0]
+                        lyrics="[intro]", flac_instrumental_lyrics=False).result[3].splitlines()[0]
     assert "lyrics" not in kit.history.flac_info(Path(directory) / path)[1]
 
     for inputs, expected in [({"style": "old"}, "old"), ({"caption": "new", "style": "old"}, "new")]:
-        path = save.execute(audio, abc, flac_player_info=True, **inputs).result[0].splitlines()[0]
+        path = save.execute(audio, abc, flac_player_info=True, **inputs).result[3].splitlines()[0]
         assert kit.history.flac_info(Path(directory) / path)[1]["comment"] == expected
 
     # A legacy YuE2 export can carry its score without any ACE tags.
