@@ -91,7 +91,7 @@ export class ScorePanel {
     const timeline = node.addDOMWidget("score_timeline", "score_timeline", this.root,
       {serialize: false, getMinHeight: () => 94, getMaxHeight: () => 94, hideOnZoom:false});
     timeline.serialize = false; insertBefore(node, timeline, "properties");
-    for (const before of ["properties", "caption_mode", "source", "duration_source", "plan_temperature", "abc_temperature"]) separator(node, before);
+    for (const before of ["properties", "language", "source", "duration_source", "plan_temperature", "abc_temperature"]) separator(node, before);
     this.range = element("div"); this.range.className = "acemusic-score-range";
     this.range.style.cssText = "width:100%;box-sizing:border-box;color:#ccd6e0;font:11px/18px sans-serif";
     this.rangeSummary = element("div"); this.rangeSummary.className="acemusic-source-summary";
@@ -303,6 +303,11 @@ app.registerExtension({
             if (slot >= 0) this.removeInput(slot);
           }
           for (const w of this.widgets) {
+            if (w.name === "language") {
+              const code = String(w.value ?? "").trim().toLowerCase();
+              const value = code === "no" ? "nb" : code;
+              w.value = w.options.values.includes(value) ? value : "auto";
+            }
             if (w.name === "source" && w.value === "transcribe") w.value = "reuse";
             if (w.name === "duration_source" && w.value === "audio") w.value = "input";
           }

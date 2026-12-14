@@ -52,6 +52,11 @@ class PlanScoreTests(unittest.TestCase):
             self.assertNotIn("audio", inputs)
             self.assertNotIn("transcription_mode", inputs)
             schema = {field["name"]: field for field in node.define_schema()["inputs"]}
+            choices = schema["language"]["options"]
+            self.assertEqual(choices[:2], ["auto", "zxx"])
+            self.assertEqual(len(set(choices)), 52)
+            self.assertIn("nb", choices)
+            self.assertNotIn("no", choices)
             self.assertTrue(schema["audio_encoder"]["lazy"])
             self.assertEqual(schema["source"]["options"], ["generate", "reuse"])
             self.assertEqual(schema["duration_source"]["options"], ["input", "selected bars"])
@@ -62,11 +67,11 @@ class PlanScoreTests(unittest.TestCase):
 
     def test_selected_reference_and_overrides(self):
         abc, plan, duration, report = run(properties="locked", start_bar=11, bpm=90, duration_source="selected bars",
-                                          caption_mode="custom", plan_caption="jazz: blue\nduration: 100", language="no")
+                                          caption_mode="custom", plan_caption="jazz: blue\nduration: 100", language="nb")
         data = yaml.safe_load(plan)
         self.assertEqual(tuple(data), fields.FIELDS)
         self.assertEqual(data, dict(bpm=90, keyscale="A minor", timesignature=4, duration=duration,
-                                    language="no", caption="jazz: blue\nduration: 100"))
+                                    language="nb", caption="jazz: blue\nduration: 100"))
         self.assertAlmostEqual(duration, 240 / 145)
         self.assertIn("K:Am", abc)
         self.assertIn("1 bars", report)
@@ -76,8 +81,9 @@ class PlanScoreTests(unittest.TestCase):
             return combo.resolve_fields(mode, abc, "generate", "", "", 88, "D major", 3, "")
         self.assertEqual(resolve("generated"), {})
         self.assertEqual(resolve("reference"), dict(bpm=145, keyscale="E minor", timesignature=4))
+        self.assertNotIn("language", resolve("locked"))
         with self.assertRaisesRegex(ValueError, "language"):
-            resolve("locked")
+            run(language="xx")
         _, plan, _, _ = run(properties="locked", bpm=88, keyscale="D major", timesignature=3)
         self.assertEqual(yaml.safe_load(plan)["keyscale"], "E minor")
         self.assertEqual(yaml.safe_load(plan)["timesignature"], 4)
@@ -124,7 +130,7 @@ class PlanScoreTests(unittest.TestCase):
             run(caption_mode="custom", plan_caption="</think>")
 
     def test_only_request_connected_lazy_inputs(self):
-        options = DEFAULTS | dict(language="", audio_encoder=None)
+        options = DEFAULTS | dict(language="auto", audio_encoder=None)
         self.assertEqual(node.check_lazy_status(**options), [])
         self.assertEqual(node.check_lazy_status(**options, clip=None), ["clip"])
         self.assertEqual(node.check_lazy_status(**(options | dict(abc=None))), ["abc"])

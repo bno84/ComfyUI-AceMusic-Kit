@@ -30,7 +30,7 @@ function propertyControls(v) {
 export function applicable(v, selected) {
   const ref = selected?.fields;
   const known = v.properties === "locked" || (v.properties === "reference" && ref?.Q && ref.K && ref.M);
-  const fixed = known && v.language?.trim() && v.caption_mode !== "generate";
+  const fixed = known && v.language && v.language !== "auto" && v.caption_mode !== "generate";
   const active = {
     ...propertyControls(v),
     duration: v.duration_source === "input", plan_caption: v.caption_mode === "custom",

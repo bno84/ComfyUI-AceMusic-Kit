@@ -72,8 +72,10 @@ the original score tempo and full bar lengths. It can differ from playback.
   Reused scores keep the selected key and meter. Tempo changes affect the
   plan and leave the written ABC intact.
 
-Disabled fields keep their values for later. Language is required when locked
-and optional otherwise. **Plan caption** independently generates
+Disabled fields keep their values for later. **Language** and **Plan caption** are
+independent of score properties. Choose **auto** to let Flash decide, **zxx**
+for instrumentals or one of the 50 [vocal training codes](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/acemusic/lm/conditions.py).
+Auto can require a CLIP even with locked properties. **Plan caption** independently generates
 a description, reuses the prompt or takes custom text. The planner writes
 bpm, caption, duration, keyscale, language and timesignature in that order.
 Each generated field sees all earlier overrides. For example, a generated

@@ -8,6 +8,12 @@ from . import score, splice
 from .comfy_fork import nodes_ace as planning, plan_fields
 
 
+# Flash DiT training languages from ACE-Music/ACE-Music-V1-Flash,
+# acemusic/lm/conditions.py. The instrumental marker is separate.
+VOCAL_LANGUAGES = """af ar az bg bn ca cs da de el en es fa fi fr he hi hr hu id is it ja kk ko
+la lt lv ms nb nl pa pl pt ro ru sk sr sv sw ta te th tl tr uk ur vi zh zu""".split()
+
+
 def sampling_inputs(stage):
     defaults = planning.SAMPLING_DEFAULTS[stage]
     label = "Plan" if stage == "plan" else "ABC"
@@ -108,10 +114,10 @@ def resolve_fields(properties, abc, caption_mode, caption, plan_caption, bpm, ke
         for name in ("bpm", "keyscale", "timesignature"):
             if not fields[name]:
                 raise ValueError(f"Set {name} for locked properties.")
-    if language.strip():
-        fields["language"] = language.strip()
-    elif properties == "locked":
-        raise ValueError("Set language for locked properties.")
+    if language not in ("auto", ""):
+        if language != "zxx" and language not in VOCAL_LANGUAGES:
+            raise ValueError("Choose a supported vocal language, zxx or auto.")
+        fields["language"] = language
     if caption_mode == "reuse prompt":
         fields["caption"] = caption
     elif caption_mode == "custom":
@@ -145,7 +151,8 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                 io.Float.Input("bpm", default=0, min=0, max=1000, step=0.1, display_name="Tempo (BPM)", tooltip=inherit),
                 io.String.Input("keyscale", default="", placeholder="F# minor", display_name="Key", tooltip=inherit),
                 io.Int.Input("timesignature", default=0, min=0, max=64, display_name="Beats per bar", tooltip=inherit),
-                io.String.Input("language", default="", placeholder="en or zxx", tooltip="Required when locked. Otherwise leave blank to generate."),
+                io.Combo.Input("language", options=["auto", "zxx", *VOCAL_LANGUAGES], default="auto",
+                               display_name="Language", tooltip="Auto lets Flash plan the language. Use zxx for instrumentals."),
                 io.Combo.Input("caption_mode", options=["generate", "reuse prompt", "custom"], display_name="Plan caption"),
                 io.String.Input("plan_caption", default="", multiline=True, dynamic_prompts=False, display_name="Custom caption"),
                 *sampling_inputs("abc"),
@@ -159,7 +166,7 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
         # The file picker queues SheetSage2 separately. Never load its encoder here.
         if source == "reuse" and "abc" in inputs and inputs["abc"] is None:
             return ["abc"]
-        may_sample = properties == "generated" or caption_mode == "generate" or not inputs["language"].strip()
+        may_sample = properties == "generated" or caption_mode == "generate" or inputs["language"] in ("auto", "")
         if properties == "reference" and not may_sample:
             available = reference_fields(inputs["abc"]) if inputs.get("abc") else {}
             may_sample = any(key not in available for key in ("bpm", "keyscale", "timesignature"))
