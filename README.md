@@ -4,8 +4,10 @@
 
 ## Save a song with its plan
 
-1. Use **ACE Music Caption + Lyrics** to share the same two strings between
-   **ACE Music Flash Generate ABC** and **ACE Music Flash Generate Music**.
+1. Group caption, lyrics and maximum duration in a subgraph using two
+   multiline strings and a float. Connect them to **ACE Music Flash Generate ABC**
+   and **ACE Music Flash Generate Music**. History also supports existing
+   **ACE Music Caption + Lyrics** nodes.
 2. Connect Generate ABC's `abc` and `plan` outputs to Generate Music. Select
    **use supplied plan** under **Plan mode** to expose the plan input.
 3. Connect those same two outputs and the final decoded audio to
@@ -42,6 +44,25 @@ reference fields first. If several targets exist, choose one from the menu.
 from grouped YuE2 or ACE Music Flash notation. The plan stays unchanged, so
 review its duration and structure after cutting bars. **Generate** mode
 requires an ACE Music Flash CLIP and produces a fresh score and plan.
+
+## Browse and restore songs
+
+Add **ACE Music Song History** to the graph. It lists output FLACs newest
+first and refreshes after a save. Filter by path, caption or lyrics. Play a
+track or click its row to compare the saved settings with the open graph.
+Native ACE runs without a saved score and YuE2 score exports also appear.
+
+- Click a section or drag across the score to select groups of bars. Preview,
+  copy or play from near the selection. **Use as reference** sends the selected
+  ABC and the original full-song YAML to ACE Music Advanced Score. Review the
+  plan after a cut. The selection never rewrites the saved file.
+- Expand the text sections to read or copy the raw plan, ABC, caption and
+  lyrics. **Open song workflow** loads the embedded graph in a separate tab.
+- Restore seeds, text, duration or sampling individually. **Restore settings**
+  applies those groups together without changing graph wiring, model choices
+  or plan mode. Stage-specific seeds are fixed where supported. Conflicting
+  values on a shared control stop the restore. Computed inputs and seeds
+  outside JavaScript's safe integer range cannot be restored directly.
 
 ## Embed a song in another workflow
 

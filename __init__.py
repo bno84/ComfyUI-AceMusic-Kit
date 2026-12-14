@@ -5,6 +5,7 @@ from comfy_api.latest import ComfyExtension, io
 from .bundle import SaveAceMusicBundle
 from .embed_song import EmbedAceMusicKitSong
 from .score_nodes import SCORE_NODES
+from .song_history import AceMusicSongHistory
 
 WEB_DIRECTORY = "./web"
 
@@ -34,7 +35,7 @@ class AceMusicPrompt(io.ComfyNode):
 
 class AceMusicKitExtension(ComfyExtension):
     async def get_node_list(self):
-        return [AceMusicPrompt, SaveAceMusicBundle, EmbedAceMusicKitSong, *SCORE_NODES]
+        return [AceMusicPrompt, SaveAceMusicBundle, EmbedAceMusicKitSong, AceMusicSongHistory, *SCORE_NODES]
 
 
 async def comfy_entrypoint():

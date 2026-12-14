@@ -141,6 +141,30 @@ class SongTests(unittest.TestCase):
     def tearDown(self):
         self.folder.cleanup()
 
+    def test_native_flash_and_plan_only_exports_without_sidecars(self):
+        plan = "caption: |\n  夜\n"
+        prompt = {
+            "7": {"class_type": "TextEncodeAceMusicFlash", "inputs": {
+                "lyrics": ["23:27", 0], "caption": ["23:28", 0]}},
+            "23:27": {"class_type": "PrimitiveStringMultiline", "inputs": {"value": "verse"}},
+            "23:28": {"class_type": "PrimitiveStringMultiline", "inputs": {"value": "Rhodes"}},
+        }
+        (self.root / "native.flac").write_bytes(flac_bytes(tags={"prompt": json.dumps(prompt)}))
+        (self.root / "plan.flac").write_bytes(flac_bytes(tags={"ACEMUSIC_PLAN": plan}))
+        index = history.SongIndex()
+        found = index.list(self.root, "rhodes")
+        self.assertEqual(found["total"], 1)
+        self.assertEqual(found["songs"][0]["lyrics"], "verse")
+        self.assertEqual(found["songs"][0]["score"]["bars"], 0)
+        detail = history.song_detail(self.root, "plan.flac")
+        self.assertEqual((detail["abc"], detail["plan"], detail["score"]["bars"]), ("", plan, 0))
+
+    def test_history_does_not_follow_symlinked_sidecars_or_audio(self):
+        (self.root / "alias.flac").symlink_to(self.root / "audio/yue2/song_00001.flac")
+        (self.root / "lonely.flac").write_bytes(flac_bytes())
+        (self.root / "lonely.abc").symlink_to(self.root / "audio/yue2/song_00001.abc")
+        self.assertEqual(history.SongIndex().list(self.root)["total"], 2)
+
     def test_reads_duration_and_comments(self):
         seconds, tags = history.flac_info(self.root / "audio/yue2/song_00001.flac")
         self.assertAlmostEqual(seconds, 2.5)

@@ -120,22 +120,27 @@ def embedded_plan(tags):
 
 
 def read_song(flac):
-    """Duration, comments and score of a saved song; ValueError when it has no score.
+    """Read an ACE run, a plan-only export or a FLAC with an ABC score.
 
     ``score_source`` is "embedded" or "file". ``score_differs`` flags a .abc
     file that no longer matches the embedded score, such as after an edit.
     """
     seconds, tags = flac_info(flac)
     sidecar = flac.with_suffix(".abc")
-    file_abc = sidecar.read_text(encoding="utf-8", errors="replace") if sidecar.is_file() else None
+    file_abc = sidecar.read_text(encoding="utf-8", errors="replace") if not sidecar.is_symlink() and sidecar.is_file() else None
     embedded = embedded_abc(tags)
+    plan = embedded_plan(tags)
     if embedded is not None:
         abc, source = embedded, "embedded"
     elif file_abc is not None:
         abc, source = file_abc, "file"
+    elif plan or any(isinstance(node, dict) and node.get("class_type") in
+                     ("TextEncodeAceMusicFlash", "SampleAceMusicFlash", "bno84.SaveAceMusicBundle")
+                     for node in (embedded_prompt(tags) or {}).values()):
+        abc, source = "", None
     else:
         raise ValueError(f"{flac.name} has no saved score.")
-    return {"seconds": seconds, "tags": tags, "abc": abc, "plan": embedded_plan(tags), "score_source": source,
+    return {"seconds": seconds, "tags": tags, "abc": abc, "plan": plan, "score_source": source,
             "score_differs": embedded is not None and file_abc is not None and file_abc != embedded}
 
 
@@ -457,8 +462,8 @@ def slice_score(abc, start, end):
 
 
 def find_songs(root):
-    """FLAC files under the output folder; SongIndex skips those without a score."""
-    return [Path(folder) / name for folder, _, files in os.walk(root) for name in files if name.endswith(".flac")]
+    """Candidates for SongIndex. Never follow file links outside the output tree."""
+    return [Path(folder) / name for folder, _, files in os.walk(root) for name in files if name.lower().endswith(".flac") and not (Path(folder) / name).is_symlink()]
 
 
 def planner_spans(prompt, total):
@@ -507,10 +512,24 @@ def _stat_key(path):
     return stat.st_mtime_ns, stat.st_size
 
 
+def song_score(song, prompt):
+    # A missing or unreadable score must not hide a playable song or its plan.
+    if song["abc"]:
+        try:
+            score = summary(parse_score(song["abc"]), song["seconds"])
+            score["planner_spans"] = planner_spans(prompt, score["bars"])
+            if score["bars"]:
+                return score
+        except (ValueError, KeyError, ArithmeticError):
+            pass
+    return dict(bars=0, seconds=0, groups=[], sections=[], fields={}, planner_spans=[],
+                audio_end_bar=None, audio_extra_seconds=None)
+
+
 class SongIndex:
     """Song summaries, cached until the FLAC or ABC file changes.
 
-    A FLAC without a score is cached as None, so other audio is read only once.
+    Unrelated audio is cached as None so its metadata is read only once.
     """
 
     def __init__(self):
@@ -527,12 +546,11 @@ class SongIndex:
             self.cache[flac] = (key, None)
             return None
         prompt = embedded_prompt(song["tags"])
-        score = summary(parse_score(song["abc"]), song["seconds"])
-        score["planner_spans"] = planner_spans(prompt, score["bars"])
+        score = song_score(song, prompt)
         relative = flac.relative_to(root).as_posix()
         entry = {
-            "path": relative, "name": flac.stem, "mtime": flac.stat().st_mtime, "seconds": song["seconds"],
-            "has_prompt": prompt is not None, **lyrics_caption(prompt),
+            "revision": str(key), "path": relative, "name": flac.stem, "mtime": flac.stat().st_mtime, "seconds": song["seconds"],
+            "has_plan": bool(song["plan"]), "has_prompt": prompt is not None, **lyrics_caption(prompt),
             "score_source": song["score_source"], "score_differs": song["score_differs"],
             "score": {k: score[k] for k in ("bars", "seconds", "sections", "fields", "audio_end_bar", "audio_extra_seconds", "planner_spans")},
         }
@@ -546,7 +564,7 @@ class SongIndex:
         for flac in songs:
             try:
                 entry = self.entry(root, flac)
-            except (OSError, ValueError):
+            except (OSError, ValueError, struct.error, TypeError, AttributeError, IndexError):
                 continue
             if entry is not None:
                 entries.append(entry)
@@ -598,11 +616,10 @@ def embedded_song(path):
 
 def song_detail(root, relative):
     flac, song = resolve_song(root, relative)
-    facts = summary(parse_score(song["abc"]), song["seconds"])
     prompt = embedded_prompt(song["tags"])
-    facts["planner_spans"] = planner_spans(prompt, facts["bars"])
+    facts = song_score(song, prompt)
     return {
         "path": flac.relative_to(Path(root).resolve()).as_posix(), "name": flac.stem, "seconds": song["seconds"],
         "abc": song["abc"], "plan": song["plan"], "score_source": song["score_source"], "score_differs": song["score_differs"],
-        "score": facts, "prompt": prompt,
+        "score": facts, "prompt": prompt, "workflow": finite(embedded_workflow(song["tags"])), **lyrics_caption(prompt),
     }

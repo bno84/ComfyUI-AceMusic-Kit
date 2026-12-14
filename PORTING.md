@@ -21,8 +21,8 @@ Keep the packs installable together. Include `AceMusic` in new bno84 node and ex
   `optional_lora.py` retains native loading and the YuE2 NAR format check.
   This does not establish compatibility of any particular adapter weights.
 - [Frontend modules](web/README.md) include route checks and bar rendering.
-  Keep the original YuE2 hooks out of the active pack. The prompt, reference,
-  score, history and model panels depend on node schemas or routes still under review.
+  Keep the original YuE2 hooks out of the active pack. Song History uses
+  the ACE routes and restores native controls through subgraph links.
 - Keep template version checks with the original workflow until a new
   template defines its dependencies. The smoke test checks node registration
   independently of a graph.
@@ -37,18 +37,18 @@ Keep the packs installable together. Include `AceMusic` in new bno84 node and ex
   `SampleAceMusicFlash` takes model, conditioning, seed, sampler and steps.
 - Check more scores against the two-voice fixtures in `tests/test_splice.py`. Compare
   headers, rests, grouping and section markers when testing bar edits.
-  Revisit score continuation, reference transcription and preview separately.
-- Verify model folders, filenames, licenses and hosted downloads before
-  wiring up `model_files.py`. Avoid assuming the old checkpoint, SheetSage2,
-  instrumental LoRA or NAR adapter layout. Check whether a model picker is needed.
+  Review Advanced Score separately. Investigate generating a plan as a
+  separate stage and locking selected fields before generating ABC.
+- Keep the core checkpoint loader. There is one model and no optional LoRAs.
+  Check whether SheetSage2 transcription can be reused before deciding
+  whether any optional audio encoder controls are needed.
+- Keep caption, lyrics and duration together in a subgraph. History reads
+  the compiled primitive links and restores promoted inputs.
 
 ## After choosing the graph
 
-- Decide which prompt controls and reference inputs belong in the UI.
-  Decide how the history UI should present separate planning, encoding and
-  sampling seeds. Embed Song already supports FLAC selection and upload.
 - Add a small API fixture and editor template, then test loading, queueing,
   saving and reopening with both packs installed. Check the genbox ROCm decoder
-  workaround during an audio run. Add a development mount when ready.
+  workaround during an audio run.
 - Confirm the repository URL, add artwork, verify a minimum ComfyUI release,
   and restore registry validation and publishing before tagging a release.

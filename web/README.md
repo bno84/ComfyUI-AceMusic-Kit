@@ -5,6 +5,9 @@
 preview and reference actions to the ACE Music saver. It reads execution
 results and saved workflow properties without extra server routes.
 
+- `song_history.js` lists and plays saved FLACs, previews selections and
+  opens embedded graphs. `history_settings.js` follows compiled inputs to
+  restore editable widgets, including promoted subgraph controls.
 - `embed_song.js` copies the selected FLAC's metadata from
   `/acemusic-kit/song-data`, shows the audio player and lets the user reopen
   the stored workflow. The stored strings survive without the original file.
@@ -22,9 +25,8 @@ Run `node --test tests/test_frontend.mjs` to check the shared behavior.
 
 | Files | What needs revision |
 | --- | --- |
-| `song_history.js` | Restore both the plan and score and distinguish ACE encoding and sampling settings. |
 | `score.js`, `score_state.js` | Separate shared range math from YuE2 opening, anchor and continuation controls. |
-| `lyrics_style.js` | Revisit the instrumental prompt variants and YuE2 LoRA guidance. |
+| `lyrics_style.js` | Keep the ACE text and duration controls in a subgraph. |
 | `reference_input.js`, `reference_transcribe.js` | Decide whether to retain SheetSage2 transcription and its queue hooks. |
-| `hosted_models.js`, `model_status.js` | Define model file nodes and the resolver route before exposing download controls. |
+| `hosted_models.js`, `model_status.js` | Use the core checkpoint loader for ACE Music. |
 | `legacy_bypass.js` | Leave YuE2 workflow migration to the installed YuE2 pack. |

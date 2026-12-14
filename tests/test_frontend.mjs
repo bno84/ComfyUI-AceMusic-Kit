@@ -196,3 +196,112 @@ test("choosing a song stores the latest FLAC only and can reopen its workflow", 
   await panel.openWorkflow();
   assert.deepEqual(opened, [{nodes: [], links: []}, true, true, "new"]);
 });
+
+const settings = await load("history_settings.js");
+const historyApp = {registerExtension(extension) { this.extension = extension; }};
+globalThis.historyTest = {app: historyApp, api, ...settings, ...saved, ...routes, ...strip};
+const historySource = readFileSync(new URL("song_history.js", web), "utf8")
+  .replace(/^import (.*) from .*;$/gm, "const $1 = globalThis.historyTest;");
+const history = await import("data:text/javascript;base64," + Buffer.from(historySource).toString("base64"));
+delete globalThis.historyTest;
+
+test("history recognizes saved audio and selects complete groups in either direction", () => {
+  assert.equal(historyApp.extension.name, "bno84.AceMusicSongHistory");
+  assert.ok(history.savesSong({audio: [{filename: "song.flac", type: "output"}]}));
+  const groups = [0, 4, 8].map(bar => ({bar, bars: 4, seconds: 8, starts_section: bar !== 4}));
+  assert.deepEqual(history.sectionRange(groups, 1), [0, 2]);
+  assert.deepEqual(history.dragRange(groups, 10, 5), [1, 3]);
+  assert.equal(history.rangeInfo(groups, [1, 3]).firstBar, 5);
+  assert.equal(history.rangeInfo(groups, [1, 3]).duration, 16);
+});
+
+function acePrompt(seed, caption, lyrics, duration) {
+  const inputs = {seed: ["5", 0], caption: ["23:28", 0], lyrics: ["23:27", 0], duration: ["23:33", 0]};
+  return {
+    5: {class_type: "SeedNode", inputs: {seed}},
+    6: {class_type: "AceMusicFlashGenerateABC", inputs: {...inputs, abc_top_p: 0.9}},
+    7: {class_type: "TextEncodeAceMusicFlash", inputs: {...inputs, music_temperature: 0.8}},
+    10: {class_type: "KSampler", inputs: {positive: ["7", 0], seed: ["5", 0], steps: 15}},
+    11: {class_type: "KSampler", inputs: {positive: ["99", 0], seed: 777, steps: 50}},
+    "23:27": {class_type: "PrimitiveStringMultiline", inputs: {value: lyrics}},
+    "23:28": {class_type: "PrimitiveStringMultiline", inputs: {value: caption}},
+    "23:33": {class_type: "PrimitiveFloat", inputs: {value: duration}},
+  };
+}
+
+test("history restores promoted subgraph controls, a shared seed and ACE sampling only", () => {
+  const past = settings.runSettings(acePrompt(123, "jazz", "坂の上\n", 120));
+  const current = settings.runSettings(acePrompt(0, "", "", 30));
+  const widgets = ["value_1", "value_2", "value"].map(name => ({name}));
+  const sub = {inputs: widgets, links: {}, _nodes: []};
+  [27, 28, 33].forEach((id, slot) => {
+    sub.links[id] = {origin_id: -10, origin_slot: slot};
+    sub._nodes.push({id, graph: sub, inputs: [{name: "value", link: id}]});
+  });
+  const seed = {name: "seed", value: 0};
+  const fixed = {name: "control_after_generate", value: "randomize"};
+  const root = {_nodes: [{id: 23, widgets, subgraph: sub}, {id: 5, widgets: [seed, fixed]},
+    {id: 6, widgets: [{name: "abc_top_p"}]}, {id: 7, widgets: [{name: "music_temperature"}]},
+    {id: 10, widgets: [{name: "steps"}]}]};
+  assert.equal(current.some(item => item.owner === "11"), false);
+  assert.equal(settings.compareSettings(past, current).caption, "differs");
+  const groups = ["lyrics", "caption", "seed", "duration", "sampling"];
+  assert.deepEqual(settings.restoreSettings(root, past, current, groups), {count: 7, skipped: []});
+  assert.deepEqual(widgets.map(w => w.value), ["坂の上\n", "jazz", 120]);
+  assert.deepEqual([seed.value, fixed.value], [123, "fixed"]);
+  assert.equal(root._nodes[4].widgets[0].value, 15);
+});
+
+test("incompatible stage seeds cannot overwrite one shared control", () => {
+  const prompt = acePrompt(1, "", "", 60);
+  prompt[7].inputs.seed = 2;
+  const seed = {name: "seed", value: 7};
+  const root = {_nodes: [{id: 5, widgets: [seed]}]};
+  const current = settings.runSettings(acePrompt(7, "", "", 60));
+  assert.throws(() => settings.restoreSettings(root, settings.runSettings(prompt), current, ["seed"]), /share one control/);
+  assert.equal(seed.value, 7);
+  assert.throws(() => settings.restoreSettings(root, settings.runSettings(acePrompt(2 ** 60, "", "", 60)), current, ["seed"]), /No matching/);
+});
+
+test("history panel opens a scored song and a plan-only song, then releases the player", async () => {
+  function element() {
+    return {
+      children: [], style: {}, dataset: {}, classList: {toggle() {}},
+      append(...items) { this.children.push(...items); },
+      replaceChildren(...items) { this.children = items; },
+      remove() {}, addEventListener() {}, setAttribute() {},
+    };
+  }
+  globalThis.document = {getElementById: () => true, createElement: element, createElementNS: element};
+  globalThis.Audio = class { pause() { this.paused = true; } removeAttribute() {} };
+  const group = {bar: 0, bars: 4, seconds: 8, label: "verse", starts_section: true};
+  const songs = [true, false].map(scored => ({
+    path: scored ? "song.flac" : "plan.flac", name: scored ? "song" : "plan", has_plan: true,
+    mtime: 123, seconds: 8, plan: "bpm: 120", abc: scored ? "X:1" : "", prompt: acePrompt(1, "test", "", 60),
+    score: {fields: {}, bars: scored ? 4 : 0, seconds: 8, groups: scored ? [group] : [], sections: scored ? [group] : []},
+  }));
+  api.addEventListener = api.removeEventListener = () => {};
+  api.fetchApi = async url => url.includes("/song?")
+    ? json(songs.find(song => url.includes(song.path))) : json({songs, total: songs.length});
+  historyApp.graph = {_nodes: []};
+  historyApp.graphToPrompt = async () => ({output: songs[0].prompt});
+  const node = {comfyClass: "bno84.AceMusicSongHistory", size: [700, 600], addDOMWidget: () => ({})};
+  try {
+    historyApp.extension.nodeCreated(node);
+    const panel = node.aceMusicSongHistory;
+    await panel.load();
+    assert.equal(panel.rows.size, 2);
+    await panel.toggleOpen(songs[0]);
+    assert.equal(panel.slice.abc, songs[0].abc);
+    assert.equal(panel.selectionElement.style.width, "100%");
+    await panel.toggleOpen(songs[1]);
+    assert.equal(panel.slice, null);
+    assert.equal(panel.details.get(panel.open).plan, songs[1].plan);
+    assert.equal(panel.rows.get(panel.open).zoom.hidden, false);
+    node.onRemoved();
+    assert.equal(panel.audio.paused, true);
+  } finally {
+    delete globalThis.Audio;
+    delete globalThis.document;
+  }
+});
