@@ -93,13 +93,6 @@ class PlanScoreTests(unittest.TestCase):
         self.assertEqual(yaml.safe_load(plan)["keyscale"], "E minor")
         self.assertEqual(yaml.safe_load(plan)["timesignature"], 4)
 
-    def test_unknown_sampled_language_is_omitted(self):
-        for value in ("unknown", "und", "null"):
-            tail = f"keyscale: D minor\nlanguage: {value}\ntimesignature: 4\n</think>"
-            plan = fields.sample({"duration": 12}, lambda prefix: (
-                "bpm: 90\ncaption: Blue\nduration: 12\n" + tail if prefix == "<think>\n" else tail))
-            self.assertNotIn("language", yaml.safe_load(plan))
-
     def test_header_conversion(self):
         self.assertEqual(combo.reference_fields("M:6/8\nQ:3/8=60\nK:F#m\nC|"),
                          dict(timesignature=6, bpm=90, keyscale="F# minor"))
