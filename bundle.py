@@ -8,7 +8,7 @@ from comfy.cli_args import args
 from comfy_api.latest import io, ui
 
 from .flac_tags import music_tags, saved_tags, write_tags
-from .history import embedded_abc, embedded_plan, flac_info, flac_within, score_label
+from .history import score_label
 from .saved_score import BUNDLE, LABEL_PROPERTY, PLAN_PROPERTY, PROPERTY, embed_abc, strip_abc
 
 
@@ -46,8 +46,6 @@ class SaveAceMusicBundle(io.ComfyNode):
             ],
             hidden=[io.Hidden.prompt, io.Hidden.extra_pnginfo, io.Hidden.unique_id],
             outputs=[
-                # Keep the original ACE path slot connected to existing loaders.
-                io.String.Output("path", tooltip="First FLAC relative to the output directory."),
                 io.String.Output("files", tooltip="All saved FLAC and ABC paths, one per line."),
                 io.Audio.Output("audio"),
                 io.String.Output("abc"),
@@ -101,36 +99,8 @@ class SaveAceMusicBundle(io.ComfyNode):
                     handle.write(abc)
                 files.append(str(score))
                 scores.append(ui.SavedResult(score.name, item.subfolder, io.FolderType.output))
-        first = Path(saved[0].subfolder) / saved[0].filename
         return io.NodeOutput(
-            first.as_posix(), "\n".join(files), audio, abc, info.get("TITLE", ""), info.get("ARTIST", ""), plan,
+            "\n".join(files), audio, abc, info.get("TITLE", ""), info.get("ARTIST", ""), plan,
             ui={**ui.SavedAudios(saved).as_dict(), "files": scores,
                 PROPERTY: [abc], PLAN_PROPERTY: [plan], LABEL_PROPERTY: [label]},
         )
-
-
-class LoadAceMusicBundle(io.ComfyNode):
-    @classmethod
-    def define_schema(cls):
-        return io.Schema(
-            node_id="bno84.LoadAceMusicBundle", display_name="Load ACE Music ABC + Plan from FLAC",
-            category="audio/ACE Music",
-            description="Restore the exact ABC and YAML strings. A YuE2 score has an empty plan.",
-            inputs=[io.String.Input("path", default="", dynamic_prompts=False,
-                                    tooltip="FLAC path relative to the ComfyUI output directory.")],
-            outputs=[io.String.Output("abc", display_name="abc"), io.String.Output("plan", display_name="plan")],
-        )
-
-    @classmethod
-    def fingerprint_inputs(cls, path):
-        stat = flac_within(folder_paths.get_output_directory(), path).stat()
-        return (stat.st_mtime_ns, stat.st_size, stat.st_ino)
-
-    @classmethod
-    def execute(cls, path):
-        file = flac_within(folder_paths.get_output_directory(), path)
-        _, tags = flac_info(file)
-        abc, plan = embedded_abc(tags), embedded_plan(tags)
-        if not abc and not plan:
-            raise ValueError("This FLAC contains no embedded ABC or YAML plan. Save it with Save ACE Music FLAC + ABC + Plan.")
-        return io.NodeOutput(abc or "", plan)

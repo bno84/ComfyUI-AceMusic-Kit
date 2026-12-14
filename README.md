@@ -10,7 +10,7 @@
    **use supplied plan** under **Plan mode** to expose the plan input.
 3. Connect those same two outputs and the final decoded audio to
    **Save ACE Music FLAC + ABC + Plan**. Each FLAC in the batch gets both
-   strings. You can also save either one alone. The node returns the first file's path relative to ComfyUI's output folder.
+   strings. You can also save either one alone.
 
 The saver records the YAML verbatim, including indentation, Unicode and line
 breaks. It writes `ACEMUSIC_PLAN` and `ACEMUSIC_ABC` Vorbis comments and
@@ -27,7 +27,7 @@ for instrumental** to omit section tags from the player's lyrics field.
 
 Each FLAC with a score gets a matching `.abc` file. The `files` output lists
 all batch paths. The node passes through audio, ABC, plan, title and artist
-even when player tags are off. The first output remains the relative FLAC path.
+even when player tags are off.
 
 Expand **Embedded ABC** or **Embedded YAML plan** to read the saved text.
 **Show in ABC Preview** updates the workflow's ABC Preview and Timeline nodes.
@@ -43,16 +43,25 @@ from grouped YuE2 or ACE Music Flash notation. The plan stays unchanged, so
 review its duration and structure after cutting bars. **Generate** mode
 requires an ACE Music Flash CLIP and produces a fresh score and plan.
 
-## Restore a song's plan
+## Embed a song in another workflow
 
-Enter the relative path (for example `audio/acemusic/song_00001.flac`) in
-**Load ACE Music ABC + Plan from FLAC**. Connect its `abc` and `plan` outputs
-to Generate Music with **use supplied plan** selected. The loader reads
-the FLAC directly, without running a model or needing a sidecar file.
+Choose or upload a FLAC in **Embed ACE Music Kit song**. The node stores
+the prompt, workflow, ABC and YAML plan in **Stored song data**. These
+strings travel with the graph. The original audio stays in the FLAC.
+Keep it available to run the node. **Open song workflow** opens the
+embedded workflow in a separate tab when present.
 
-YuE2-Kit FLACs with embedded ABC also work. Their plan output is empty.
+Connect `abc` and `plan` to Generate Music with **use supplied plan** selected.
+The other outputs are audio, written duration, bars, tempo, meter, key,
+lyrics, caption, instrumental flag, seed, title and artist. A plan-only
+file has empty ABC and zero score timing. YuE2-Kit scores have no YAML plan.
 An ordinary Save Audio file containing only links to generated outputs
 cannot recover those strings.
+
+The earlier development build's path loader has been removed. Replace it
+with the embed node and select the FLAC. Saver outputs now start with
+`files`, followed by `audio`, `abc`, `title`, `artist` and `plan`. Check
+output links in graphs saved with the previous slot order.
 
 ## Development
 

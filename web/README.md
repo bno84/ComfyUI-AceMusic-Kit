@@ -5,10 +5,12 @@
 preview and reference actions to the ACE Music saver. It reads execution
 results and saved workflow properties without extra server routes.
 
+- `embed_song.js` copies the selected FLAC's metadata from
+  `/acemusic-kit/song-data`, shows the audio player and lets the user reopen
+  the stored workflow. The stored strings survive without the original file.
 - `pack_routes.js` classifies the structured Comfy on Civitai 501 response and
   plain 404 responses as unavailable. Both kits preserve JSON errors from
-  handlers. The error message names the local kit. ACE Music Kit currently has
-  no server routes.
+  handlers. The error message names the local kit.
 - `score_strip.js` shares YuE2's bar geometry, section colors, labels and
   selection overlay. ACE Music uses its own DOM names. The summary formats
   supplied score fields and does not parse ABC or assume how ACE Music Flash
@@ -20,7 +22,6 @@ Run `node --test tests/test_frontend.mjs` to check the shared behavior.
 
 | Files | What needs revision |
 | --- | --- |
-| `embed_song.js` | Consider upload support for the loader. The current loader takes an output path. |
 | `song_history.js` | Restore both the plan and score and distinguish ACE encoding and sampling settings. |
 | `score.js`, `score_state.js` | Separate shared range math from YuE2 opening, anchor and continuation controls. |
 | `lyrics_style.js` | Revisit the instrumental prompt variants and YuE2 LoRA guidance. |

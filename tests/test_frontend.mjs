@@ -138,3 +138,61 @@ test("the saver panel restores workflow properties and replaces stale text on ex
     delete globalThis.document;
   }
 });
+
+const embedApp = {registerExtension(extension) { this.extension = extension; }};
+const api = {};
+globalThis.embedTest = {app: embedApp, api, requireRoute: routes.requireRoute, ...saved};
+const embedSource = readFileSync(new URL("embed_song.js", web), "utf8")
+  .replace(/^import (.*) from .*;$/gm, "const $1 = globalThis.embedTest;");
+const loadSong = await import("data:text/javascript;base64," + Buffer.from(embedSource).toString("base64"));
+delete globalThis.embedTest;
+
+test("the song node names its stored song and warns when another FLAC is chosen", () => {
+  assert.equal(loadSong.songName("audio/yue2/song_00624.flac [output]"), "song_00624");
+  assert.equal(loadSong.songName("night folding.flac"), "night folding");
+  assert.deepEqual(loadSong.songSummary({ song: "a.flac", source: "a.flac", abc: "X:1", label: "12 bars · 158 BPM · 4/4 · Bm" }),
+    { text: "a · 12 bars · 158 BPM · 4/4 · Bm", warning: "" });
+  assert.equal(loadSong.songSummary({ song: "a.flac", source: "a.flac", abc: "X:1" }).text, "a");
+  assert.match(loadSong.songSummary({ song: "b.flac", source: "a.flac", abc: "X:1" }).warning, /from a, not b. Choose the FLAC again/);
+  assert.match(loadSong.songSummary({ song: "a.flac", source: undefined, abc: "" }).text, /No song data stored/);
+});
+
+test("the song node opens only a stored workflow it can read", () => {
+  assert.deepEqual(loadSong.storedWorkflow('{"nodes": [], "links": []}'), { workflow: { nodes: [], links: [] } });
+  assert.match(loadSong.storedWorkflow("").error, /No song workflow/);
+  for (const bad of ["{", '{"prompt": 1}', "null"]) assert.match(loadSong.storedWorkflow(bad).error, /cannot be read/);
+});
+
+test("the native player precedes upload and all four stored fields", () => {
+  const data = {name: "bno84.EmbedAceMusicKitSong", input_order: {}, input: {required: {
+    audio: [], song_prompt: [], song_workflow: [], song_abc: [], song_plan: [], upload: [],
+  }}};
+  embedApp.extension.beforeRegisterNodeDef(null, data);
+  assert.deepEqual(data.input_order.required,
+    ["audio", "audioUI", "upload", "song_prompt", "song_workflow", "song_abc", "song_plan"]);
+});
+
+test("choosing a song stores the latest FLAC only and can reopen its workflow", async () => {
+  const widgets = ["audio", "song_prompt", "song_workflow", "song_abc", "song_plan"]
+    .map(name => ({name, value: ""}));
+  const panel = Object.create(loadSong.EmbedSongPanel.prototype);
+  Object.assign(panel, {node: {widgets}, request: 0, render() {}, message() {}});
+  let finish;
+  api.fetchApi = () => new Promise(resolve => { finish = resolve; });
+  widgets[0].value = "old.flac";
+  const old = panel.store();
+  widgets[0].value = "new.flac";
+  const plan = "caption: |\n  café\n";
+  const workflow = JSON.stringify({nodes: [], links: []});
+  api.fetchApi = async () => json({prompt: "{}", workflow, abc: "", plan, label: "YAML plan only"});
+  await panel.store();
+  finish(json({prompt: "old", workflow: "", abc: "old", plan: ""}));
+  await old;
+  assert.deepEqual(widgets.map(w => w.value), ["new.flac", "{}", workflow, "", plan]);
+  assert.equal(panel.node.properties[loadSong.SOURCE], "new.flac");
+  assert.equal(loadSong.songSummary({source: "new.flac", plan}).text, "new");
+  let opened;
+  embedApp.loadGraphData = (...args) => { opened = args; };
+  await panel.openWorkflow();
+  assert.deepEqual(opened, [{nodes: [], links: []}, true, true, "new"]);
+});

@@ -46,7 +46,7 @@ Keep the packs installable together. Include `AceMusic` in new bno84 node and ex
 
 - Decide which prompt controls and reference inputs belong in the UI.
   Decide how the history UI should present separate planning, encoding and
-  sampling seeds. Consider file upload and browsing for the FLAC loader.
+  sampling seeds. Embed Song already supports FLAC selection and upload.
 - Add a small API fixture and editor template, then test loading, queueing,
   saving and reopening with both packs installed. Check the genbox ROCm decoder
   workaround during an audio run. Add a development mount when ready.
