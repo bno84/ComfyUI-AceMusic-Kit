@@ -496,3 +496,19 @@ test("socket-only duration and seed do not shift stored sampling controls", () =
     assert.deepEqual(node.configure({widgets_values:[...head, 60, 42, "randomize", ...settings]}), [...head, ...settings]);
   }
 });
+
+test("planner socket order preserves workflow and subgraph links by name", () => {
+  const names = ["duration", "seed", "clip", "audio_encoder", "caption", "lyrics", "abc"];
+  const graph = nested => ({
+    nodes: [{type:"bno84.AceMusicAdvancedPlanner", inputs:names.map((name,i)=>({name,link:i+1}))}],
+    links:names.map((_,i)=>nested ? {id:i+1,target_slot:i} : [i+1, 10, 0, 20, i, "STRING"]),
+  });
+  const root = graph(false), child = graph(true);
+  root.definitions = {subgraphs:[child]};
+  planner.orderPlannerLinks(root);
+  for (const g of [root, child]) {
+    const inputs = g.nodes[0].inputs;
+    assert.deepEqual(inputs.map(i=>i.name), ["clip","lyrics","caption","duration","seed","audio_encoder","abc"]);
+    g.links.forEach((link,i)=>assert.equal(inputs[link.target_slot ?? link[4]].name, names[i]));
+  }
+});

@@ -126,3 +126,28 @@ export function arrangeWidgets(node) {
     return configure.call(this, data, ...args);
   };
 }
+
+const SOCKETS = ["clip", "lyrics", "caption", "duration", "seed", "audio_encoder"];
+
+export function orderPlannerInputs(node, linkFor) {
+  const rank = input => {
+    const index = SOCKETS.indexOf(input.name);
+    return index < 0 ? SOCKETS.length : index;
+  };
+  node.inputs?.sort((a, b) => rank(a) - rank(b));
+  node.inputs?.forEach((input, index) => {
+    if (input.slot_index != null) input.slot_index = index;
+    const link = input.link != null && linkFor?.(input.link);
+    if (link) link[Array.isArray(link) ? 4 : "target_slot"] = index;
+  });
+}
+
+// Workflow links address slots by index, including inside subgraphs.
+export function orderPlannerLinks(workflow) {
+  for (const graph of [workflow, ...(workflow.definitions?.subgraphs ?? [])]) {
+    const planners = graph.nodes?.filter(n => n.type === "bno84.AceMusicAdvancedPlanner");
+    if (!planners?.length) continue;
+    const links = new Map((graph.links ?? []).map(link => [link.id ?? link[0], link]));
+    for (const node of planners) orderPlannerInputs(node, id => links.get(id));
+  }
+}

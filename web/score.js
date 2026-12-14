@@ -1,7 +1,7 @@
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 import { requireRoute } from "./pack_routes.js";
-import { readValues, setValues, applicable, rangeSelection, headerRows, referenceFileKind, arrangeWidgets } from "./score_state.js";
+import { readValues, setValues, applicable, rangeSelection, headerRows, referenceFileKind, arrangeWidgets, orderPlannerInputs, orderPlannerLinks } from "./score_state.js";
 import { referenceExecutionId, buildTranscriptionPrompt, queueTranscription, transcriptionError } from "./reference_transcribe.js";
 
 
@@ -287,14 +287,17 @@ export class ScorePanel {
 }
 app.registerExtension({
   name: "bno84.AceMusicPlannerPanel",
+  beforeConfigureGraph: orderPlannerLinks,
   nodeCreated(node) {
     if (node.comfyClass === "bno84.AceMusicGeneratePlan") return arrangeWidgets(node);
     if (node.comfyClass !== "bno84.AceMusicAdvancedPlanner") return;
+    orderPlannerInputs(node);
     const panel = node.aceMusicScorePanel = new ScorePanel(node);
     for (const hook of ["onConfigure", "onGraphConfigured", "onWidgetChanged", "onConnectionsChange"]) {
       const previous = node[hook]; node[hook] = function (...args) {
         const value = previous?.apply(this,args);
         if (hook === "onGraphConfigured") {
+          orderPlannerInputs(this, id => this.graph?.getLink?.(id) ?? this.graph?.links?.[id]);
           // LiteGraph restores obsolete sockets from saved workflows. Remove
           // them after links are configured so LiteGraph reindexes them.
           for (const name of ["audio", "transcription_mode"]) {
