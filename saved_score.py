@@ -8,6 +8,7 @@ and writes independent FLAC comments for hosts that omit workflows.
 PROPERTY = "acemusic_abc"
 TAG = "ACEMUSIC_ABC"
 PLAN_PROPERTY = "acemusic_plan"
+LABEL_PROPERTY = "acemusic_label"
 PLAN_TAG = "ACEMUSIC_PLAN"
 BUNDLE = "bno84.SaveAceMusicBundle"
 LEGACY_PROPERTY = "yue2_abc"
@@ -41,7 +42,7 @@ def find_node(workflow, unique_id):
     return node
 
 
-def embed_abc(extra_pnginfo, unique_id, abc, plan=""):
+def embed_abc(extra_pnginfo, unique_id, abc, plan="", label=""):
     """Record the score on the save node in the workflow about to be saved. False when there is none."""
     workflow = extra_pnginfo.get("workflow") if isinstance(extra_pnginfo, dict) else None
     node = find_node(workflow, unique_id)
@@ -51,10 +52,11 @@ def embed_abc(extra_pnginfo, unique_id, abc, plan=""):
     if not isinstance(properties, dict):
         properties = node["properties"] = {}
     properties[PROPERTY] = abc
-    if plan:
-        properties[PLAN_PROPERTY] = plan
-    else:
-        properties.pop(PLAN_PROPERTY, None)
+    for key, value in ((PLAN_PROPERTY, plan), (LABEL_PROPERTY, label)):
+        if value:
+            properties[key] = value
+        else:
+            properties.pop(key, None)
     return True
 
 
@@ -103,7 +105,7 @@ def strip_abc(workflow):
     for node in _bundles(workflow):
         properties = node.get("properties")
         if isinstance(properties, dict):
-            names = [name for name in (PROPERTY, LEGACY_PROPERTY, PLAN_PROPERTY) if name in properties]
+            names = [name for name in (PROPERTY, LEGACY_PROPERTY, PLAN_PROPERTY, LABEL_PROPERTY) if name in properties]
             for name in names:
                 del properties[name]
             removed += bool(names)

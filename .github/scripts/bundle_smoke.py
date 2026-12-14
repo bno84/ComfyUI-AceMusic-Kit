@@ -26,7 +26,13 @@ with tempfile.TemporaryDirectory() as directory:
     folder_paths.set_output_directory(directory)
     for extra in (original, None):
         save.hidden = SimpleNamespace(extra_pnginfo=extra, unique_id="12", prompt={})
-        path, = save.execute(audio, abc, "audio/song", plan).result
+        result = save.execute(audio, abc, "audio/song", plan, flac_player_info=True,
+                              flac_artist=" Artist ", flac_title=" Title ", style="jazz", lyrics="words")
+        path, files, returned, score, title, artist, yaml = result.result
+        assert returned is audio and (score, title, artist, yaml) == (abc, "Title", "Artist", plan)
+        assert len(files.splitlines()) == 4 and all(Path(name).exists() for name in files.splitlines())
+        assert len(result.ui["files"]) == 2 and result.ui["acemusic_plan"] == [plan]
+        assert result.ui["acemusic_abc"] == [abc] and result.ui["acemusic_label"][0]
         assert load.execute(path).result == (abc, plan)
         assert save.hidden.extra_pnginfo is extra
         assert original["workflow"]["nodes"][0]["properties"] == {"acemusic_plan": "old"}
@@ -36,12 +42,22 @@ with tempfile.TemporaryDirectory() as directory:
     for file in files:
         tags = kit.history.flac_info(file)[1]
         assert tags["acemusic_plan"] == plan and tags["acemusic_abc"] == abc
+        assert file.with_suffix(".abc").read_text() == abc
+        assert (tags["title"], tags["artist"], tags["comment"], tags["lyrics"]) == ("Title", "Artist", "jazz", "words")
         if "workflow" in tags:
             assert kit.history.embedded_plan({"workflow": tags["workflow"]}) == plan
 
     for score, yaml in ((abc, ""), ("", plan)):
         save.hidden = SimpleNamespace(extra_pnginfo=original, unique_id="12", prompt={})
-        path, = save.execute(audio, abc=score, plan=yaml).result
+        path, _, _, _, title, artist, _ = save.execute(
+            audio, abc=score, plan=yaml, flac_title="Track", flac_artist="Band").result
+        assert (title, artist) == ("Track", "Band")
+        assert (Path(directory) / path).with_suffix(".abc").exists() == bool(score)
         assert load.execute(path).result == (score, yaml)
         tags = kit.history.flac_info(Path(directory) / path)[1]
+        assert "title" not in tags and "artist" not in tags
         assert kit.history.embedded_plan({"workflow": tags["workflow"]}) == yaml
+
+    path = save.execute(audio, abc, flac_player_info=True, instrumental=True,
+                        lyrics="[intro]", flac_instrumental_lyrics=False).result[0]
+    assert "lyrics" not in kit.history.flac_info(Path(directory) / path)[1]

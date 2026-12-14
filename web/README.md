@@ -1,8 +1,9 @@
 # ACE Music Flash frontend
 
 `bno84.AceMusicPrompt` uses ComfyUI's multiline caption and lyrics widgets.
-The modules here install no extensions and make no requests. They can be used
-by future ACE Music UI without reaching into an installed YuE2-Kit.
+`saved_score.js` adds the audio player, score summary, ABC and YAML viewers,
+preview and reference actions to the ACE Music saver. It reads execution
+results and saved workflow properties without extra server routes.
 
 - `pack_routes.js` classifies the structured Comfy on Civitai 501 response and
   plain 404 responses as unavailable. Both kits preserve JSON errors from
@@ -19,8 +20,8 @@ Run `node --test tests/test_frontend.mjs` to check the shared behavior.
 
 | Files | What needs revision |
 | --- | --- |
-| `audio_widgets.js`, `embed_song.js` | Adapt upload and preview hooks to the new saver and loader. The current loader takes an output path. |
-| `saved_score.js`, `song_history.js` | Restore both the plan and score and distinguish ACE encoding and sampling settings. |
+| `embed_song.js` | Consider upload support for the loader. The current loader takes an output path. |
+| `song_history.js` | Restore both the plan and score and distinguish ACE encoding and sampling settings. |
 | `score.js`, `score_state.js` | Separate shared range math from YuE2 opening, anchor and continuation controls. |
 | `lyrics_style.js` | Revisit the instrumental prompt variants and YuE2 LoRA guidance. |
 | `reference_input.js`, `reference_transcribe.js` | Decide whether to retain SheetSage2 transcription and its queue hooks. |

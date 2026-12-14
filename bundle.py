@@ -7,9 +7,9 @@ import folder_paths
 from comfy.cli_args import args
 from comfy_api.latest import io, ui
 
-from .flac_tags import saved_tags, write_tags
-from .history import embedded_abc, embedded_plan, flac_info, flac_within
-from .saved_score import BUNDLE, embed_abc, strip_abc
+from .flac_tags import music_tags, saved_tags, write_tags
+from .history import embedded_abc, embedded_plan, flac_info, flac_within, score_label
+from .saved_score import BUNDLE, LABEL_PROPERTY, PLAN_PROPERTY, PROPERTY, embed_abc, strip_abc
 
 
 class SaveAceMusicBundle(io.ComfyNode):
@@ -25,9 +25,36 @@ class SaveAceMusicBundle(io.ComfyNode):
                 io.String.Input("plan", force_input=True, optional=True,
                                 tooltip="Connect the YAML plan from Generate ABC. Leave empty for a YuE2 score."),
                 io.String.Input("filename_prefix", default="audio/acemusic/song"),
+                io.Boolean.Input("flac_player_info", display_name="FLAC player info", default=False, optional=True,
+                                 tooltip="Also write the title, artist, lyrics, style (as the comment), BPM and key into the FLAC, "
+                                         "where music players show them. BPM and key come from the ABC. This rewrites "
+                                         "only the FLAC metadata. This saver requires metadata to be enabled."),
+                io.String.Input("flac_artist", display_name="FLAC artist", default="", optional=True,
+                                tooltip="Written to the FLAC with FLAC player info, and passed to the artist output. Empty: none."),
+                io.String.Input("flac_title", display_name="FLAC title", default="", optional=True,
+                                tooltip="Written to the FLAC with FLAC player info, and passed to the title output. "
+                                        "Empty: none, and players show the file name."),
+                io.Boolean.Input("flac_instrumental_lyrics", display_name="FLAC lyrics for instrumental", default=True, optional=True,
+                                 tooltip="Also write lyrics for instrumental mode, its section tags such as [intro], into FLAC player info."),
+                # Link-only, for FLAC player info; unconnected or empty means none.
+                io.String.Input("lyrics", force_input=True, optional=True,
+                                tooltip="Written to the FLAC's lyrics with FLAC player info. Connect the lyrics used for this song."),
+                io.String.Input("style", force_input=True, optional=True,
+                                tooltip="Written as the FLAC's comment with FLAC player info. Connect the ACE Music caption or YuE2 style."),
+                io.Boolean.Input("instrumental", force_input=True, optional=True,
+                                 tooltip="Whether this song is instrumental."),
             ],
             hidden=[io.Hidden.prompt, io.Hidden.extra_pnginfo, io.Hidden.unique_id],
-            outputs=[io.String.Output("path", tooltip="First saved FLAC, relative to the output directory.")],
+            outputs=[
+                # Keep the original ACE path slot connected to existing loaders.
+                io.String.Output("path", tooltip="First FLAC relative to the output directory."),
+                io.String.Output("files", tooltip="All saved FLAC and ABC paths, one per line."),
+                io.Audio.Output("audio"),
+                io.String.Output("abc"),
+                io.String.Output("title"),
+                io.String.Output("artist"),
+                io.String.Output("plan"),
+            ],
         )
 
     @classmethod
@@ -35,27 +62,48 @@ class SaveAceMusicBundle(io.ComfyNode):
         return float("nan")
 
     @classmethod
-    def execute(cls, audio, abc="", filename_prefix="audio/acemusic/song", plan=""):
+    def execute(cls, audio, abc="", filename_prefix="audio/acemusic/song", plan="",
+                flac_player_info=False, flac_artist="", flac_title="", flac_instrumental_lyrics=True,
+                lyrics="", style="", instrumental=False):
         if not (abc.strip() or plan.strip()):
             raise ValueError("Connect an ABC score, a YAML plan, or both from Generate ABC.")
         if args.disable_metadata:
             raise ValueError("Saving an ABC score and plan requires metadata. Use Save Audio for audio only.")
+        info = music_tags(abc, flac_title, flac_artist, style, lyrics, instrumental, flac_instrumental_lyrics)
+        try:
+            label = score_label(abc) if abc else ""
+        except (ValueError, TypeError, KeyError, ArithmeticError):
+            # A score outside the supported notation can still be saved verbatim.
+            label = ""
         # Isolate this output from other ACE Music and YuE2 savers in the graph.
         original = cls.hidden.extra_pnginfo
         try:
             if original and original.get("workflow"):
                 extra = deepcopy(original)
                 strip_abc(extra["workflow"])
-                embed_abc(extra, cls.hidden.unique_id, abc, plan)
+                embed_abc(extra, cls.hidden.unique_id, abc, plan, label)
                 cls.hidden.extra_pnginfo = extra
             saved = ui.AudioSaveHelper.save_audio(audio, filename_prefix, io.FolderType.output, cls, format="flac")
         finally:
             cls.hidden.extra_pnginfo = original
-        tags = saved_tags(abc, {}, plan=plan)
-        paths = [Path(item.subfolder) / item.filename for item in saved]
-        for path in paths:
-            write_tags(Path(folder_paths.get_output_directory()) / path, tags)
-        return io.NodeOutput(paths[0].as_posix(), ui=ui.SavedAudios(saved).as_dict())
+        tags = saved_tags(abc, info if flac_player_info else {}, plan=plan)
+        files, scores = [], []
+        for item in saved:
+            path = Path(folder_paths.get_output_directory()) / item.subfolder / item.filename
+            write_tags(path, tags)
+            files.append(str(path))
+            if abc:
+                score = path.with_suffix(".abc")
+                with score.open("x", encoding="utf-8", newline="") as handle:
+                    handle.write(abc)
+                files.append(str(score))
+                scores.append(ui.SavedResult(score.name, item.subfolder, io.FolderType.output))
+        first = Path(saved[0].subfolder) / saved[0].filename
+        return io.NodeOutput(
+            first.as_posix(), "\n".join(files), audio, abc, info.get("TITLE", ""), info.get("ARTIST", ""), plan,
+            ui={**ui.SavedAudios(saved).as_dict(), "files": scores,
+                PROPERTY: [abc], PLAN_PROPERTY: [plan], LABEL_PROPERTY: [label]},
+        )
 
 
 class LoadAceMusicBundle(io.ComfyNode):

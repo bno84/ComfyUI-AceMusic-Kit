@@ -54,5 +54,6 @@ jobs:
           --pack ComfyUI-AceMusic-Kit --cnr-id comfyui-acemusic-kit
           --node bno84.AceMusicPrompt --node bno84.AceMusicAdvancedScore
           --node bno84.SaveAceMusicBundle --node bno84.LoadAceMusicBundle
+          --route /extensions/ComfyUI-AceMusic-Kit/saved_score.js
           --node AceMusicFlashGenerateABC --node TextEncodeAceMusicFlash
           --node EmptyAceMusicFlashLatentAudio --node SampleAceMusicFlash

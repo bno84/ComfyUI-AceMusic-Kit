@@ -5,6 +5,8 @@ from comfy_api.latest import ComfyExtension, io
 from .bundle import LoadAceMusicBundle, SaveAceMusicBundle
 from .score_nodes import SCORE_NODES
 
+WEB_DIRECTORY = "./web"
+
 
 class AceMusicPrompt(io.ComfyNode):
     @classmethod

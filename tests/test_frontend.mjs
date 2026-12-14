@@ -1,6 +1,6 @@
 // Run with: node --test tests/test_frontend.mjs
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const web = new URL("../web/", import.meta.url);
@@ -15,14 +15,14 @@ async function load(name, fragment = "") {
 const strip = await load("score_strip.js");
 const routes = await load("pack_routes.js");
 
-test("frontend modules load without ComfyUI, the DOM or network requests", async () => {
+test("shared helpers load without ComfyUI, the DOM or network requests", async () => {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, "fetch");
   Object.defineProperty(globalThis, "fetch", {
     configurable: true,
     value() { assert.fail("module load must not make a request"); },
   });
   try {
-    for (const name of readdirSync(web).filter(name => name.endsWith(".js"))) {
+    for (const name of ["pack_routes.js", "score_strip.js"]) {
       await load(name, "#load-check");
     }
   } finally {
@@ -63,4 +63,74 @@ test("route errors identify ACE Music Kit and leave the original response readab
   assert.equal((await response.json()).error.type, "backend_route_unavailable");
   const handlerError = json({ error: "Not found" }, 404);
   assert.equal(await routes.requireRoute(handlerError), handlerError);
+});
+
+const app = {registerExtension(extension) { this.extension = extension; }};
+globalThis.aceTestApp = app;
+const source = readFileSync(new URL("saved_score.js", web), "utf8")
+  .replace('import { app } from "../../scripts/app.js";', "const app = globalThis.aceTestApp;");
+const saved = await import("data:text/javascript;base64," + Buffer.from(source).toString("base64"));
+delete globalThis.aceTestApp;
+
+test("player controls precede audioUI and leave YuE2 nodes alone", () => {
+  const data = {name: "bno84.SaveYuE2Bundle", input_order: {},
+    input: {required: {audio: [], filename_prefix: []}, optional: {flac_title: [], plan: []}}};
+  app.extension.beforeRegisterNodeDef(null, data);
+  assert.equal(data.input.required.audioUI, undefined);
+  data.name = "bno84.SaveAceMusicBundle";
+  app.extension.beforeRegisterNodeDef(null, data);
+  assert.deepEqual(data.input_order.required, ["audio", "filename_prefix", "flac_title", "audioUI"]);
+  assert.deepEqual(data.input_order.optional, ["plan"]);
+});
+
+test("reference selection restores the whole score and plan in a nested graph", () => {
+  const widgets = ["source", "abc", "plan", "start_bar", "end_bar"].map(name => ({name}));
+  const node = {id: 5, comfyClass: "bno84.AceMusicAdvancedScore", widgets};
+  app.graph = {_nodes: [{id: 2, subgraph: {_nodes: [node]}}, {comfyClass: "bno84.YuE2AdvancedScore"}]};
+  assert.deepEqual(saved.referenceTargets(app.graph), [{node, id: "2:5"}]);
+  saved.useReference(node, "X:1", "bpm: 120\n");
+  assert.deepEqual(widgets.map(w => w.value), ["reuse", "X:1", "bpm: 120\n", 1, 0]);
+  node.inputs = [{name: "plan", link: 0}];
+  assert.throws(() => saved.useReference(node, "new", ""), /linked plan/);
+  assert.equal(widgets[1].value, "X:1");
+});
+
+test("preview sends the saved text to both ABC views", async () => {
+  const calls = [];
+  const views = saved.scoreViews({_nodes: [
+    {type: "bno84.ABCPreview", abcPreview: {setAbc: abc => calls.push(abc)}},
+    {type: "bno84.ABCTimeline", setAbcTimeline: async abc => calls.push(abc)},
+  ]});
+  await saved.showScore(views, "X:1");
+  assert.deepEqual(calls, ["X:1", "X:1"]);
+});
+
+test("the saver panel restores workflow properties and replaces stale text on execution", () => {
+  const element = () => ({
+    dataset: {}, setAttribute() {}, append() {}, replaceChildren() {}, addEventListener() {},
+  });
+  globalThis.document = {getElementById: () => true, createElement: element, createElementNS: element};
+  try {
+    const node = {
+      comfyClass: "bno84.SaveAceMusicBundle",
+      properties: {acemusic_abc: "old", acemusic_plan: "old plan"},
+      addDOMWidget: () => ({options: {}}),
+    };
+    app.extension.nodeCreated(node);
+    const panel = node.aceMusicSavedScore;
+    panel.setExpanded("acemusic_plan");
+    assert.equal(panel.text.value, "old plan");
+    node.onExecuted({acemusic_abc: ["first", "last"], acemusic_plan: ["one", "two"]});
+    assert.equal(panel.text.value, "two");
+    panel.setExpanded("acemusic_abc");
+    assert.equal(panel.text.value, "last");
+    node.onExecuted({acemusic_abc: [""], acemusic_plan: ["only plan"]});
+    assert.ok(panel.preview.disabled && panel.use.disabled && panel.text.hidden);
+    assert.equal(panel.planToggle.disabled, false);
+    node.onExecuted({acemusic_abc: ["only score"], acemusic_plan: [""]});
+    assert.equal(node.properties.acemusic_plan, "");
+    assert.equal(panel.planToggle.disabled, true);
+  } finally {
+    delete globalThis.document;
+  }
 });

@@ -18,6 +18,23 @@ copies both strings into the saved workflow when available. It requires
 metadata to be enabled. Only connect the plan used for the audio. A plan
 generated internally by Generate Music is unavailable to the saver.
 
+## Player metadata and saved files
+
+Enable **FLAC player info** to write title, artist, lyrics, style as the
+comment, and the ABC tempo and key. Connect the ACE caption to `style`.
+For instrumental tracks, connect `instrumental` and turn off **FLAC lyrics
+for instrumental** to omit section tags from the player's lyrics field.
+
+Each FLAC with a score gets a matching `.abc` file. The `files` output lists
+all batch paths. The node passes through audio, ABC, plan, title and artist
+even when player tags are off. The first output remains the relative FLAC path.
+
+Expand **Embedded ABC** or **Embedded YAML plan** to read the saved text.
+**Show in ABC Preview** updates the workflow's ABC Preview and Timeline nodes.
+**Use as reference** loads both strings into ACE Music Advanced Score in
+reuse mode and resets the bar range to the whole score. Disconnect linked
+reference fields first. If several targets exist, choose one from the menu.
+
 ## Reuse or select bars
 
 **ACE Music Advanced Score** accepts a supplied ABC score and plan in
