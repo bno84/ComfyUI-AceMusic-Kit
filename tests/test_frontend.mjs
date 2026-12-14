@@ -374,7 +374,6 @@ test("planner distinguishes overrides, selected reference fields and generated v
   assert.deepEqual(enabled({...v, properties:"generated"}), []);
   assert.deepEqual(enabled(locked), ["bpm"]);
   assert.deepEqual(enabled({...locked, source:"generate"}), ["bpm", "timesignature", "keyscale"]);
-  assert.equal(planner.applicable(v).duration, false);
   assert.equal(planner.applicable(v).plan_caption, true);
   assert.equal(planner.applicable(v).max_abc_tokens, false);
 });
@@ -485,4 +484,15 @@ test("discard either old transcription selector without shifting the bar range o
   assert.deepEqual(node.configure({widgets_values: values}), values);
   const prompt = {1:{inputs:{audio_encoder:["2",0]}}, 2:{inputs:{}}};
   assert.equal(transcribe.buildTranscriptionPrompt(prompt,"1","song.wav").output["1"].inputs.mode, "full");
+});
+
+test("socket-only duration and seed do not shift stored sampling controls", () => {
+  for (const prefix of [[], ["properties", "duration_source"]]) {
+    const node = {widgets:[...prefix, "plan_temperature", "plan_top_p", "plan_top_k", "max_plan_tokens", "plan_loop_depth"].map(name=>({name})),
+      configure(data) {return data.widgets_values;}};
+    planner.arrangeWidgets(node);
+    const head = prefix.length ? ["generated", "input"] : [];
+    const settings = [0.7, 0.9, 21, 512, 3];
+    assert.deepEqual(node.configure({widgets_values:[...head, 60, 42, "randomize", ...settings]}), [...head, ...settings]);
+  }
 });

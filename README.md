@@ -39,6 +39,8 @@ Disconnect linked reference fields first. Choose a target if several exist.
 
 ## Plan and compose
 
+Connect duration and seed as inputs on both planner nodes.
+
 **ACE Music Generate Plan** takes an ACE Music Flash CLIP, caption, lyrics,
 duration and seed. It always generates a YAML plan and stops before ABC.
 

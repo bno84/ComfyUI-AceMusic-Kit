@@ -42,8 +42,8 @@ def prompt_inputs():
     return [
         io.String.Input("caption", optional=True, force_input=True),
         io.String.Input("lyrics", optional=True, force_input=True),
-        io.Float.Input("duration", default=30, min=0.08, max=600, step=0.04),
-        io.Int.Input("seed", default=0, min=0, max=planning.MAX_SEED, control_after_generate=True),
+        io.Float.Input("duration", force_input=True, min=0.08, max=600, step=0.04),
+        io.Int.Input("seed", force_input=True, min=0, max=planning.MAX_SEED),
         *sampling_inputs("plan"),
     ]
 

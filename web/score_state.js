@@ -33,7 +33,7 @@ export function applicable(v, selected) {
   const fixed = known && v.language && v.language !== "auto" && v.caption_mode !== "generate";
   const active = {
     ...propertyControls(v),
-    duration: v.duration_source === "input", plan_caption: v.caption_mode === "custom",
+    plan_caption: v.caption_mode === "custom",
     start_bar: v.source !== "generate", end_bar: v.source !== "generate",
     max_plan_tokens: !fixed,
     max_abc_tokens: v.source === "generate",
@@ -90,6 +90,17 @@ export function arrangeWidgets(node) {
     let values = data?.widgets_values;
     if (Array.isArray(values)) {
       const positional = typeof values[0] === "number";
+      // Remove the former duration, seed and seed action before mapping
+      // either previous sampling layout. Their links live on the input slots.
+      const offset = positional ? 0 : values.findIndex((v, i) =>
+        ["input", "selected bars", "audio"].includes(v) && typeof values[i + 1] === "number" &&
+        typeof values[i + 2] === "number" && typeof values[i + 3] === "string") + 1;
+      if (!original.includes("seed") && (positional || offset > 0) &&
+          ["fixed", "increment", "decrement", "randomize"].includes(values[offset + 2])) {
+        values = values.slice();
+        values.splice(offset, 3);
+        data = {...data, widgets_values: values};
+      }
       const layout = positional ? original : ordered;
       const old = legacy(layout);
       // Mode used to follow either Score source or the ABC editor.

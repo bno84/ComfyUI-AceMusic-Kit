@@ -52,6 +52,9 @@ class PlanScoreTests(unittest.TestCase):
             self.assertNotIn("audio", inputs)
             self.assertNotIn("transcription_mode", inputs)
             schema = {field["name"]: field for field in node.define_schema()["inputs"]}
+            for field in ("duration", "seed"):
+                self.assertTrue(schema[field]["force_input"])
+                self.assertNotIn("default", schema[field])
             choices = schema["language"]["options"]
             self.assertEqual(choices[:2], ["auto", "zxx"])
             self.assertEqual(len(set(choices)), 52)

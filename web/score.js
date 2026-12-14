@@ -69,8 +69,7 @@ export class ScorePanel {
   constructor(node) {
     this.node = node; this.request = 0;
     arrangeWidgets(node);
-    const labels = {duration:"Duration (s)", seed:"Seed", language:"Language",
-      control_after_generate:"After generation"};
+    const labels = {language:"Language"};
     for (const w of node.widgets) {
       if (labels[w.name]) w.label = labels[w.name];
       if (w.name === "abc") {
@@ -175,7 +174,7 @@ export class ScorePanel {
     } else {
       body.textContent = this.data?.warnings?.[0] || (linked ? "Linked score and range resolve when run."
         : v.source === "reuse" ? "Paste ABC below or open a reference file."
-        : "Generate a new score" + (v.duration_source === "input" ? " · " + v.duration + " s" : ""));
+        : "Generate a new score");
     }
     this.status.textContent = this.noteText || (this.executed ? "Last run" : (selected ? this.data?.warnings : this.data?.warnings?.slice(1))?.join(" ") || "");
     this.status.title = this.status.textContent;
