@@ -21,9 +21,18 @@ export function setValues(node, values) {
   node.graph?.setDirtyCanvas?.(true, true);
 }
 
-export function applicable(v) {
-  const fixed = v.bpm && v.keyscale?.trim() && v.timesignature && v.language?.trim() && v.caption_mode !== "generate";
+function propertyControls(v) {
+  const locked = v.properties === "locked";
+  const manual = locked && v.source !== "reuse";
+  return {bpm: locked, keyscale: manual, timesignature: manual};
+}
+
+export function applicable(v, selected) {
+  const ref = selected?.fields;
+  const known = v.properties === "locked" || (v.properties === "reference" && ref?.Q && ref.K && ref.M);
+  const fixed = known && v.language?.trim() && v.caption_mode !== "generate";
   const active = {
+    ...propertyControls(v),
     duration: v.duration_source === "input", plan_caption: v.caption_mode === "custom",
     start_bar: v.source !== "generate", end_bar: v.source !== "generate",
     max_plan_tokens: !fixed,
@@ -38,17 +47,18 @@ export function applicable(v) {
 
 export function headerRows(v, selected, executed) {
   const fields = selected?.fields ?? {};
-  const reference = v.properties === "reference" || executed;
+  const controls = propertyControls(v);
+  const reference = v.properties === "reference" || (v.properties === "locked" && v.source === "reuse") || executed;
   const fallback = v.properties === "locked" ? "required" : "model";
   const meter = fields.M;
   const beats = meter === "C" ? 4 : meter === "C|" ? 2 : Number(meter?.split("/")[0]);
-  const tempo = v.bpm || (reference && fields.Q && selected.bpm);
-  const key = v.keyscale?.trim() || (reference && fields.K);
-  const count = v.timesignature || (reference && beats);
+  const tempo = controls.bpm ? v.bpm : reference && fields.Q && selected.bpm;
+  const key = (controls.keyscale && v.keyscale?.trim()) || (reference && fields.K);
+  const count = (controls.timesignature && v.timesignature) || (reference && beats);
   return [
-    ["Tempo", tempo ? tempo + " BPM" : fallback, v.bpm],
-    ["Meter", count ? (count === beats ? meter : count + " beats") : fallback, v.timesignature],
-    ["Key", key || fallback, v.keyscale],
+    ["Tempo", tempo ? tempo + " BPM" : fallback, controls.bpm],
+    ["Meter", count ? (reference && count === beats ? meter : count + " beats") : fallback, controls.timesignature],
+    ["Key", key || fallback, controls.keyscale],
   ];
 }
 

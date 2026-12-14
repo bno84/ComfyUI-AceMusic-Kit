@@ -66,14 +66,14 @@ the original score tempo and full bar lengths. It can differ from playback.
 
 **Score properties** controls the starting values.
 
-- **generated** lets Flash fill open fields.
-- **reference** takes quarter-note BPM, key and beats per bar from the start
-  of the selected ABC. Flash fills missing values, including language.
-- **locked** requires BPM, key (such as F# minor), beats per bar and language
-  (such as en or zxx). With a fixed caption, reference ABC needs no CLIP.
+- **generated** lets Flash choose tempo, key and beats per bar.
+- **reference** reads all three from the selected ABC. Flash fills missing values.
+- **locked** uses your tempo. For a new score, set key and beats per bar too.
+  Reused scores keep the selected key and meter. Tempo changes affect the
+  plan and leave the written ABC intact.
 
-Zero or blank inherits a value. Individual entries override the chosen source
-in the plan and leave the ABC intact. **Plan caption** independently generates
+Disabled fields keep their values for later. Language is required when locked
+and optional otherwise. **Plan caption** independently generates
 a description, reuses the prompt or takes custom text. The planner writes
 bpm, caption, duration, keyscale, language and timesignature in that order.
 Each generated field sees all earlier overrides. For example, a generated

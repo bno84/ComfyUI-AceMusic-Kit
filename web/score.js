@@ -49,7 +49,7 @@ export function bindReferenceTextbox(input, panel) {
 export function updateWidgets(node) {
   const v = readValues(node);
   // Only native disabled support. Never install a custom disabled draw override.
-  for (const [name, enabled] of Object.entries(applicable(v))) {
+  for (const [name, enabled] of Object.entries(applicable(v, node.aceMusicScorePanel?.data?.selected))) {
     const w = node.widgets?.find(w => w.name === name);
     if (w && "disabled" in w) w.disabled = !enabled;
   }
@@ -159,7 +159,7 @@ export class ScorePanel {
       const row = element("div", label + " ");
       row.style.cssText = "white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
       const name = {Tempo:"bpm", Key:"keyscale", Meter:"timesignature"}[label];
-      const text = this.linked([name]) && !this.executed ? "linked" : label === "Key" && !fixed ? keyWords(raw) : raw;
+      const text = fixed && this.linked([name]) && !this.executed ? "linked" : label === "Key" && !fixed ? keyWords(raw) : raw;
       row.append(element(fixed ? "strong" : "span", text));
       row.title = row.textContent;
       header.append(row);

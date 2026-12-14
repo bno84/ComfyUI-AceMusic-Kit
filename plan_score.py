@@ -97,12 +97,21 @@ def resolve_fields(properties, abc, caption_mode, caption, plan_caption, bpm, ke
         fields.update(reference_fields(abc))
     elif properties not in ("generated", "locked"):
         raise ValueError("Unknown score properties mode.")
-    for name, value in dict(bpm=bpm, keyscale=keyscale.strip(), timesignature=timesignature,
-                            language=language.strip()).items():
-        if value:
-            fields[name] = value
-        elif properties == "locked":
-            raise ValueError(f"Set {name} for locked properties.")
+    if properties == "locked":
+        fields.update(bpm=bpm, keyscale=keyscale.strip(), timesignature=timesignature)
+        if abc:
+            reference = reference_fields(abc)
+            for name in ("keyscale", "timesignature"):
+                if not reference.get(name):
+                    raise ValueError(f"Locked properties require a reference with a usable {name}.")
+                fields[name] = reference[name]
+        for name in ("bpm", "keyscale", "timesignature"):
+            if not fields[name]:
+                raise ValueError(f"Set {name} for locked properties.")
+    if language.strip():
+        fields["language"] = language.strip()
+    elif properties == "locked":
+        raise ValueError("Set language for locked properties.")
     if caption_mode == "reuse prompt":
         fields["caption"] = caption
     elif caption_mode == "custom":
@@ -115,7 +124,7 @@ def resolve_fields(properties, abc, caption_mode, caption, plan_caption, bpm, ke
 class AceMusicAdvancedPlanner(io.ComfyNode):
     @classmethod
     def define_schema(cls):
-        inherit = "Zero or blank inherits the selected source. Set a value to override it in the plan."
+        inherit = "Used when locked. Reused ABC supplies its own key and beats per bar."
         return io.Schema(
             node_id="bno84.AceMusicAdvancedPlanner", display_name="ACE Music Advanced Planner",
             is_experimental=True, category="audio/ACE Music",
@@ -134,11 +143,11 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                 io.Int.Input("end_bar", default=0, min=0, max=1000000, display_name="Last reference bar (0 = end)"),
                 io.Combo.Input("duration_source", options=["input", "selected bars"], display_name="Duration source"),
                 io.Combo.Input("properties", options=["generated", "reference", "locked"], display_name="Score properties",
-                               tooltip="Locked requires tempo, key, language and beats per bar. Caption is independent."),
+                               tooltip="Locked uses manual tempo. With reused ABC, key and meter follow the selection."),
                 io.Float.Input("bpm", default=0, min=0, max=1000, step=0.1, display_name="Tempo (BPM)", tooltip=inherit),
                 io.String.Input("keyscale", default="", placeholder="F# minor", display_name="Key", tooltip=inherit),
                 io.Int.Input("timesignature", default=0, min=0, max=64, display_name="Beats per bar", tooltip=inherit),
-                io.String.Input("language", default="", placeholder="en or zxx", tooltip=inherit),
+                io.String.Input("language", default="", placeholder="en or zxx", tooltip="Required when locked. Otherwise leave blank to generate."),
                 io.Combo.Input("caption_mode", options=["generate", "reuse prompt", "custom"], display_name="Plan caption"),
                 io.String.Input("plan_caption", default="", multiline=True, dynamic_prompts=False, display_name="Custom caption"),
                 *sampling_inputs("abc"),
@@ -152,10 +161,10 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
         # The file picker queues SheetSage2 separately. Never load its encoder here.
         if source == "reuse" and "abc" in inputs and inputs["abc"] is None:
             return ["abc"]
-        may_sample = caption_mode == "generate" or not inputs["language"].strip()
-        if properties != "locked" and not may_sample:
-            available = reference_fields(inputs["abc"]) if source == "reuse" and properties == "reference" and inputs.get("abc") else {}
-            may_sample = any(not inputs[key] and key not in available for key in ("bpm", "keyscale", "timesignature"))
+        may_sample = properties == "generated" or caption_mode == "generate" or not inputs["language"].strip()
+        if properties == "reference" and not may_sample:
+            available = reference_fields(inputs["abc"]) if inputs.get("abc") else {}
+            may_sample = any(key not in available for key in ("bpm", "keyscale", "timesignature"))
         if (source == "generate" or may_sample) and "clip" in inputs and inputs["clip"] is None:
             return ["clip"]
         return []

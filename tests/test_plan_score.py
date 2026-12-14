@@ -60,7 +60,7 @@ class PlanScoreTests(unittest.TestCase):
             self.assertEqual([o["name"] for o in node.define_schema()["outputs"]], ["abc", "plan", "duration", "report"])
 
     def test_selected_reference_and_overrides(self):
-        abc, plan, duration, report = run(start_bar=11, bpm=90, duration_source="selected bars",
+        abc, plan, duration, report = run(properties="locked", start_bar=11, bpm=90, duration_source="selected bars",
                                           caption_mode="custom", plan_caption="jazz: blue\nduration: 100", language="no")
         data = yaml.safe_load(plan)
         self.assertEqual(tuple(data), fields.FIELDS)
@@ -69,6 +69,17 @@ class PlanScoreTests(unittest.TestCase):
         self.assertAlmostEqual(duration, 240 / 145)
         self.assertIn("K:Am", abc)
         self.assertIn("1 bars", report)
+
+    def test_ignored_values_never_reach_the_plan(self):
+        def resolve(mode, abc=NATIVE):
+            return combo.resolve_fields(mode, abc, "generate", "", "", 88, "D major", 3, "")
+        self.assertEqual(resolve("generated"), {})
+        self.assertEqual(resolve("reference"), dict(bpm=145, keyscale="E minor", timesignature=4))
+        with self.assertRaisesRegex(ValueError, "language"):
+            resolve("locked")
+        _, plan, _, _ = run(properties="locked", bpm=88, keyscale="D major", timesignature=3)
+        self.assertEqual(yaml.safe_load(plan)["keyscale"], "E minor")
+        self.assertEqual(yaml.safe_load(plan)["timesignature"], 4)
 
     def test_header_conversion(self):
         self.assertEqual(combo.reference_fields("M:6/8\nQ:3/8=60\nK:F#m\nC|"),

@@ -364,9 +364,16 @@ test("planner drag supports reverse selection and clamps both handles", () => {
 
 test("planner distinguishes overrides, selected reference fields and generated values", () => {
   const selected = {fields:{K:"Em", Q:"3/8=60", M:"6/8"}, bpm:90};
-  const v = {properties:"reference", source:"reuse", duration_source:"selected bars", caption_mode:"custom", bpm:88};
-  assert.deepEqual(planner.headerRows(v, selected).map(row => row[1]), ["88 BPM", "6/8", "Em"]);
-  assert.deepEqual(planner.headerRows({...v, properties:"generated"}, selected).map(row => row[1]), ["88 BPM", "model", "model"]);
+  const v = {properties:"reference", source:"reuse", duration_source:"selected bars", caption_mode:"custom", bpm:88, keyscale:"D major", timesignature:3};
+  assert.deepEqual(planner.headerRows(v, selected).map(row => row[1]), ["90 BPM", "6/8", "Em"]);
+  assert.deepEqual(planner.headerRows({...v, properties:"generated"}, selected).map(row => row[1]), ["model", "model", "model"]);
+  const locked = {...v, properties:"locked"};
+  assert.deepEqual(planner.headerRows(locked, selected).map(row => row[1]), ["88 BPM", "6/8", "Em"]);
+  const enabled = values => ["bpm", "timesignature", "keyscale"].filter(k => planner.applicable(values)[k]);
+  assert.deepEqual(enabled(v), []);
+  assert.deepEqual(enabled({...v, properties:"generated"}), []);
+  assert.deepEqual(enabled(locked), ["bpm"]);
+  assert.deepEqual(enabled({...locked, source:"generate"}), ["bpm", "timesignature", "keyscale"]);
   assert.equal(planner.applicable(v).duration, false);
   assert.equal(planner.applicable(v).plan_caption, true);
   assert.equal(planner.applicable(v).max_abc_tokens, false);
