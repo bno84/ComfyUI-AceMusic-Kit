@@ -110,7 +110,7 @@ export class ScorePanel {
     this.chooser.onchange = () => { const file = this.chooser.files[0]; this.chooser.value = ""; if (file) void this.load(file); };
     document.body.append(this.chooser);
     this.open = node.addWidget("button", OPEN, null, () => this.job ? void this.job.cancel() : this.chooser.click(), {serialize: false});
-    this.open.serialize = false; insertBefore(node, this.open, "transcription_mode");
+    this.open.serialize = false; insertBefore(node, this.open, "__separator_duration_source");
     this.refresh();
   }
   rangeHeight() { return this.data?.source?.bars && !this.executed ? 84 : 24; }
@@ -297,9 +297,11 @@ app.registerExtension({
         const value = previous?.apply(this,args);
         if (hook === "onGraphConfigured") {
           // LiteGraph restores obsolete sockets from saved workflows. Remove
-          // this one after links are configured so LiteGraph reindexes them.
-          const audio = this.findInputSlot("audio");
-          if (audio >= 0) this.removeInput(audio);
+          // them after links are configured so LiteGraph reindexes them.
+          for (const name of ["audio", "transcription_mode"]) {
+            const slot = this.findInputSlot(name);
+            if (slot >= 0) this.removeInput(slot);
+          }
           for (const w of this.widgets) {
             if (w.name === "source" && w.value === "transcribe") w.value = "reuse";
             if (w.name === "duration_source" && w.value === "audio") w.value = "input";

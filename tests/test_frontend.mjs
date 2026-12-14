@@ -385,7 +385,7 @@ test("dropped audio queues the connected encoder without the Flash graph", () =>
     "3":{inputs:{clip:["2",1], audio_encoder:["1",0], transcription_mode:"melody"}}};
   const {output,sinkId} = transcribe.buildTranscriptionPrompt(prompt, "3", "song.wav");
   assert.equal(output["2"], undefined);
-  assert.equal(output["3"].inputs.mode, "melody");
+  assert.equal(output["3"].inputs.mode, "full");
   assert.equal(output["3"].class_type, "SheetSage2AudioToABC");
   assert.deepEqual(output[sinkId].inputs.source, ["3",0]);
   assert.equal(planner.referenceFileKind({name:"song.ABC"}), "ABC");
@@ -472,15 +472,16 @@ test("both earlier layouts copy shared depth and keep top p, top k and budget di
   }
 });
 
-test("Mode follows the ABC editor and restores the earlier bar range and melody choice", () => {
+test("discard either old transcription selector without shifting the bar range or ABC", () => {
   const node = {
-    widgets: ["properties", "source", "transcription_mode", "start_bar", "end_bar", "abc"].map(name => ({name})),
+    widgets: ["properties", "source", "start_bar", "end_bar", "abc"].map(name => ({name})),
     configure(data) { return data.widgets_values; },
   };
   planner.arrangeWidgets(node);
   const old = ["reference", "reuse", "melody", 3, 9, "X:1"];
   const values = node.configure({widgets_values: old});
-  assert.deepEqual(values, ["reference", "reuse", 3, 9, "X:1", "melody"]);
+  assert.deepEqual(values, ["reference", "reuse", 3, 9, "X:1"]);
+  assert.deepEqual(node.configure({widgets_values: [...values, "full"]}), values);
   assert.deepEqual(node.configure({widgets_values: values}), values);
   const prompt = {1:{inputs:{audio_encoder:["2",0]}}, 2:{inputs:{}}};
   assert.equal(transcribe.buildTranscriptionPrompt(prompt,"1","song.wav").output["1"].inputs.mode, "full");

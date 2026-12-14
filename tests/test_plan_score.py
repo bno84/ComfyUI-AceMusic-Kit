@@ -30,7 +30,7 @@ node = combo.AceMusicAdvancedPlanner
 DEFAULTS = dict(source="reuse", abc=NATIVE, caption="jazz", lyrics="hello", duration=30, seed=12,
                 properties="reference", caption_mode="reuse prompt", bpm=0, keyscale="", timesignature=0,
                 language="en", plan_caption="", start_bar=1, end_bar=0, duration_source="input",
-                transcription_mode="full", max_abc_tokens=8192)
+                max_abc_tokens=8192)
 
 
 def run(**kwargs):
@@ -50,6 +50,7 @@ class PlanScoreTests(unittest.TestCase):
             inputs = [field["name"] for field in node.define_schema()["inputs"]]
             self.assertNotIn("loop_depth", inputs)
             self.assertNotIn("audio", inputs)
+            self.assertNotIn("transcription_mode", inputs)
             schema = {field["name"]: field for field in node.define_schema()["inputs"]}
             self.assertTrue(schema["audio_encoder"]["lazy"])
             self.assertEqual(schema["source"]["options"], ["generate", "reuse"])
@@ -98,7 +99,7 @@ class PlanScoreTests(unittest.TestCase):
 
     def test_planning_never_transcribes(self):
         encoder = Mock()
-        abc, _, duration, _ = run(audio_encoder=encoder, transcription_mode="melody")
+        abc, _, duration, _ = run(audio_encoder=encoder)
         self.assertEqual((abc, duration), (NATIVE, 30))
         encoder.generate_abc.assert_not_called()
         with self.assertRaisesRegex(ValueError, "score source"):

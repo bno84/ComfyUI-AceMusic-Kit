@@ -25,7 +25,6 @@ export function buildTranscriptionPrompt(prompt, referenceId, audio) {
   const inputs = prompt[referenceId]?.inputs;
   const model = inputs?.audio_encoder;
   if (!isLink(model)) throw new Error("Connect a SheetSage2 audio encoder first.");
-  const mode = inputs.transcription_mode ?? "full";
   const output = {}, visiting = new Set();
   function copyDependency(value) {
     if (!isLink(value)) return;
@@ -40,13 +39,13 @@ export function buildTranscriptionPrompt(prompt, referenceId, audio) {
     visiting.delete(id);
   }
   // Only explicit settings and their dependencies belong in this job.
-  for (const value of [model, mode]) copyDependency(value);
+  copyDependency(model);
   const prefix = `ace_transcription_${referenceId.replaceAll(":", "_")}`;
   const audioId = prefix + "_audio", sinkId = prefix + "_result";
   if (prompt[audioId] || prompt[sinkId]) throw new Error("The transcription job ID is already in use.");
   output[audioId] = { class_type: "LoadAudio", inputs: { audio } };
   output[referenceId] = { class_type: "SheetSage2AudioToABC", inputs: {
-    audio: [audioId, 0], audio_encoder: model, mode,
+    audio: [audioId, 0], audio_encoder: model, mode: "full",
   } };
   output[sinkId] = { class_type: "PreviewAny", inputs: { source: [referenceId, 0] } };
   return { output, sinkId };

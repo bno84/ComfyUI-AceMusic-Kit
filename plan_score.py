@@ -137,8 +137,6 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                 io.Combo.Input("source", options=["generate", "reuse"], display_name="Score source"),
                 io.String.Input("abc", default="", optional=True, lazy=True, multiline=True, dynamic_prompts=False,
                                 display_name="Reference ABC"),
-                io.Combo.Input("transcription_mode", options=["full", "melody"], default="full", display_name="Mode",
-                               tooltip="For the file picker. Full includes chords. Melody leaves the harmony open."),
                 io.Int.Input("start_bar", default=1, min=1, max=1000000, display_name="First reference bar"),
                 io.Int.Input("end_bar", default=0, min=0, max=1000000, display_name="Last reference bar (0 = end)"),
                 io.Combo.Input("duration_source", options=["input", "selected bars"], display_name="Duration source"),
@@ -171,7 +169,7 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
 
     @classmethod
     def execute(cls, source, duration, seed, properties, caption_mode, bpm, keyscale,
-                timesignature, language, plan_caption, start_bar, end_bar, duration_source, transcription_mode,
+                timesignature, language, plan_caption, start_bar, end_bar, duration_source,
                 max_abc_tokens, caption="", lyrics="", clip=None, abc="", audio_encoder=None,
                 plan_loop_depth=2, abc_loop_depth=2, max_plan_tokens=planning.MAX_PLAN_TOKENS, **settings):
         notes = []

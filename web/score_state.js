@@ -69,7 +69,7 @@ export function arrangeWidgets(node) {
   const groups = [
     "properties", "bpm", "timesignature", "keyscale", "language",
     "caption_mode", "plan_caption",
-    "source", "start_bar", "end_bar", "abc", "transcription_mode",
+    "source", "start_bar", "end_bar", "abc",
     "duration_source", "duration", "seed", "control_after_generate",
   ];
   const rank = name => groups.includes(name) ? groups.indexOf(name) : groups.length;
@@ -90,15 +90,19 @@ export function arrangeWidgets(node) {
     let values = data?.widgets_values;
     if (Array.isArray(values)) {
       const positional = typeof values[0] === "number";
-      // Earlier panels placed Mode immediately after Score source.
-      const firstBar = ordered.indexOf("start_bar");
-      if (!positional && firstBar >= 0 && ["full", "melody"].includes(values[firstBar])) {
-        values = values.slice();
-        const [mode] = values.splice(firstBar, 1);
-        values.splice(ordered.indexOf("transcription_mode"), 0, mode);
-        data = {...data, widgets_values: values};
+      const layout = positional ? original : ordered;
+      const old = legacy(layout);
+      // Mode used to follow either Score source or the ABC editor.
+      const saved = values.length === old.length + 1 ? old : layout;
+      if (values.length === saved.length + 1 && saved.includes("source")) {
+        const mode = ["source", "abc"].map(name => saved.indexOf(name) + 1)
+          .find(i => i > 0 && ["full", "melody"].includes(values[i]));
+        if (mode !== undefined) {
+          values = values.slice();
+          values.splice(mode, 1);
+          data = {...data, widgets_values: values};
+        }
       }
-      const old = legacy(positional ? original : ordered);
       if (values.length === old.length && old.includes("loop_depth")) {
         const saved = Object.fromEntries(old.map((name, i) => [name, values[i]]));
         const migrated = ordered.map(name => name.endsWith("_loop_depth")
