@@ -8,12 +8,15 @@ and YAML plan so you can reuse them later.
 
 ## Install
 
-Use ComfyUI v0.49.0 or newer, the first release with native ACE Music V1 Flash. Clone this repo
-into `ComfyUI/custom_nodes/` and install PyYAML in ComfyUI's Python environment.
-Install both packs for the song template, then restart ComfyUI.
+Requires **ComfyUI 0.49.0+**, the first release with native ACE Music V1 Flash.
+Install these packs through ComfyUI-Manager or comfy-cli, then restart ComfyUI:
 
-- [ABC Preview](https://github.com/bno84/ComfyUI-ABCPreview) **0.5.0+** for notation, playback and the score timeline.
-- [Audio Visualizer](https://github.com/bno84/ComfyUI-AudioVisualizer) **0.10.0+** for optional video export.
+- [AceMusic-Kit](https://registry.comfy.org/publishers/bno84/nodes/comfyui-acemusic-kit)
+  (`comfyui-acemusic-kit`).
+- [ABC Preview](https://registry.comfy.org/publishers/bno84/nodes/comfyui-abcpreview)
+  **0.5.0+** for notation, playback and the score timeline.
+- [Audio Visualizer](https://registry.comfy.org/publishers/bno84/nodes/comfyui-audiovisualizer)
+  **0.10.0+** for optional video export.
 
 Put one checkpoint in `models/checkpoints/`. The template uses
 [BF16](https://huggingface.co/Hippotes/ACE-Music-V1-Flash-ComfyUI/resolve/main/ace_music_v1_flash_bf16.safetensors)
