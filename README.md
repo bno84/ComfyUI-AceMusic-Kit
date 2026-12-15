@@ -58,7 +58,8 @@ bars. History also reads ABC scores from YuE2-Kit FLACs.
 
 **Embedded songs.** Each FLAC carries its ABC score and YAML plan. Reopen
 the saved workflow or bring both into another graph with **Embed ACE Music
-Kit song**. The audio stays in the original FLAC.
+Kit song**. The audio stays in the original FLAC. The **Embedded song demo**
+template uses it to make a visualizer video from a saved song.
 
 **Score playback.** ABC Preview shows the notation and section timeline.
 Playback uses [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS)
