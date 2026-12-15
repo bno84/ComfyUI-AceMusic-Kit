@@ -62,7 +62,7 @@ All three stages match the sampling defaults in `options.py`.
 | ABC | 0.7 | 0.9 | 30 | 1.005 | 100 |
 | Music tokens | 1 | 0.95 | 100 | 1.2 | 50 |
 
-The plan and ABC budgets match `lm/stages.py` at 1024 and 8192 tokens.
+Maximum plan and ABC budgets match `lm/stages.py` at 1024 and 8192 tokens.
 Both default to two loop passes as in `lm/loop_config.py`. The kit allows
 depths through 20, while upstream's launch setting accepts 1 through 3.
 

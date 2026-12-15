@@ -133,7 +133,7 @@ bpm, caption, duration, keyscale, optional language and timesignature in that or
 Flash samples a full plan once per attempt. The planner applies overrides before composing ABC.
 Plan and ABC each have temperature, top p, top k, repetition penalty,
 repetition window, token budget and loop depth, in that order. Plan sampling
-defaults to 1,024 tokens per call and ABC to 8,192. Both depths default to 2.
+defaults to 1,024 tokens per call and ABC to 4,096 (maximum 8,192). Both depths default to 2.
 Opening an older workflow copies its shared depth into both controls.
 
 ## Browse and restore songs

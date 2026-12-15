@@ -86,7 +86,7 @@ def sampling_inputs(stage):
         io.Int.Input(f"{stage}_penalty_window", display_name=f"{stage}_penalty_window",
                      default=defaults.penalty_window, min=0, max=100, advanced=True),
         io.Int.Input(f"max_{stage}_tokens", display_name=f"max_{stage}_tokens",
-                     default=budget, min=1, max=budget, advanced=True,
+                     default=4096 if stage == "abc" else budget, min=1, max=budget, advanced=True,
                      tooltip="Maximum tokens per plan sampling attempt." if stage == "plan"
                      else "Maximum tokens for the ABC score."),
         io.Int.Input(f"{stage}_loop_depth", display_name=f"{stage}_loop_depth",
