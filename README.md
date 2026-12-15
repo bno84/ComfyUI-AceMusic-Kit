@@ -1,5 +1,7 @@
 # ComfyUI-AceMusic-Kit
 
+_[YuE2-Kit](https://github.com/bno84/ComfyUI-YuE2-Kit)’s workflow, now for ACE Music power users._
+
 Turn lyrics and a caption into a song with ACE Music V1 Flash. Compose a new
 score or build around bars from a recording. Each FLAC includes the ABC score
 and YAML plan so you can reuse them later.
