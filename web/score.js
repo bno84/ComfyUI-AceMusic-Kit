@@ -158,13 +158,14 @@ export class ScorePanel {
       if (input.link != null && ["bpm", "timesignature", "keyscale"].includes(input.name)) v[input.name] = "";
     }
     const header = element("div");
-    header.style.cssText = "flex:0 0 145px;font:11px/18px sans-serif;border-right:1px solid #78889a55;overflow:hidden";
+    header.style.cssText = "flex:0 0 150px;min-width:0;padding-right:8px;box-sizing:border-box;font:11px/18px sans-serif;border-right:1px solid #78889a55;overflow:hidden";
     for (const [label, raw, fixed] of headerRows(v, selected, this.executed)) {
       const row = element("div", label + " ");
       row.style.cssText = "white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
       const name = {Tempo:"bpm", Key:"keyscale", Meter:"timesignature"}[label];
       const text = fixed && this.linked([name]) && !this.executed ? "linked" : label === "Key" && !fixed ? keyWords(raw) : raw;
       row.append(element(fixed ? "strong" : "span", text));
+      if (label === "Meter") row.append(element("span", " · unit " + (selected?.fields?.L || "model")));
       row.title = row.textContent;
       header.append(row);
     }
@@ -172,9 +173,10 @@ export class ScorePanel {
     body.style.cssText = "flex:1;min-width:0;font:12px/18px sans-serif";
     releaseStrip(this.track);
     this.track.replaceChildren(header, body);
-    if (selected?.bars) {
+    const fresh = !v.source && !linked && !this.executed && !this.data?.warnings?.length;
+    if (selected?.bars || fresh) {
       const track = element("div");
-      const stages = scoreStages(v, selected.bars, this.executed ? this.executedSpans ?? [] : null);
+      const stages = scoreStages(v, selected?.bars, this.executed ? this.executedSpans ?? [] : null, selected?.sections);
       if (this.executed && stages.length) {
         const stageTrack = element("div");
         fillStrip(stageTrack, stages, selected.bars, {compact:true, grid:false});
@@ -184,9 +186,7 @@ export class ScorePanel {
       const last = planned && stages.at(-1);
       const total = planned ? last.bar + last.bars : selected.bars;
       fillStrip(track, planned ? stages : selected.sections, total, {grid:false});
-      const axis = barAxis(last?.unknown ? last.bar : total);
-      if (last?.unknown) axis.style.width = `${100*last.bar/total}%`;
-      body.append(track, axis);
+      body.append(track, barAxis(total));
     } else {
       body.textContent = this.data?.warnings?.[0] || (linked ? "Linked score and range resolve when run."
         : v.source ? "Paste ABC below or open a reference file."

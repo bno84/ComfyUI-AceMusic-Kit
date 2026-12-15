@@ -461,6 +461,15 @@ test("planner restores old reuse workflows and preserves new stage controls acro
   assert.deepEqual(node.configure({widgets_values: current}), current);
 });
 
+test("fresh scores reserve a faded model-decided span and references retain sections", () => {
+  assert.deepEqual(planner.scoreStages({source:false}), [
+    {label:"Song", bar:0, bars:8, generated:true, unknown:true, fade:true, color:"#80858c"},
+  ]);
+  const stages = planner.scoreStages({source:true, opening_generate:true, opening_bars:2, continue_generate:true},
+    4, null, [{label:"verse", bar:0, bars:4}]);
+  assert.deepEqual(stages.map(s => [s.label, s.bar, s.bars]), [["Opening",0,2],["verse",2,4],["Continuation",6,8]]);
+});
+
 test("reference stages enable sampling controls and offset the reference timeline", () => {
   const v = {source: true, properties: "reference", opening_generate: true, opening_bars: 8,
              continue_generate: true, abc_loop_depth: 2};

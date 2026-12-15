@@ -30,20 +30,22 @@ function propertyControls(v) {
 const STAGE_DEFAULTS = {opening_generate: false, opening_bars: 8, continue_generate: false};
 const STAGE_COLORS = {Opening: "#7165ac", Reference: "#287d66", Continuation: "#456185"};
 
-export function scoreStages(v, referenceBars, spans) {
+export function scoreStages(v, referenceBars, spans, sections = []) {
   if (spans) return spans.map(({stage, start, end}) => ({
     label: stage, bar: start, bars: end - start, color: STAGE_COLORS[stage],
   }));
-  if (!v.source || !referenceBars || !(v.opening_generate || v.continue_generate)) return [];
+  // YuE2 reserves eight ruler divisions for a model-decided length.
+  const unknown = (label, bar) => ({label, bar, bars: 8, generated: true, unknown: true,
+    fade: true, color: "#80858c"});
+  if (!v.source) return [unknown("Song", 0)];
+  if (!referenceBars || !(v.opening_generate || v.continue_generate)) return [];
   const opening = v.opening_generate ? v.opening_bars : 0;
-  const boundary = opening + referenceBars;
+  const reference = sections.length ? sections : [{label: "Reference", bar: 0, bars: referenceBars}];
   return [
-    {label: "Opening", bar: 0, bars: opening, generated: true},
-    {label: "Reference", bar: opening, bars: referenceBars},
-    // Reserve room for the unknown-length suffix and label it as such.
-    {label: "Continuation", bar: boundary, bars: v.continue_generate ? Math.max(2, Math.ceil(boundary / 3)) : 0,
-      generated: true, unknown: true},
-  ].filter(stage => stage.bars > 0).map(stage => ({...stage, color: STAGE_COLORS[stage.label]}));
+    ...(opening ? [{label: "Opening", bar: 0, bars: opening, generated: true, fade: true}] : []),
+    ...reference.map(section => ({...section, bar: opening + section.bar})),
+    ...(v.continue_generate ? [unknown("Continuation", opening + referenceBars)] : []),
+  ];
 }
 
 export function applicable(v, selected) {
