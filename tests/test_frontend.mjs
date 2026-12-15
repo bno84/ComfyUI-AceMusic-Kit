@@ -466,7 +466,7 @@ test("fresh scores reserve a faded model-decided span and references retain sect
     {label:"Song", bar:0, bars:8, generated:true, unknown:true, fade:true, color:"#80858c"},
   ]);
   const stages = planner.scoreStages({source:true, opening_generate:true, opening_bars:2, continue_generate:true},
-    4, null, [{label:"verse", bar:0, bars:4}]);
+    4, [{label:"verse", bar:0, bars:4}]);
   assert.deepEqual(stages.map(s => [s.label, s.bar, s.bars]), [["Opening",0,2],["verse",2,4],["Continuation",6,8]]);
 });
 
@@ -480,8 +480,7 @@ test("reference stages enable sampling controls and offset the reference timelin
   const stages = planner.scoreStages(v, 12);
   assert.deepEqual(stages.map(({label, bar}) => [label, bar]), [["Opening", 0], ["Reference", 8], ["Continuation", 20]]);
   assert.equal(stages.at(-1).unknown, true);
-  assert.deepEqual(planner.scoreStages(v, 25, [{stage: "Continuation", start: 20, end: 25}]),
-    [{label: "Continuation", bar: 20, bars: 5, color: "#456185"}]);
+  assert.deepEqual(planner.scoreStages({...v, opening_generate:false, continue_generate:false}, 12), []);
 });
 
 test("both earlier layouts copy shared depth and keep top p, top k and budget distinct", () => {

@@ -28,12 +28,8 @@ function propertyControls(v) {
 }
 
 const STAGE_DEFAULTS = {opening_generate: false, opening_bars: 8, continue_generate: false};
-const STAGE_COLORS = {Opening: "#7165ac", Reference: "#287d66", Continuation: "#456185"};
 
-export function scoreStages(v, referenceBars, spans, sections = []) {
-  if (spans) return spans.map(({stage, start, end}) => ({
-    label: stage, bar: start, bars: end - start, color: STAGE_COLORS[stage],
-  }));
+export function scoreStages(v, referenceBars, sections = []) {
   // YuE2 reserves eight ruler divisions for a model-decided length.
   const unknown = (label, bar) => ({label, bar, bars: 8, generated: true, unknown: true,
     fade: true, color: "#80858c"});
@@ -69,10 +65,10 @@ export function applicable(v, selected) {
   return active;
 }
 
-export function headerRows(v, selected, executed) {
+export function headerRows(v, selected) {
   const fields = selected?.fields ?? {};
   const controls = propertyControls(v);
-  const reference = v.properties === "reference" || (v.properties === "locked" && v.source) || executed;
+  const reference = v.properties === "reference" || (v.properties === "locked" && v.source);
   const fallback = v.properties === "locked" ? "required" : "model";
   const meter = fields.M;
   const beats = meter === "C" ? 4 : meter === "C|" ? 2 : Number(meter?.split("/")[0]);

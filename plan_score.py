@@ -249,7 +249,6 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                 plan_loop_depth=2, abc_loop_depth=2, max_plan_tokens=planning.MAX_PLAN_TOKENS,
                 opening_generate=False, opening_bars=8, continue_generate=False, duration_mode="soft maximum", **settings):
         notes = []
-        spans = []
         reference = {}
         anchor = None
         if source is False:
@@ -323,10 +322,8 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                     raise ValueError(f"Cannot generate opening. {exc}") from exc
                 notes.extend(join_warnings)
                 notes.append(f"Opening: {opening_bars} bars.")
-                spans.append(dict(stage="Opening", start=0, end=opening_bars))
                 offset = opening_bars
             boundary = offset + anchor.length
-            spans.append(dict(stage="Reference", start=offset, end=boundary))
             if continue_generate:
                 prefix = abc if abc.endswith("\n") else abc + "\n"
                 try:
@@ -338,7 +335,6 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                 notes.append(f"Continuation: {count} bars." if count else "Continuation: no complete bars were generated.")
                 if count:
                     abc = extended
-                    spans.append(dict(stage="Continuation", start=boundary, end=continued.length))
         notes.append(f"Score: {'reuse' if source else 'generate'}. Properties: {properties}. Plan caption: {caption_mode}.")
         notes.append(f"Plan duration: {duration:g} s ({duration_mode}).")
         if source:
@@ -352,5 +348,4 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
         else:
             notes.append(f"{facts['bars']} bars, {facts['written_seconds']:.1f} s at written bar lengths.")
             notes.extend(facts["diagnostics"])
-        return io.NodeOutput(abc, plan, "\n".join(notes), float(duration),
-                             ui={"planner_abc": [abc], "planner_spans": [spans]})
+        return io.NodeOutput(abc, plan, "\n".join(notes), float(duration))

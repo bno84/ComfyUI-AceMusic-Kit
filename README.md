@@ -98,7 +98,8 @@ Choose a score source.
   The score strip identifies each stage and the report gives its bar count.
   Include the added bars in your duration budget.
 
-The top strip previews the selected score. The lower strip shows the full
+The top strip keeps showing the requested stages after generation. Unknown
+lengths stay faded. ABC Timeline shows the completed score. The lower strip shows the full
 reference. Drag across it to select bars or drag either edge to trim.
 Paste ABC, drop an ABC or audio file on the planner, or choose **Open ABC or audio…**.
 Opening audio queues SheetSage2 using the connected encoder

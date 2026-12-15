@@ -113,22 +113,16 @@ export class ScorePanel {
     this.open.serialize = false; insertBefore(node, this.open, "__separator_continue_generate");
     this.refresh();
   }
-  rangeHeight() { return this.rangeSource()?.bars ? 84 : 24; }
-  rangeSource() { return this.executed ? this.executedReference : this.data?.source; }
+  rangeHeight() { return this.data?.source?.bars ? 84 : 24; }
   note(text) { this.noteText = text; this.render(); }
   linked(names) { return this.node.inputs?.some(i => names.includes(i.name) && i.link != null); }
-  refresh(executedABC, spans) {
+  refresh() {
     if (this.destroyed || this.dragging) return;
     updateWidgets(this.node);
     clearTimeout(this.timer);
     const serial = ++this.request, v = readValues(this.node);
     const reuse = v.source && !this.linked(["abc", "source", "start_bar", "end_bar"]);
-    const showResult = !!executedABC && (!reuse || !!spans?.length);
-    if (showResult && reuse && !this.executed) this.executedReference = this.data?.source;
-    if (!showResult || !reuse) this.executedReference = null;
-    this.executed = showResult;
-    this.executedSpans = showResult ? spans : null;
-    const abc = reuse && !showResult ? v.abc : executedABC;
+    const abc = reuse ? v.abc : null;
     if (!abc?.trim()) {
       this.data = null;
       this.render();
@@ -138,7 +132,7 @@ export class ScorePanel {
       try {
         const response = await requireRoute(await api.fetchApi("/acemusic-kit/score/preview", {
           method: "POST", headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({abc, start: reuse && !showResult ? v.start_bar : 1, end: reuse && !showResult ? v.end_bar : 0}),
+          body: JSON.stringify({abc, start: v.start_bar, end: v.end_bar}),
         }));
         const data = await response.json();
         if (!response.ok) throw Error(data.error || "Cannot preview this score.");
@@ -160,11 +154,11 @@ export class ScorePanel {
     }
     const header = element("div");
     header.style.cssText = "flex:0 0 150px;min-width:0;padding-right:8px;box-sizing:border-box;font:11px/18px sans-serif;border-right:1px solid #78889a55;overflow:hidden";
-    for (const [label, raw, fixed] of headerRows(v, selected, this.executed)) {
+    for (const [label, raw, fixed] of headerRows(v, selected)) {
       const row = element("div", label + " ");
       row.style.cssText = "white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
       const name = {Tempo:"bpm", Key:"keyscale", Meter:"timesignature"}[label];
-      const text = fixed && this.linked([name]) && !this.executed ? "linked" : label === "Key" && !fixed ? keyWords(raw) : raw;
+      const text = fixed && this.linked([name]) ? "linked" : label === "Key" && !fixed ? keyWords(raw) : raw;
       row.append(element(fixed ? "strong" : "span", text));
       if (label === "Meter") row.append(element("span", " · unit " + (selected?.fields?.L || "model")));
       row.title = row.textContent;
@@ -174,29 +168,23 @@ export class ScorePanel {
     body.style.cssText = "flex:1;min-width:0;font:12px/18px sans-serif";
     releaseStrip(this.track);
     this.track.replaceChildren(header, body);
-    const fresh = !v.source && !linked && !this.executed && !this.data?.warnings?.length;
+    const fresh = !v.source && !linked && !this.data?.warnings?.length;
     if (selected?.bars || fresh) {
       const track = element("div");
-      const stages = scoreStages(v, selected?.bars, this.executed ? this.executedSpans ?? [] : null, selected?.sections);
-      if (this.executed && stages.length) {
-        const stageTrack = element("div");
-        fillStrip(stageTrack, stages, selected.bars, {compact:true, grid:false});
-        body.append(stageTrack);
-      }
-      const planned = !this.executed && stages.length;
-      const last = planned && stages.at(-1);
-      const total = planned ? last.bar + last.bars : selected.bars;
-      fillStrip(track, planned ? stages : selected.sections, total, {grid:false});
+      const stages = scoreStages(v, selected?.bars, selected?.sections);
+      const last = stages.at(-1);
+      const total = last ? last.bar + last.bars : selected.bars;
+      fillStrip(track, last ? stages : selected.sections, total, {grid:false});
       body.append(track, barAxis(total));
     } else {
       body.textContent = this.data?.warnings?.[0] || (linked ? "Linked score and range resolve when run."
         : v.source ? "Paste ABC below or open a reference file."
         : "Generate a new score");
     }
-    this.status.textContent = this.noteText || (this.executed ? "Last run" : (selected ? this.data?.warnings : this.data?.warnings?.slice(1))?.join(" ") || "");
+    this.status.textContent = this.noteText || (selected ? this.data?.warnings : this.data?.warnings?.slice(1))?.join(" ") || "";
     this.status.title = this.status.textContent;
     this.status.style.cssText = "padding:4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
-    this.renderRange(v, this.rangeSource());
+    this.renderRange(v, this.data?.source);
     updateWidgets(this.node);
     if (this.node.graph) {
       const [width, height] = this.node.size;
@@ -353,12 +341,6 @@ app.registerExtension({
         Object.defineProperty(w, "width", {configurable: true, get: () => node.size[0], set() {}});
       }
     }
-    const executed = node.onExecuted;
-    node.onExecuted = function (message, ...args) {
-      const result = executed?.call(this, message, ...args);
-      if (message?.planner_abc?.[0]) panel.refresh(message.planner_abc[0], message.planner_spans?.[0]);
-      return result;
-    };
     const removed = node.onRemoved;
     node.onRemoved = function (...args) { abc?.element?.removeEventListener("input",changed); unbindTextbox(); panel.destroy(); return removed?.apply(this,args); };
     const over = node.onDragOver, drop = node.onDragDrop;
