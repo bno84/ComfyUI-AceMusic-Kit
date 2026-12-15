@@ -74,12 +74,10 @@ class SongTemplateTests(unittest.TestCase):
             through = next(node for node in acoustic["nodes"] if node.get("title") == passthrough)
             self.assert_connected(reroute, "", through, "value")
             self.assertEqual(links[graph_output["linkIds"][0]]["origin_id"], through["id"])
-        self.assertEqual([o["name"] for o in planner["outputs"]], ["ABC", "Plan", "Report"])
+        self.assertEqual([o["name"] for o in planner["outputs"]], ["ABC", "Plan", "Report", "plan_duration"])
         self.assertNotIn("duration_source", planner["widgets_values_named"])
-        def duration_source(node):
-            link = next(i["link"] for i in node["inputs"] if i["name"] == "duration")
-            return next(row[1:3] for row in self.workflow["links"] if row[0] == link)
-        self.assertEqual(duration_source(planner), duration_source(renderer))
+        self.assert_connected(planner, "plan_duration", renderer, "duration")
+        self.assertEqual(planner["widgets_values"][0], "soft maximum")
         self.assert_connected(renderer, "AUDIO", saver, "audio")
 
     def test_template_defaults_and_dependencies(self):
@@ -88,7 +86,7 @@ class SongTemplateTests(unittest.TestCase):
         loader = self.node("CheckpointLoaderSimple")
         image = self.node("LoadImage")
         self.assertEqual(planner["widgets_values_named"]["language"], "Auto")
-        self.assertEqual(planner["widgets_values"][4], "Auto")
+        self.assertEqual(planner["widgets_values"][5], "Auto")
         seed = self.node("SeedNode")
         self.assertGreater(seed["widgets_values_named"]["seed"], 0)
         self.assertEqual(seed["widgets_values"], [seed["widgets_values_named"]["seed"], "randomize"])
@@ -100,7 +98,7 @@ class SongTemplateTests(unittest.TestCase):
             self.assertEqual(planner["widgets_values_named"][name], value)
         self.assertFalse(planner["widgets_values_named"]["opening_generate"])
         self.assertTrue(planner["widgets_values_named"]["continue_generate"])
-        self.assertIs(planner["widgets_values"][13], True)
+        self.assertIs(planner["widgets_values"][14], True)
         self.assertEqual(saver["widgets_values_named"]["flac_artist"], "")
         self.assertFalse(any(key.startswith("acemusic_") for key in saver["properties"]))
         self.assertNotIn("frontendVersion", self.workflow["extra"])

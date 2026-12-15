@@ -700,7 +700,7 @@ class SongHistoryPanel {
       kv.append(element("span", "muted", label), shown, badge);
     };
     const values = group => [...new Set(settings.filter(item => item.group === group).map(item => item.value))];
-    for (const [group, label] of [["seed", "Seeds"], ["duration", "Max sec"], ["caption", "Caption"], ["lyrics", "Lyrics"]]) {
+    for (const [group, label] of [["seed", "Seeds"], ["duration", "Duration"], ["caption", "Caption"], ["lyrics", "Lyrics"]]) {
       const shown = values(group).join(" / ");
       row(label, firstLine(shown) || "–", diff[group], group === "seed");
     }

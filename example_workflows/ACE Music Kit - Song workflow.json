@@ -154,10 +154,10 @@
       "outputs": [],
       "title": "ACE Music Kit · Song workflow",
       "widgets_values": [
-        "## Make a song\n\nEdit **Lyrics + caption** and choose a maximum duration. For an instrumental, leave the lyrics empty or use section tags, then set **Language** to **Instrumental**.\n\n**Advanced Planner** generates a YAML plan and then composes ABC. To reuse a score, paste or open it in the reference editor, then select the bars you want to keep. Use **Generate opening** or **Generate continuation** to add bars around the selection. **Load SheetSage2 (optional)** is used when opening a recording.\n\n**Acoustic** turns the supplied plan and ABC into audio. **Final outputs** embeds both in the FLAC. Keep ComfyUI metadata enabled. **Song history** opens saved songs and sends score selections back to the planner.\n\n[Official prompting guide](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/docs/PROMPTING.md)\n\nFor an LLM prompting skill see\n[bno84/ace-music-v1-flash-prompt](https://github.com/bno84/ace-music-v1-flash-prompt)."
+        "## Make a song\n\nEdit **Lyrics + caption** and set **Duration (seconds)**. For an instrumental, leave the lyrics empty or use section tags, then set **Language** to **Instrumental**.\n\n**Advanced Planner** generates a YAML plan and then composes ABC. To reuse a score, paste or open it in the reference editor, then select the bars you want to keep. Use **Generate opening** or **Generate continuation** to add bars around the selection. **Load SheetSage2 (optional)** is used when opening a recording.\n\n**Acoustic** turns the supplied plan and ABC into audio. **Final outputs** embeds both in the FLAC. Keep ComfyUI metadata enabled. **Song history** opens saved songs and sends score selections back to the planner.\n\n[Official prompting guide](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/docs/PROMPTING.md)\n\nFor an LLM prompting skill see\n[bno84/ace-music-v1-flash-prompt](https://github.com/bno84/ace-music-v1-flash-prompt)."
       ],
       "widgets_values_named": {
-        "text": "## Make a song\n\nEdit **Lyrics + caption** and choose a maximum duration. For an instrumental, leave the lyrics empty or use section tags, then set **Language** to **Instrumental**.\n\n**Advanced Planner** generates a YAML plan and then composes ABC. To reuse a score, paste or open it in the reference editor, then select the bars you want to keep. Use **Generate opening** or **Generate continuation** to add bars around the selection. **Load SheetSage2 (optional)** is used when opening a recording.\n\n**Acoustic** turns the supplied plan and ABC into audio. **Final outputs** embeds both in the FLAC. Keep ComfyUI metadata enabled. **Song history** opens saved songs and sends score selections back to the planner.\n\n[Official prompting guide](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/docs/PROMPTING.md)\n\nFor an LLM prompting skill see\n[bno84/ace-music-v1-flash-prompt](https://github.com/bno84/ace-music-v1-flash-prompt)."
+        "text": "## Make a song\n\nEdit **Lyrics + caption** and set **Duration (seconds)**. For an instrumental, leave the lyrics empty or use section tags, then set **Language** to **Instrumental**.\n\n**Advanced Planner** generates a YAML plan and then composes ABC. To reuse a score, paste or open it in the reference editor, then select the bars you want to keep. Use **Generate opening** or **Generate continuation** to add bars around the selection. **Load SheetSage2 (optional)** is used when opening a recording.\n\n**Acoustic** turns the supplied plan and ABC into audio. **Final outputs** embeds both in the FLAC. Keep ComfyUI metadata enabled. **Song history** opens saved songs and sends score selections back to the planner.\n\n[Official prompting guide](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/docs/PROMPTING.md)\n\nFor an LLM prompting skill see\n[bno84/ace-music-v1-flash-prompt](https://github.com/bno84/ace-music-v1-flash-prompt)."
       },
       "color": "#2a363b",
       "bgcolor": "#3f5159"
@@ -232,7 +232,7 @@
           "link": null
         },
         {
-          "label": "Maximum duration (seconds)",
+          "label": "Duration (seconds)",
           "name": "value",
           "type": "FLOAT",
           "widget": {
@@ -269,8 +269,7 @@
           "name": "FLOAT",
           "type": "FLOAT",
           "links": [
-            295,
-            309
+            295
           ]
         }
       ],
@@ -1450,6 +1449,15 @@
           "link": 300
         },
         {
+          "localized_name": "Duration is",
+          "name": "duration_mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "duration_mode"
+          },
+          "link": null
+        },
+        {
           "localized_name": "Plan temperature",
           "name": "plan_temperature",
           "type": "FLOAT",
@@ -1730,9 +1738,18 @@
           "links": [
             305
           ]
+        },
+        {
+          "localized_name": "plan_duration",
+          "name": "plan_duration",
+          "type": "FLOAT",
+          "links": [
+            309
+          ]
         }
       ],
       "widgets_values": [
+        "soft maximum",
         "generated",
         0,
         0,
@@ -1790,7 +1807,8 @@
         "abc_repetition_penalty": 1.005,
         "abc_penalty_window": 100,
         "max_abc_tokens": 8192,
-        "abc_loop_depth": 2
+        "abc_loop_depth": 2,
+        "duration_mode": "soft maximum"
       }
     },
     {
@@ -2101,8 +2119,8 @@
     ],
     [
       309,
-      23,
-      2,
+      145,
+      3,
       95,
       4,
       "FLOAT"
@@ -2223,7 +2241,7 @@
             "linkIds": [
               51
             ],
-            "label": "Maximum duration (seconds)",
+            "label": "Duration (seconds)",
             "pos": [
               175,
               75
@@ -2415,7 +2433,7 @@
                 ]
               }
             ],
-            "title": "Maximum duration (seconds)",
+            "title": "Duration (seconds)",
             "widgets_values": [
               30
             ],

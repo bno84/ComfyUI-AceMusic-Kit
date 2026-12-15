@@ -28,7 +28,7 @@ with patch.dict(sys.modules, {"comfy_api.latest": api}):
     combo = importlib.import_module(package.__name__ + ".plan_score")
 fields = combo.plan_fields
 node = combo.AceMusicAdvancedPlanner
-DEFAULTS = dict(source=True, abc=NATIVE, caption="jazz", lyrics="hello", duration=30, seed=12,
+DEFAULTS = dict(duration_mode="target", source=True, abc=NATIVE, caption="jazz", lyrics="hello", duration=30, seed=12,
                 properties="reference", caption_mode="reuse prompt", bpm=0, keyscale="", timesignature=0,
                 language="en", plan_caption="", start_bar=1, end_bar=0,
                 max_abc_tokens=8192)
@@ -70,10 +70,10 @@ class PlanScoreTests(unittest.TestCase):
                 self.assertEqual(inputs[start:start + 7], controls(stage))
             self.assertEqual(inputs[-3:], ["opening_generate", "opening_bars", "continue_generate"])
             self.assertEqual([schema[name]["default"] for name in inputs[-3:]], [False, 8, True])
-            self.assertEqual([o["name"] for o in node.define_schema()["outputs"]], ["abc", "plan", "report"])
+            self.assertEqual([o["name"] for o in node.define_schema()["outputs"]], ["abc", "plan", "report", "plan_duration"])
 
     def test_selected_reference_and_overrides(self):
-        abc, plan, report = run(properties="locked", start_bar=11, bpm=90,
+        abc, plan, report, _ = run(properties="locked", start_bar=11, bpm=90,
                                           caption_mode="custom", plan_caption="jazz: blue\nduration: 100", language="Norwegian Bokmål (nb)")
         data = yaml.safe_load(plan)
         self.assertEqual(tuple(data), fields.FIELDS)
@@ -92,7 +92,7 @@ class PlanScoreTests(unittest.TestCase):
             run(language="xx")
         self.assertEqual(combo.resolve_fields("generated", "", "generate", "", "", 0, "", 0, "Instrumental"),
                          dict(language="zxx"))
-        _, plan, _ = run(properties="locked", bpm=88, keyscale="D major", timesignature=3)
+        _, plan, _, _ = run(properties="locked", bpm=88, keyscale="D major", timesignature=3)
         self.assertEqual(yaml.safe_load(plan)["keyscale"], "E minor")
         self.assertEqual(yaml.safe_load(plan)["timesignature"], 4)
 
@@ -102,22 +102,20 @@ class PlanScoreTests(unittest.TestCase):
         self.assertEqual(combo.reference_fields("K:Bb\n"), dict(keyscale="B♭ major"))
         self.assertEqual(combo.reference_fields("K:Ddor\n"), {})
 
-    def test_sampling_in_order(self):
-        sample = Mock(side_effect=["caption: Jazz\nduration: 600\nkeyscale: D major\n</think>",
-                                   "language: en\ntimesignature: 3\n</think>"])
-        plan = fields.sample(dict(bpm=90, duration=22, keyscale="A minor", timesignature=4), sample)
-        self.assertEqual(sample.call_args_list[0].args[0], "<think>\nbpm: 90\n")
-        self.assertTrue(sample.call_args.args[0].endswith("caption: Jazz\nduration: 22\nkeyscale: A minor\n"))
-        self.assertEqual(tuple(yaml.safe_load(plan)), fields.FIELDS)
-        self.assertEqual(yaml.safe_load(plan)["timesignature"], 4)
-
-    def test_reordered_plan_fields_keep_locks_and_canonical_output(self):
-        sample = Mock(side_effect=["caption: Jazz\nduration: 600\nbpm: 90\n</think>",
-                                   "language: en\nduration: 40\ntimesignature: 3\nkeyscale: D major\n</think>"])
-        plan = yaml.safe_load(fields.sample(dict(duration=22), sample))
-        self.assertEqual(tuple(plan), fields.FIELDS)
-        self.assertEqual(list(plan.values()), [90, "Jazz", 22, "D major", "en", 3])
-        self.assertEqual(sample.call_count, 2)
+    def test_duration_applied_before_abc(self):
+        for mode, predicted, expected in (("soft maximum", 12, 12), ("soft maximum", 40, 30), ("target", 12, 30)):
+            clip = Mock()
+            response = f"caption: Jazz\nbpm: 90\nduration: {predicted}\ntimesignature: 4\nkeyscale: D major\n</think>"
+            generate = Mock(return_value=response)
+            def sample(*args, plan_fields, **kwargs):
+                return fields.sample(plan_fields, generate)
+            with patch.object(combo.planning, "generate_plan", side_effect=sample), \
+                    patch.object(combo.planning, "generate_abc", return_value=(NATIVE, "")) as compose:
+                _, plan, _, seconds = run(source=False, clip=clip, properties="generated", language="Auto",
+                                           caption_mode="generate", duration_mode=mode)
+            generate.assert_called_once_with("<think>\n")
+            self.assertEqual(yaml.safe_load(plan)["duration"], expected)
+            self.assertEqual((seconds, compose.call_args.args[3], compose.call_args.args[6]), (expected, expected, plan))
 
     def test_auto_language_can_be_omitted_without_resampling(self):
         fixed = dict(duration=22, bpm=90, caption="Jazz")
@@ -134,14 +132,9 @@ class PlanScoreTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Missing generated plan fields timesignature.*keyscale"):
             fields.sample(fixed, lambda _: "keyscale: D major\n</think>")
 
-    def test_bad_speculative_suffix_does_not_invalidate_open_fields(self):
-        fixed = dict(duration=22, keyscale="D major", language="en", timesignature=3)
-        plan = fields.sample(fixed, lambda _: "caption: Jazz\nbpm: 90\nduration: [\n</think>")
-        self.assertEqual(yaml.safe_load(plan)["duration"], 22)
-
     def test_planning_never_transcribes(self):
         encoder = Mock()
-        abc, plan, _ = run(audio_encoder=encoder)
+        abc, plan, _, _ = run(audio_encoder=encoder)
         self.assertEqual((abc, yaml.safe_load(plan)["duration"]), (NATIVE, 30))
         encoder.generate_abc.assert_not_called()
         with self.assertRaisesRegex(ValueError, "score source"):
@@ -150,7 +143,7 @@ class PlanScoreTests(unittest.TestCase):
     def test_locked_bypasses_planner_and_composes_with_exact_plan(self):
         options = dict(properties="locked", keyscale="B minor", bpm=88, timesignature=3)
         with patch.object(combo.planning, "generate_abc", return_value=(NATIVE, "")) as compose:
-            _, plan, _ = run(source=False, clip=object(), **options)
+            _, plan, _, _ = run(source=False, clip=object(), **options)
             self.assertEqual(compose.call_args.args[6], plan)
         self.assertEqual(node.check_lazy_status(**(DEFAULTS | options | dict(clip=None, audio_encoder=None))), [])
         with self.assertRaisesRegex(ValueError, "bpm"):
@@ -175,7 +168,7 @@ class PlanScoreTests(unittest.TestCase):
         opening = '% intro\nV: Vocal\na16-|a16|\nV: Ins\nZ2|\n'
         tail = '% outro\nV: Vocal\nc16|\nV: Ins\nZ|\nV: Vocal\nd16|\nV: Ins\nz'
         with patch.object(combo.planning, "generate_abc", side_effect=[(opening, ""), (tail, "")]) as compose:
-            abc, plan, report = run(start_bar=11, opening_generate=True, opening_bars=1,
+            abc, plan, report, _ = run(start_bar=11, opening_generate=True, opening_bars=1,
                                               continue_generate=True, clip=object(), abc_loop_depth=7)
         self.assertIn("Vocal: removed a tie at the opening cut.", report)
         lead, follow = compose.call_args_list
@@ -194,7 +187,7 @@ class PlanScoreTests(unittest.TestCase):
     def test_continuation_keeps_reference_text_and_reports_empty_generation(self):
         anchor = NATIVE.rstrip()
         with patch.object(combo.planning, "generate_abc", return_value=("V: Vocal\ne16|\n", "")) as compose:
-            abc, _, report = run(abc=anchor, continue_generate=True, clip=object())
+            abc, _, report, _ = run(abc=anchor, continue_generate=True, clip=object())
         self.assertEqual(compose.call_args.kwargs["prefix"], anchor + "\n")
         self.assertEqual(abc, anchor)
         self.assertIn("no complete bars", report)

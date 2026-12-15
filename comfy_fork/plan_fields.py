@@ -1,7 +1,6 @@
-"""ACE Music Flash plan serialization and constrained continuation."""
+"""ACE Music Flash plan serialization and post-generation overrides."""
 
 import math
-import re
 
 import yaml
 
@@ -38,39 +37,19 @@ def dump(values):
 
 
 def sample(fields, generate):
-    """Sample each open run of fields from the prefix fixed so far."""
-    values = {}
-    sampled_until = 0
-    for index, key in enumerate(FIELDS):
-        if key in fields:
-            values[key] = fields[key]
-        elif index >= sampled_until:
-            prefix = "<think>\n" + (dump(values) + "\n" if values else "")
-            tail = generate(prefix)
-            if not tail.endswith("</think>"):
-                raise ValueError("ACE Music Flash did not finish the plan.")
-            # Field order matters when building the next prefix. Read by name
-            # so a repeated locked field cannot truncate or override this run.
-            stop = next((i for i in range(index, len(FIELDS)) if FIELDS[i] in fields), len(FIELDS))
-            needed = FIELDS[index:stop]
-            body = tail.removesuffix("</think>")
-            try:
-                block = yaml.safe_load(body)
-            except yaml.YAMLError:
-                # A malformed speculative suffix after the next lock is disposable.
-                if stop == len(FIELDS):
-                    raise
-                head = re.split(r"(?m)^(?:" + "|".join(FIELDS[stop:]) + r"):", body, maxsplit=1)[0]
-                block = yaml.safe_load(head)
-            # Flash can finish without language, even when it was the only open field.
-            if needed == ("language",) and not body.strip():
-                block = {}
-            if not isinstance(block, dict):
-                raise ValueError(f"Expected a YAML mapping for {', '.join(needed)}, got {type(block).__name__}.")
-            missing = [name for name in needed if name != "language" and name not in block]
-            if missing:
-                received = ", ".join(map(str, block)) or "(none)"
-                raise ValueError(f"Missing generated plan fields {', '.join(missing)}. Received keys {received}.")
-            values.update(ordered({name: block[name] for name in needed if name in block}))
-            sampled_until = stop
+    """Sample one complete plan and apply explicit overrides by name."""
+    if all(key in fields for key in FIELDS):
+        return dump(fields)
+    tail = generate("<think>\n")
+    if not tail.endswith("</think>"):
+        raise ValueError("ACE Music Flash did not finish the plan.")
+    body = tail.removesuffix("</think>").strip()
+    block = yaml.safe_load(body) if body else {}
+    if not isinstance(block, dict):
+        raise ValueError("Expected a YAML mapping for the generated plan.")
+    values = block | fields
+    missing = [key for key in FIELDS if key != "language" and key not in values]
+    if missing:
+        received = ", ".join(map(str, block)) or "(none)"
+        raise ValueError(f"Missing generated plan fields {', '.join(missing)}. Received keys {received}.")
     return dump(values)

@@ -92,7 +92,7 @@ export class ScorePanel {
     this.root.append(this.track, this.status);
     const timeline = node.addDOMWidget("score_timeline", "score_timeline", this.root,
       {serialize: false, getMinHeight: () => 94, getMaxHeight: () => 94, hideOnZoom:false});
-    timeline.serialize = false; insertBefore(node, timeline, "properties");
+    timeline.serialize = false; insertBefore(node, timeline, "duration_mode");
     for (const before of ["properties", "language", "opening_generate", "source", "continue_generate", "plan_temperature", "abc_temperature"]) separator(node, before);
     this.range = element("div"); this.range.className = "acemusic-score-range";
     this.range.style.cssText = "width:100%;box-sizing:border-box;color:#ccd6e0;font:11px/18px sans-serif";

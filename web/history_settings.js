@@ -40,7 +40,7 @@ export function runSettings(prompt, detail = {}) {
     if (!stage || (type.startsWith("KSampler") && !aceConditioning(prompt, node.inputs?.positive))) continue;
     for (const name of Object.keys(node.inputs ?? {})) {
       const field = name === "noise_seed" ? "seed" : name;
-      const group = ["lyrics", "caption", "duration", "seed"].includes(field) ? field
+      const group = field === "duration_mode" ? "duration" : ["lyrics", "caption", "duration", "seed"].includes(field) ? field
         : SAMPLING.test(field) ? "sampling" : null;
       if (!group) continue;
       const input = source(prompt, id, name);

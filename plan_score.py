@@ -2,6 +2,8 @@
 
 import re
 
+import yaml
+
 from comfy_api.latest import io
 
 from . import score, splice
@@ -195,6 +197,8 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                 io.Clip.Input("clip", optional=True, lazy=True),
                 io.AudioEncoder.Input("audio_encoder", optional=True, lazy=True, display_name="SheetSage2",
                                       tooltip="Used only when opening an audio file in the reference editor."),
+                io.Combo.Input("duration_mode", display_name="Duration is", options=["soft maximum", "target"],
+                               default="soft maximum", tooltip="Soft maximum keeps shorter predictions. Target sets the plan to the requested seconds. ABC timing may vary."),
                 *prompt_inputs(),
                 io.Boolean.Input("source", default=False, display_name="Use reference"),
                 io.String.Input("abc", default="", optional=True, lazy=True, multiline=True, dynamic_prompts=False,
@@ -218,7 +222,7 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                                  tooltip="Always on for a new score. With a reference, turn off to end at the last selected bar."),
             ],
             outputs=[io.String.Output("abc", display_name="ABC"), io.String.Output("plan", display_name="Plan"),
-                     io.String.Output("report", display_name="Report")],
+                     io.String.Output("report", display_name="Report"), io.Float.Output("plan_duration", display_name="plan_duration")],
         )
 
     @classmethod
@@ -226,7 +230,7 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
         # The file picker queues SheetSage2 separately. Never load its encoder here.
         if source is True and "abc" in inputs and inputs["abc"] is None:
             return ["abc"]
-        may_sample = properties == "generated" or caption_mode == "generate" or LANGUAGE_CHOICES.get(inputs["language"], inputs["language"]) in ("auto", "")
+        may_sample = inputs.get("duration_mode", "soft maximum") == "soft maximum" or properties == "generated" or caption_mode == "generate" or LANGUAGE_CHOICES.get(inputs["language"], inputs["language"]) in ("auto", "")
         may_sample = may_sample or (source is True and (opening_generate or continue_generate))
         if properties == "reference" and not may_sample:
             try:
@@ -244,7 +248,7 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                 timesignature, language, plan_caption, start_bar, end_bar,
                 max_abc_tokens, caption="", lyrics="", clip=None, abc="", audio_encoder=None,
                 plan_loop_depth=2, abc_loop_depth=2, max_plan_tokens=planning.MAX_PLAN_TOKENS,
-                opening_generate=False, opening_bars=8, continue_generate=False, **settings):
+                opening_generate=False, opening_bars=8, continue_generate=False, duration_mode="soft maximum", **settings):
         notes = []
         spans = []
         reference = {}
@@ -267,7 +271,10 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
 
         duration = plan_fields.normalize("duration", duration)
         fields = resolve_fields(properties, abc, caption_mode, caption, plan_caption, bpm, keyscale, timesignature, language)
-        fields["duration"] = duration
+        if duration_mode == "target":
+            fields["duration"] = duration
+        elif duration_mode != "soft maximum":
+            raise ValueError("Choose soft maximum or target for duration.")
         if len(fields) == len(plan_fields.FIELDS):
             plan = plan_fields.dump(fields)
         else:
@@ -275,6 +282,10 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                 raise ValueError("Connect ACE Music Flash CLIP to generate missing plan fields.")
             plan = planning.generate_plan(clip, caption, lyrics, duration, seed, plan_fields=fields,
                                           max_plan_tokens=max_plan_tokens, loop_depth=plan_loop_depth, **settings)
+        if duration_mode == "soft maximum":
+            values = yaml.safe_load(plan)
+            duration = min(duration, values["duration"])
+            plan = plan_fields.dump(dict(values, duration=duration))
         if source is False:
             abc, _ = planning.generate_abc(clip, caption, lyrics, duration, seed, max_abc_tokens, plan,
                                            loop_depth=abc_loop_depth, **settings)
@@ -330,7 +341,7 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                     abc = extended
                     spans.append(dict(stage="Continuation", start=boundary, end=continued.length))
         notes.append(f"Score: {'reuse' if source else 'generate'}. Properties: {properties}. Plan caption: {caption_mode}.")
-        notes.append(f"Duration: {duration:g} s.")
+        notes.append(f"Plan duration: {duration:g} s ({duration_mode}).")
         if source:
             for name, value in reference.items():
                 if name in fields and fields[name] != value:
@@ -342,5 +353,5 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
         else:
             notes.append(f"{facts['bars']} bars, {facts['written_seconds']:.1f} s at written bar lengths.")
             notes.extend(facts["diagnostics"])
-        return io.NodeOutput(abc, plan, "\n".join(notes),
+        return io.NodeOutput(abc, plan, "\n".join(notes), float(duration),
                              ui={"planner_abc": [abc], "planner_spans": [spans]})

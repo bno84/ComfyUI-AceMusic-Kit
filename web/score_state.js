@@ -51,7 +51,7 @@ export function scoreStages(v, referenceBars, spans, sections = []) {
 export function applicable(v, selected) {
   const ref = selected?.fields;
   const known = v.properties === "locked" || (v.properties === "reference" && ref?.Q && ref.K && ref.M);
-  const fixed = known && v.language && !["auto", "Auto"].includes(v.language) && v.caption_mode !== "generate";
+  const fixed = v.duration_mode !== "soft maximum" && known && v.language && !["auto", "Auto"].includes(v.language) && v.caption_mode !== "generate";
   const reuse = v.source;
   const sampleABC = !reuse || v.opening_generate || v.continue_generate;
   const active = {
@@ -91,7 +91,7 @@ export function headerRows(v, selected, executed) {
 export function arrangeWidgets(node) {
   const original = node.widgets.map(w => w.name);
   const groups = [
-    "properties", "bpm", "timesignature", "keyscale", "language",
+    "duration_mode", "properties", "timesignature", "keyscale", "language",
     "caption_mode", "plan_caption",
     "opening_generate", "opening_bars",
     "source", "start_bar", "end_bar", "abc", "continue_generate",
@@ -134,6 +134,11 @@ export function arrangeWidgets(node) {
           values.splice(at, 1);
           data = {...data, widgets_values: values};
         }
+      }
+      if (ordered.includes("duration_mode") && !["soft maximum", "target"].includes(values[0])) {
+        // Old workflows always targeted the input duration.
+        values = ["target", ...values];
+        data = {...data, widgets_values: values};
       }
       const current = positional ? original : ordered;
       const withoutStages = current.filter(name => !Object.hasOwn(STAGE_DEFAULTS, name));
@@ -195,40 +200,21 @@ export function orderPlannerInputs(node, linkFor) {
   });
 }
 
-// Older planners passed duration through to Generate Music. Share its source
-// directly and move the report links together with the report socket.
-function migrateDuration(graph, node, links) {
-  if (node.outputs?.[2]?.type !== "FLOAT" || node.outputs.length !== 4) return;
-  const incoming = links.get(node.inputs.find(input => input.name === "duration")?.link);
-  const origin = incoming?.origin_id ?? incoming?.[1];
-  const slot = incoming?.origin_slot ?? incoming?.[2];
-  const port = graph.inputNode?.id === origin && incoming
-    ? graph.inputs?.[slot] : graph.nodes.find(n => n.id === origin)?.outputs?.[slot];
-  const [duration] = node.outputs.splice(2, 1);
-  for (const id of duration.links ?? []) {
-    const link = links.get(id);
-    if (!link) continue;
-    if (port) {
-      if (Array.isArray(link)) { link[1] = origin; link[2] = slot; }
-      else { link.origin_id = origin; link.origin_slot = slot; }
-      const key = graph.inputNode?.id === origin ? "linkIds" : "links";
-      (port[key] ??= []).push(id);
-    } else {
-      // A graph saved without a duration source cannot supply the old output.
-      graph.links = graph.links.filter(item => item !== link);
-      const target = graph.nodes.find(n => n.id === (link.target_id ?? link[3]));
-      const input = target?.inputs?.[link.target_slot ?? link[4]];
-      if (input) input.link = null;
-      for (const output of graph.outputs ?? []) {
-        if (output.linkIds) output.linkIds = output.linkIds.filter(value => value !== id);
-      }
-    }
+// Keep Report at slot 2 and preserve duration links from the four-output planner.
+function migrateDuration(node, links) {
+  if (!node.outputs || node.outputs.length < 3) return;
+  if (node.outputs[2].type === "FLOAT") {
+    node.outputs.push(node.outputs.splice(2, 1)[0]);
   }
-  const report = node.outputs[2];
-  if (report.slot_index != null) report.slot_index = 2;
-  for (const id of report.links ?? []) {
-    const link = links.get(id);
-    if (link) link[Array.isArray(link) ? 2 : "origin_slot"] = 2;
+  if (node.outputs.length === 3) node.outputs.push({type: "FLOAT", links: []});
+  Object.assign(node.outputs[3], {name: "plan_duration", localized_name: "plan_duration"});
+  for (const index of [2, 3]) {
+    const output = node.outputs[index];
+    if (output.slot_index != null) output.slot_index = index;
+    for (const id of output.links ?? []) {
+      const link = links.get(id);
+      if (link) link[Array.isArray(link) ? 2 : "origin_slot"] = index;
+    }
   }
 }
 
@@ -239,7 +225,7 @@ export function orderPlannerLinks(workflow) {
     if (!planners?.length) continue;
     const links = new Map((graph.links ?? []).map(link => [link.id ?? link[0], link]));
     for (const node of planners) {
-      migrateDuration(graph, node, links);
+      migrateDuration(node, links);
       orderPlannerInputs(node, id => links.get(id));
     }
   }

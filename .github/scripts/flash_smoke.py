@@ -72,15 +72,15 @@ from flash_test_pack.plan_score import AceMusicGeneratePlan, AceMusicAdvancedPla
 
 assert "plan_mode" not in AceMusicGeneratePlan.INPUT_TYPES()["required"]
 assert "audio_encoder" in AceMusicAdvancedPlanner.INPUT_TYPES()["optional"]
-responses = iter(["bpm: 93\ncaption: Blue\nduration: 55\n</think>",
+responses = iter(["bpm: 93\ncaption: Blue\nduration: 55\n"
                   "keyscale: D minor\nlanguage: en\ntimesignature: 4\n</think>"])
 result = AceMusicGeneratePlan.execute(clip, 12, 4, caption="jazz", lyrics="hello", plan_temperature=0.6, plan_top_k=20,
                                   plan_top_p=0.8, plan_penalty_window=12, plan_repetition_penalty=1.1, plan_loop_depth=3)
-assert calls[-1][2].endswith("<think>\nbpm: 93\ncaption: Blue\nduration: 12\n")
-assert result.result[0] == "bpm: 93\ncaption: Blue\nduration: 12\nkeyscale: D minor\nlanguage: en\ntimesignature: 4"
+assert calls[-1][2].endswith("<think>\n")
+assert result.result[0] == "bpm: 93\ncaption: Blue\nduration: 55\nkeyscale: D minor\nlanguage: en\ntimesignature: 4"
 
-responses = iter(["caption: Swing\nduration: 12\n</think>", "X:1\nK:C\nC|\n</abc>"])
-AceMusicAdvancedPlanner.execute(
+responses = iter(["caption: Swing\nduration: 9\n</think>", "X:1\nK:C\nC|\n</abc>"])
+result = AceMusicAdvancedPlanner.execute(
     source=False, duration=12, seed=4, clip=clip, properties="locked", caption_mode="generate",
     bpm=120, keyscale="C major", timesignature=4, language="en", plan_caption="", start_bar=1,
     end_bar=0, plan_temperature=0.6,
@@ -88,3 +88,5 @@ AceMusicAdvancedPlanner.execute(
     max_plan_tokens=256, plan_loop_depth=3, max_abc_tokens=2048, abc_loop_depth=5)
 assert [(name, limit, depth) for name, _, _, limit, depth in calls[-2:]] == [
     ("plan", 256, 3), ("abc", 2048, 5)]
+
+assert result.result[3] == 9 and "duration: 9\n" in calls[-1][2]

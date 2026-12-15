@@ -2,6 +2,7 @@
 # Fork of ComfyUI by Comfy Org and contributors
 # https://github.com/Comfy-Org/ComfyUI/blob/6fe8a34635f29664a0e2b12cc135c4426fe24dda/comfy_extras/nodes_ace.py
 # 2026-12-14 — Separated plan, ABC and conditioning calls from node schemas and widgets.
+# 2026-12-15 — Apply only the duration policy selected by the planner.
 
 from copy import copy
 
@@ -59,7 +60,7 @@ def generate_plan(clip, caption, lyrics, duration, seed, *, loop_depth=2, plan_f
                      sampling=flash_sampling(widgets, "plan"), loop_depth=loop_depth)
     tokens["max_plan_tokens"] = max_plan_tokens
     if plan_fields is not None:
-        tokens["plan_fields"] = dict(plan_fields, duration=duration)
+        tokens["plan_fields"] = dict(plan_fields)
     ids = _view(clip, plan_only=True).generate(tokens, seed=seed)
     plan = clip.decode(ids, skip_special_tokens=False)
     return plan.removeprefix("<think>").removesuffix("</think>").strip()

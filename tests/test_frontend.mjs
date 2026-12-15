@@ -552,7 +552,7 @@ test("planner socket order preserves workflow and subgraph links by name", () =>
   }
 });
 
-test("older planners share duration with the renderer and keep Report connected", () => {
+test("older planners retain plan duration links and keep Report connected", () => {
   const node = () => ({id: 2, type: "bno84.AceMusicAdvancedPlanner",
     inputs: [{name:"duration",link:1}], outputs: [{}, {}, {type:"FLOAT",links:[2]}, {links:[3]}]});
   const child = {nodes: [node()], inputNode: {id:-10}, inputs:[{linkIds:[1]}],
@@ -561,18 +561,27 @@ test("older planners share duration with the renderer and keep Report connected"
     links:[[1,1,0,2,0,"FLOAT"], [2,2,2,3,0,"FLOAT"], [3,2,3,4,0,"STRING"]]};
   planner.orderPlannerLinks(graph);
   planner.orderPlannerLinks(graph);
-  assert.deepEqual(graph.nodes[0].outputs[0].links, [1,2]);
-  assert.deepEqual(graph.links[1], [2,1,0,3,0,"FLOAT"]);
+  assert.deepEqual(graph.nodes[0].outputs[0].links, [1]);
+  assert.deepEqual(graph.links[1], [2,2,3,3,0,"FLOAT"]);
   assert.equal(graph.links[2][2], 2);
-  assert.deepEqual(child.inputs[0].linkIds, [1,2]);
-  assert.equal(child.links[1].origin_id, -10);
+  assert.deepEqual(child.inputs[0].linkIds, [1]);
+  assert.equal(child.links[1].origin_slot, 3);
   assert.equal(child.links[2].origin_slot, 2);
 });
 
 test("old duration selector does not shift plan sampling settings", () => {
-  const node = {widgets:["properties","plan_temperature","plan_top_p"].map(name=>({name})),
+  const node = {widgets:["duration_mode","properties","plan_temperature","plan_top_p"].map(name=>({name})),
     configure(data) {return data.widgets_values;}};
   planner.arrangeWidgets(node);
   const values = ["generated", "selected bars", 0.7, 0.9];
-  assert.deepEqual(node.configure({widgets_values:values}), ["generated", 0.7, 0.9]);
+  assert.deepEqual(node.configure({widgets_values:values}), ["target", "generated", 0.7, 0.9]);
+});
+
+test("soft maximum needs sampling even when other fields are fixed", () => {
+  const values = {properties:"locked", language:"en", caption_mode:"custom", plan_temperature:1};
+  assert.equal(planner.applicable({...values, duration_mode:"soft maximum"}).plan_temperature, true);
+  assert.equal(planner.applicable({...values, duration_mode:"target"}).plan_temperature, false);
+  const items = settings.runSettings({1:{class_type:"bno84.AceMusicAdvancedPlanner",
+    inputs:{duration_mode:"target",duration:45}}});
+  assert.deepEqual(items.map(item => item.group), ["duration", "duration"]);
 });

@@ -17,7 +17,7 @@ Open **ACE Music Kit - Song workflow** in ComfyUI's template browser under
 1. Put the [default INT8 checkpoint](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/main/checkpoints/ace_music_v1_flash_int8_convrot.safetensors)
    in `models/checkpoints/`, or select another ACE Music V1 Flash checkpoint
    in **ACE Music Flash checkpoint**.
-2. Edit **Lyrics + caption** and set the maximum duration. The example uses
+2. Edit **Lyrics + caption** and set **Duration (seconds)**. The example uses
    English lyrics. Leave **Language** on **Auto** for Flash to choose the language,
    or select a specific language or **Instrumental**.
 3. Leave **Use reference** off for a new score, then run. **Seed · shared**
@@ -39,7 +39,7 @@ as a reference.
 
 ## Save a song with its plan
 
-1. Group caption, lyrics and maximum duration in a subgraph using two
+1. Group caption, lyrics and duration in a subgraph using two
    multiline strings and a float. Connect them to **ACE Music Flash Generate ABC**
    and **ACE Music Flash Generate Music**.
 2. Connect Generate ABC's `abc` and `plan` outputs to Generate Music. Select
@@ -78,9 +78,18 @@ Connect duration and seed as inputs on both planner nodes.
 **ACE Music Generate Plan** takes an ACE Music Flash CLIP, caption, lyrics,
 duration and seed. It always generates a YAML plan and stops before ABC.
 
-**ACE Music Advanced Planner** returns ABC, the plan and a report.
+**ACE Music Advanced Planner** returns ABC, the plan, a report and `plan_duration`.
 Connect ABC and the plan to Generate Music and select **use supplied plan**.
-Share caption, lyrics and duration with the music node. Choose a score source.
+Share caption and lyrics with the music node. Connect `plan_duration` to the
+Acoustic subgraph, which adds render leeway separately.
+
+**Duration is** controls the YAML sent to ABC generation. **Soft maximum**
+keeps shorter model predictions and caps longer ones at the input seconds.
+**Target** sets the plan to the input seconds. Neither mode trims the score.
+The written music may run a few seconds longer or shorter. The output
+`plan_duration` is the value in the final plan.
+
+Choose a score source.
 
 - With **Use reference** off, the planner writes the plan first, then composes ABC from that exact plan.
   **Generate continuation** stays on because the model generates the whole score.
@@ -121,8 +130,7 @@ the plan keeps it absent. ComfyUI then uses English for lyrics with words and
 `zxx` for instrumental input. **Plan caption** independently generates
 a description, reuses the prompt or takes custom text. The planner writes
 bpm, caption, duration, keyscale, optional language and timesignature in that order.
-Each generated field sees all earlier overrides. For example, a generated
-caption sees the chosen BPM. Key and metre follow the caption.
+Flash samples a full plan once per attempt. The planner applies overrides before composing ABC.
 Plan and ABC each have temperature, top p, top k, repetition penalty,
 repetition window, token budget and loop depth, in that order. Plan sampling
 defaults to 1,024 tokens per call and ABC to 8,192. Both depths default to 2.
