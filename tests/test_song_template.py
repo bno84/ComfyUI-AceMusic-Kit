@@ -77,6 +77,11 @@ class SongTemplateTests(unittest.TestCase):
         self.assertEqual([o["name"] for o in planner["outputs"]], ["abc", "plan", "report", "plan_duration"])
         self.assertNotIn("duration_source", planner["widgets_values_named"])
         self.assert_connected(planner, "plan_duration", renderer, "duration")
+        leeway = next(n for n in acoustic["nodes"] if n.get("title") == "Duration leeway")
+        self.assertEqual(renderer["widgets_values_named"]["values.b"], 15)
+        self.assertEqual(renderer["widgets_values"][-1], 15)
+        self.assertEqual(leeway["widgets_values_named"]["value"], 15)
+        self.assertEqual(leeway["widgets_values"], [15])
         self.assertEqual(planner["widgets_values"][0], "soft maximum")
         self.assert_connected(renderer, "AUDIO", saver, "audio")
 

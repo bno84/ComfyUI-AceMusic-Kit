@@ -1195,7 +1195,7 @@
         "ab3",
         "simple",
         1,
-        0
+        15
       ],
       "widgets_values_named": {
         "music_temperature": 1,
@@ -1209,7 +1209,7 @@
         "sampler_name": "ab3",
         "scheduler": "simple",
         "denoise": 1,
-        "values.b": 0
+        "values.b": 15
       }
     },
     {
@@ -3816,10 +3816,10 @@
             ],
             "title": "Duration leeway",
             "widgets_values": [
-              0
+              15
             ],
             "widgets_values_named": {
-              "value": 0
+              "value": 15
             }
           }
         ],
