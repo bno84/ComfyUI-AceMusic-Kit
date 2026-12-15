@@ -84,6 +84,9 @@ class SongTemplateTests(unittest.TestCase):
         image = self.node("LoadImage")
         self.assertEqual(planner["widgets_values_named"]["language"], "English (en)")
         self.assertEqual(planner["widgets_values_named"]["abc"], "")
+        self.assertEqual(planner["widgets_values"][22:26], [1.005, 100, 8192, 2])
+        for name, value in (("abc_repetition_penalty", 1.005), ("max_abc_tokens", 8192), ("abc_loop_depth", 2)):
+            self.assertEqual(planner["widgets_values_named"][name], value)
         self.assertFalse(planner["widgets_values_named"]["opening_generate"])
         self.assertFalse(planner["widgets_values_named"]["continue_generate"])
         self.assertEqual(saver["widgets_values_named"]["flac_artist"], "")
