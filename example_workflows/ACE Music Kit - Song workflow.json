@@ -1512,9 +1512,9 @@
           "link": null
         },
         {
-          "localized_name": "Score source",
+          "localized_name": "Use reference",
           "name": "source",
-          "type": "COMBO",
+          "type": "BOOLEAN",
           "widget": {
             "name": "source"
           },
@@ -1758,7 +1758,7 @@
         "",
         false,
         8,
-        "generate",
+        false,
         1,
         0,
         "",
@@ -1789,7 +1789,7 @@
         "plan_caption": "",
         "opening_generate": false,
         "opening_bars": 8,
-        "source": "generate",
+        "source": false,
         "start_bar": 1,
         "end_bar": 0,
         "abc": "",

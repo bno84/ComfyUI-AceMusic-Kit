@@ -56,7 +56,7 @@ export function updateWidgets(node) {
   // Keep the numeric controls for linked ABC and unsupported notation.
   for (const w of node.widgets) {
     if (["start_bar", "end_bar"].includes(w.name)) {
-      const hide = v.source === "reuse" && !!node.aceMusicScorePanel?.data?.source?.bars;
+      const hide = v.source && !!node.aceMusicScorePanel?.data?.source?.bars;
       if (w.hidden !== hide) {
         w.hidden = hide;
         node.setDirtyCanvas?.(true, true);
@@ -121,7 +121,7 @@ export class ScorePanel {
     updateWidgets(this.node);
     clearTimeout(this.timer);
     const serial = ++this.request, v = readValues(this.node);
-    const reuse = v.source === "reuse" && !this.linked(["abc", "source", "start_bar", "end_bar"]);
+    const reuse = v.source && !this.linked(["abc", "source", "start_bar", "end_bar"]);
     const showResult = !!executedABC && (!reuse || !!spans?.length);
     if (showResult && reuse && !this.executed) this.executedReference = this.data?.source;
     if (!showResult || !reuse) this.executedReference = null;
@@ -189,7 +189,7 @@ export class ScorePanel {
       body.append(track, axis);
     } else {
       body.textContent = this.data?.warnings?.[0] || (linked ? "Linked score and range resolve when run."
-        : v.source === "reuse" ? "Paste ABC below or open a reference file."
+        : v.source ? "Paste ABC below or open a reference file."
         : "Generate a new score");
     }
     this.status.textContent = this.noteText || (this.executed ? "Last run" : (selected ? this.data?.warnings : this.data?.warnings?.slice(1))?.join(" ") || "");
@@ -208,7 +208,7 @@ export class ScorePanel {
     const total = source?.bars;
     const start=Math.min(total || 1,Math.max(1,v.start_bar)), end=Math.max(start,Math.min(total || 1,v.end_bar || total || 1));
     this.rangeSummary.textContent=sourceSummary(source,start,end);
-    this.range.style.opacity=v.source === "reuse" ? "1" : ".5";
+    this.range.style.opacity=v.source ? "1" : ".5";
     if (!total) {
       this.rangeSummary.textContent = "Reference ABC · paste or drop a score, or open audio below";
       this.rangeTrack.style.height = "0";
@@ -219,7 +219,7 @@ export class ScorePanel {
     const {outline:selected,handles}=selectionOverlay(this.rangeTrack);
     selected.style.left=`${100*(start-1)/total}%`; selected.style.width=`${100*(end-start+1)/total}%`;
     const begin = (event, side) => {
-      if (v.source !== "reuse" || event.button !== 0 || this.linkedRange()) return;
+      if (!v.source || event.button !== 0 || this.linkedRange()) return;
       event.preventDefault(); event.stopPropagation();
       const target = event.currentTarget;
       const box = this.rangeTrack.getBoundingClientRect(), from = (event.clientX-box.left)/box.width*total;
@@ -266,7 +266,7 @@ export class ScorePanel {
       this.note("Kept the linked reference controls."); return;
     }
     this.node.graph?.beforeChange?.();
-    setValues(this.node, {abc, source: "reuse", properties: "reference", start_bar: 1, end_bar: 0});
+    setValues(this.node, {abc, source: true, properties: "reference", start_bar: 1, end_bar: 0});
     this.node.graph?.afterChange?.();
   }
   async transcribe(file) {
@@ -330,7 +330,6 @@ app.registerExtension({
                 || (code === "zxx" && option === "Instrumental"));
               w.value = label ?? "Auto";
             }
-            if (w.name === "source" && w.value === "transcribe") w.value = "reuse";
             if (w.name === "duration_source" && w.value === "audio") w.value = "input";
           }
           const [width, height] = this.computeSize();

@@ -23,7 +23,7 @@ export function setValues(node, values) {
 
 function propertyControls(v) {
   const locked = v.properties === "locked";
-  const manual = locked && v.source !== "reuse";
+  const manual = locked && !v.source;
   return {bpm: locked, keyscale: manual, timesignature: manual};
 }
 
@@ -34,7 +34,7 @@ export function scoreStages(v, referenceBars, spans) {
   if (spans) return spans.map(({stage, start, end}) => ({
     label: stage, bar: start, bars: end - start, color: STAGE_COLORS[stage],
   }));
-  if (v.source !== "reuse" || !referenceBars || !(v.opening_generate || v.continue_generate)) return [];
+  if (!v.source || !referenceBars || !(v.opening_generate || v.continue_generate)) return [];
   const opening = v.opening_generate ? v.opening_bars : 0;
   const boundary = opening + referenceBars;
   return [
@@ -50,12 +50,12 @@ export function applicable(v, selected) {
   const ref = selected?.fields;
   const known = v.properties === "locked" || (v.properties === "reference" && ref?.Q && ref.K && ref.M);
   const fixed = known && v.language && !["auto", "Auto"].includes(v.language) && v.caption_mode !== "generate";
-  const reuse = v.source === "reuse";
+  const reuse = v.source;
   const sampleABC = !reuse || v.opening_generate || v.continue_generate;
   const active = {
     ...propertyControls(v),
     plan_caption: v.caption_mode === "custom",
-    start_bar: v.source !== "generate", end_bar: v.source !== "generate",
+    start_bar: reuse, end_bar: reuse,
     max_plan_tokens: !fixed,
     opening_generate: reuse, opening_bars: reuse && !!v.opening_generate, continue_generate: reuse,
     max_abc_tokens: !!sampleABC,
@@ -70,7 +70,7 @@ export function applicable(v, selected) {
 export function headerRows(v, selected, executed) {
   const fields = selected?.fields ?? {};
   const controls = propertyControls(v);
-  const reference = v.properties === "reference" || (v.properties === "locked" && v.source === "reuse") || executed;
+  const reference = v.properties === "reference" || (v.properties === "locked" && v.source) || executed;
   const fallback = v.properties === "locked" ? "required" : "model";
   const meter = fields.M;
   const beats = meter === "C" ? 4 : meter === "C|" ? 2 : Number(meter?.split("/")[0]);
@@ -151,6 +151,17 @@ export function arrangeWidgets(node) {
       } else if (values.length === layout.length && (positional || layout !== current)) {
         const saved = Object.fromEntries(layout.map((name, i) => [name, values[i]]));
         data = {...data, widgets_values: ordered.map(name => Object.hasOwn(saved, name) ? saved[name] : STAGE_DEFAULTS[name])};
+      }
+    }
+    // Migrate both forms before ComfyUI coerces a nonempty string to true.
+    const index = ordered.indexOf("source");
+    if (index >= 0) {
+      const toggle = value => value === "reuse" || value === "transcribe";
+      if (typeof data.widgets_values?.[index] === "string") {
+        data = {...data, widgets_values: data.widgets_values.with(index, toggle(data.widgets_values[index]))};
+      }
+      if (typeof data.widgets_values_named?.source === "string") {
+        data = {...data, widgets_values_named: {...data.widgets_values_named, source: toggle(data.widgets_values_named.source)}};
       }
     }
     return configure.call(this, data, ...args);

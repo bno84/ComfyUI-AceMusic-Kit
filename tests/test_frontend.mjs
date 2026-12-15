@@ -89,7 +89,7 @@ test("reference selection resets the bar range in a nested graph", () => {
   app.graph = {_nodes: [{id: 2, subgraph: {_nodes: [node]}}, {comfyClass: "bno84.YuE2AdvancedScore"}]};
   assert.deepEqual(saved.referenceTargets(app.graph), [{node, id: "2:5"}]);
   saved.useReference(node, "X:1");
-  assert.deepEqual(widgets.map(w => w.value), ["reuse", "X:1", "reference", 1, 0]);
+  assert.deepEqual(widgets.map(w => w.value), [true, "X:1", "reference", 1, 0]);
   node.inputs = [{name: "properties", link: 0}];
   assert.throws(() => saved.useReference(node, "new"), /linked properties/);
   assert.equal(widgets[1].value, "X:1");
@@ -350,7 +350,7 @@ test("Advanced Planner takes selected ABC without the old song's plan", () => {
   const node = {id: 3, comfyClass: "bno84.AceMusicAdvancedPlanner", widgets};
   assert.deepEqual(saved.referenceTargets({_nodes: [node]}), [{node, id: "3"}]);
   saved.useReference(node, "K:Em");
-  assert.deepEqual(widgets.map(w => w.value), ["reuse", "K:Em", "reference", 1, 0, 95]);
+  assert.deepEqual(widgets.map(w => w.value), [true, "K:Em", "reference", 1, 0, 95]);
 });
 
 const planner = await load("score_state.js");
@@ -364,7 +364,7 @@ test("planner drag supports reverse selection and clamps both handles", () => {
 
 test("planner distinguishes overrides, selected reference fields and generated values", () => {
   const selected = {fields:{K:"Em", Q:"3/8=60", M:"6/8"}, bpm:90};
-  const v = {properties:"reference", source:"reuse", duration_source:"selected bars", caption_mode:"custom", bpm:88, keyscale:"D major", timesignature:3};
+  const v = {properties:"reference", source:true, duration_source:"selected bars", caption_mode:"custom", bpm:88, keyscale:"D major", timesignature:3};
   assert.deepEqual(planner.headerRows(v, selected).map(row => row[1]), ["90 BPM", "6/8", "Em"]);
   assert.deepEqual(planner.headerRows({...v, properties:"generated"}, selected).map(row => row[1]), ["model", "model", "model"]);
   const locked = {...v, properties:"locked"};
@@ -373,7 +373,7 @@ test("planner distinguishes overrides, selected reference fields and generated v
   assert.deepEqual(enabled(v), []);
   assert.deepEqual(enabled({...v, properties:"generated"}), []);
   assert.deepEqual(enabled(locked), ["bpm"]);
-  assert.deepEqual(enabled({...locked, source:"generate"}), ["bpm", "timesignature", "keyscale"]);
+  assert.deepEqual(enabled({...locked, source:false}), ["bpm", "timesignature", "keyscale"]);
   assert.equal(planner.applicable(v).plan_caption, true);
   assert.equal(planner.applicable(v).max_abc_tokens, false);
 });
@@ -440,7 +440,7 @@ test("planner restores positional values from before the timeline layout exactly
   planner.arrangeWidgets(node);
   const old = {widgets_values: [19, 3, "reuse", "reference", "X:1"]};
   const values = node.configure(old);
-  assert.deepEqual(values, ["reference", "reuse", "X:1", 19, 3]);
+  assert.deepEqual(values, ["reference", true, "X:1", 19, 3]);
   assert.deepEqual(node.configure({widgets_values: values}), values);
   assert.equal(old.widgets_values[0], 19);
 });
@@ -453,21 +453,21 @@ test("planner restores old reuse workflows and preserves new stage controls acro
   };
   planner.arrangeWidgets(node);
   const old = ["reference", "reuse", "X:1", 19, 3];
-  const defaults = ["reference", false, 8, "reuse", "X:1", false, 19, 3];
+  const defaults = ["reference", false, 8, true, "X:1", false, 19, 3];
   assert.deepEqual(node.configure({widgets_values: old}), defaults);
   assert.deepEqual(node.configure({widgets_values: [19, 3, "reuse", "reference", "X:1"]}), defaults);
-  const current = ["reference", true, 6, "reuse", "X:1", true, 19, 3];
+  const current = ["reference", true, 6, true, "X:1", true, 19, 3];
   assert.deepEqual(node.configure({widgets_values: [...old, true, 6, true]}), current);
   assert.deepEqual(node.configure({widgets_values: current}), current);
 });
 
 test("reference stages enable sampling controls and offset the reference timeline", () => {
-  const v = {source: "reuse", properties: "reference", opening_generate: true, opening_bars: 8,
+  const v = {source: true, properties: "reference", opening_generate: true, opening_bars: 8,
              continue_generate: true, abc_loop_depth: 2};
   assert.equal(planner.applicable(v).opening_bars, true);
   assert.equal(planner.applicable(v).abc_loop_depth, true);
   assert.equal(planner.applicable({...v, opening_generate: false}).max_abc_tokens, true);
-  assert.equal(planner.applicable({...v, source: "generate"}).continue_generate, false);
+  assert.equal(planner.applicable({...v, source: false}).continue_generate, false);
   const stages = planner.scoreStages(v, 12);
   assert.deepEqual(stages.map(({label, bar}) => [label, bar]), [["Opening", 0], ["Reference", 8], ["Continuation", 20]]);
   assert.equal(stages.at(-1).unknown, true);
@@ -509,7 +509,7 @@ test("discard either old transcription selector without shifting the bar range o
   planner.arrangeWidgets(node);
   const old = ["reference", "reuse", "melody", 3, 9, "X:1"];
   const values = node.configure({widgets_values: old});
-  assert.deepEqual(values, ["reference", "reuse", 3, 9, "X:1"]);
+  assert.deepEqual(values, ["reference", true, 3, 9, "X:1"]);
   assert.deepEqual(node.configure({widgets_values: [...values, "full"]}), values);
   assert.deepEqual(node.configure({widgets_values: values}), values);
   const prompt = {1:{inputs:{audio_encoder:["2",0]}}, 2:{inputs:{}}};

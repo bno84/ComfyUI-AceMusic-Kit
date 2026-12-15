@@ -56,7 +56,7 @@ export async function showScore(views, abc) {
 }
 
 export function useReference(node, abc) {
-  const values = {source: "reuse", abc, properties: "reference", start_bar: 1, end_bar: 0};
+  const values = {source: true, abc, properties: "reference", start_bar: 1, end_bar: 0};
   const widgets = Object.keys(values).map(name => {
     if (node.inputs?.some(input => input.name === name && input.link != null)) {
       throw new Error(`Disconnect the linked ${name} input before loading a reference.`);

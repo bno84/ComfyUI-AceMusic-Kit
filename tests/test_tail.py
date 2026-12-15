@@ -35,4 +35,4 @@ class TailTests(unittest.TestCase):
     @staticmethod
     def generate(abc):
         clip = RecordingClip(f"<think>\nbpm: 145\n</think>\n<abc>\n{abc}</abc>")
-        return run(source="generate", properties="locked", bpm=145, keyscale="E minor", timesignature=4, clip=clip)
+        return run(source=False, properties="locked", bpm=145, keyscale="E minor", timesignature=4, clip=clip)

@@ -28,7 +28,7 @@ with patch.dict(sys.modules, {"comfy_api.latest": api}):
     combo = importlib.import_module(package.__name__ + ".plan_score")
 fields = combo.plan_fields
 node = combo.AceMusicAdvancedPlanner
-DEFAULTS = dict(source="reuse", abc=NATIVE, caption="jazz", lyrics="hello", duration=30, seed=12,
+DEFAULTS = dict(source=True, abc=NATIVE, caption="jazz", lyrics="hello", duration=30, seed=12,
                 properties="reference", caption_mode="reuse prompt", bpm=0, keyscale="", timesignature=0,
                 language="en", plan_caption="", start_bar=1, end_bar=0, duration_source="input",
                 max_abc_tokens=8192)
@@ -62,7 +62,8 @@ class PlanScoreTests(unittest.TestCase):
             self.assertIn("Norwegian Bokmål (nb)", choices)
             self.assertEqual(schema["language"]["default"], "Auto")
             self.assertTrue(schema["audio_encoder"]["lazy"])
-            self.assertEqual(schema["source"]["options"], ["generate", "reuse"])
+            self.assertEqual(schema["source"]["display_name"], "Use reference")
+            self.assertIs(schema["source"]["default"], False)
             self.assertEqual(schema["duration_source"]["options"], ["input", "selected bars"])
             for stage in ("plan", "abc"):
                 start = inputs.index(f"{stage}_temperature")
@@ -122,13 +123,13 @@ class PlanScoreTests(unittest.TestCase):
     def test_locked_bypasses_planner_and_composes_with_exact_plan(self):
         options = dict(properties="locked", keyscale="B minor", bpm=88, timesignature=3)
         with patch.object(combo.planning, "generate_abc", return_value=(NATIVE, "")) as compose:
-            _, plan, _, _ = run(source="generate", clip=object(), **options)
+            _, plan, _, _ = run(source=False, clip=object(), **options)
             self.assertEqual(compose.call_args.args[6], plan)
         self.assertEqual(node.check_lazy_status(**(DEFAULTS | options | dict(clip=None, audio_encoder=None))), [])
         with self.assertRaisesRegex(ValueError, "bpm"):
             run(properties="locked")
         with self.assertRaisesRegex(ValueError, "reference|Reference"):
-            run(source="generate")
+            run(source=False)
 
     def test_rejects_bad_generation_and_invalid_captions(self):
         for response in ("bpm: 90", "caption: x\nbpm: 90\n</think>", "bpm: 90\n</think>"):
@@ -181,7 +182,7 @@ class PlanScoreTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Cannot generate opening.*1 complete bars for 2"):
                 run(opening_generate=True, opening_bars=2, clip=object())
         with patch.object(combo.planning, "generate_abc", return_value=(NATIVE, "")) as compose:
-            run(source="generate", properties="locked", bpm=100, keyscale="B minor",
+            run(source=False, properties="locked", bpm=100, keyscale="B minor",
                 timesignature=4, clip=object(), opening_generate=True, continue_generate=True)
         compose.assert_called_once()
         self.assertNotIn("prefix", compose.call_args.kwargs)

@@ -20,7 +20,7 @@ Open **ACE Music Kit - Song workflow** in ComfyUI's template browser under
 2. Edit **Lyrics + caption** and set the maximum duration. The example uses
    English lyrics. Leave **Language** on **Auto** for Flash to choose the language,
    or select a specific language or **Instrumental**.
-3. Leave **Score source** on **generate** for a new score, then run. **Seed · shared**
+3. Leave **Use reference** off for a new score, then run. **Seed · shared**
    randomizes after each run by default. Change it to **fixed** to reuse a seed.
 
 **ABC preview** and **ABC timeline** display the generated score. Put
@@ -82,8 +82,8 @@ duration and seed. It always generates a YAML plan and stops before ABC.
 Connect the first three to Generate Music and select **use supplied plan**.
 Share caption and lyrics with the music node. Choose a score source.
 
-- **generate** writes the plan first, then composes ABC from that exact plan.
-- **reuse** takes pasted or linked ABC. Select inclusive bars before planning.
+- With **Use reference** off, the planner writes the plan first, then composes ABC from that exact plan.
+- With **Use reference** on, the planner takes pasted or linked ABC. Select inclusive bars before planning.
   Enable **Generate opening** to add **Opening bars** before the selection.
   Enable **Generate continuation** to extend the score after the selection.
   The score strip identifies each stage and the report gives its bar count.
@@ -94,7 +94,7 @@ The top strip previews the selected score. The lower strip shows the full
 reference. Drag across it to select bars or drag either edge to trim.
 Paste or drop ABC, or choose **Open ABC or audio…** to select a file.
 Opening audio queues SheetSage2 using the connected encoder
-and fills the ABC editor. This switches to **reuse** with reference properties.
+and fills the ABC editor. This turns on **Use reference** with reference properties.
 Connect **Load SheetSage2 (optional)** to **SheetSage2**.
 The default `sheetsage2_bf16.safetensors` can live in any subfolder of
 `models/audio_encoders`. A missing file only matters when opening audio.

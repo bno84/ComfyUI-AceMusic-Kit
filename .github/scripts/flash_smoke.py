@@ -81,7 +81,7 @@ assert result.result[0] == "bpm: 93\ncaption: Blue\nduration: 12\nkeyscale: D mi
 
 responses = iter(["caption: Swing\nduration: 12\n</think>", "X:1\nK:C\nC|\n</abc>"])
 AceMusicAdvancedPlanner.execute(
-    source="generate", duration=12, seed=4, clip=clip, properties="locked", caption_mode="generate",
+    source=False, duration=12, seed=4, clip=clip, properties="locked", caption_mode="generate",
     bpm=120, keyscale="C major", timesignature=4, language="en", plan_caption="", start_bar=1,
     end_bar=0, duration_source="input", plan_temperature=0.6,
     plan_top_k=20, plan_top_p=0.8, plan_penalty_window=12, plan_repetition_penalty=1.1,

@@ -196,7 +196,7 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                 io.AudioEncoder.Input("audio_encoder", optional=True, lazy=True, display_name="SheetSage2",
                                       tooltip="Used only when opening an audio file in the reference editor."),
                 *prompt_inputs(),
-                io.Combo.Input("source", options=["generate", "reuse"], display_name="Score source"),
+                io.Boolean.Input("source", default=False, display_name="Use reference"),
                 io.String.Input("abc", default="", optional=True, lazy=True, multiline=True, dynamic_prompts=False,
                                 display_name="Reference ABC"),
                 io.Int.Input("start_bar", default=1, min=1, max=1000000, display_name="First reference bar"),
@@ -225,10 +225,10 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
     @classmethod
     def check_lazy_status(cls, source, caption_mode, properties, opening_generate=False, continue_generate=False, **inputs):
         # The file picker queues SheetSage2 separately. Never load its encoder here.
-        if source == "reuse" and "abc" in inputs and inputs["abc"] is None:
+        if source is True and "abc" in inputs and inputs["abc"] is None:
             return ["abc"]
         may_sample = properties == "generated" or caption_mode == "generate" or LANGUAGE_CHOICES.get(inputs["language"], inputs["language"]) in ("auto", "")
-        may_sample = may_sample or (source == "reuse" and (opening_generate or continue_generate))
+        may_sample = may_sample or (source is True and (opening_generate or continue_generate))
         if properties == "reference" and not may_sample:
             try:
                 selected, _ = score.select(inputs.get("abc") or "", inputs.get("start_bar", 1), inputs.get("end_bar", 0))
@@ -236,7 +236,7 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                 return []  # Execution reports the invalid selection without loading CLIP.
             available = reference_fields(selected)
             may_sample = any(key not in available for key in ("bpm", "keyscale", "timesignature"))
-        if (source == "generate" or may_sample) and "clip" in inputs and inputs["clip"] is None:
+        if (source is False or may_sample) and "clip" in inputs and inputs["clip"] is None:
             return ["clip"]
         return []
 
@@ -250,9 +250,9 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
         spans = []
         reference = {}
         anchor = None
-        if source == "generate":
+        if source is False:
             abc = ""
-        elif source == "reuse":
+        elif source is True:
             if not abc or not abc.strip():
                 raise ValueError("A reference score is required.")
             abc, notes = score.select(abc, start_bar, end_bar)
@@ -282,7 +282,7 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                 raise ValueError("Connect ACE Music Flash CLIP to generate missing plan fields.")
             plan = planning.generate_plan(clip, caption, lyrics, duration, seed, plan_fields=fields,
                                           max_plan_tokens=max_plan_tokens, loop_depth=plan_loop_depth, **settings)
-        if source == "generate":
+        if source is False:
             abc, _ = planning.generate_abc(clip, caption, lyrics, duration, seed, max_abc_tokens, plan,
                                            loop_depth=abc_loop_depth, **settings)
             if not abc.strip():
@@ -336,9 +336,9 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                 if count:
                     abc = extended
                     spans.append(dict(stage="Continuation", start=boundary, end=continued.length))
-        notes.append(f"Score: {source}. Properties: {properties}. Plan caption: {caption_mode}.")
+        notes.append(f"Score: {'reuse' if source else 'generate'}. Properties: {properties}. Plan caption: {caption_mode}.")
         notes.append(f"Duration: {duration:g} s ({duration_source}).")
-        if source != "generate":
+        if source:
             for name, value in reference.items():
                 if name in fields and fields[name] != value:
                     notes.append(f"Plan {name} overrides the reference value {value} with {fields[name]}.")
