@@ -13,3 +13,4 @@ Repository = "https://github.com/bno84/ComfyUI-AceMusic-Kit"
 PublisherId = "bno84"
 DisplayName = "AceMusic-Kit"
 Icon = "https://raw.githubusercontent.com/bno84/ComfyUI-AceMusic-Kit/main/docs/icon.png"
+"requires-comfyui" = ">=0.49.0"  # Tested with 0.49.0.
