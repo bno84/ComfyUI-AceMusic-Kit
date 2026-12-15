@@ -1,7 +1,7 @@
 {
   "id": "07e352d3-bb89-5c1e-8beb-254bd505216d",
   "revision": 0,
-  "last_node_id": 148,
+  "last_node_id": 149,
   "last_link_id": 309,
   "nodes": [
     {
@@ -9,7 +9,7 @@
       "type": "CheckpointLoaderSimple",
       "pos": [
         0,
-        615
+        835
       ],
       "size": [
         430,
@@ -79,8 +79,6 @@
       "widgets_values_named": {
         "ckpt_name": "ace_music_v1_flash_int8_convrot.safetensors"
       },
-      "color": "#432",
-      "bgcolor": "#653",
       "title": "ACE Music Flash checkpoint"
     },
     {
@@ -88,7 +86,7 @@
       "type": "SeedNode",
       "pos": [
         0,
-        470
+        682
       ],
       "size": [
         430,
@@ -126,11 +124,11 @@
         }
       ],
       "widgets_values": [
-        0,
+        761549602090205,
         "randomize"
       ],
       "widgets_values_named": {
-        "seed": 0,
+        "seed": 761549602090205,
         "control_after_generate": "randomize"
       },
       "title": "Seed · shared"
@@ -139,12 +137,12 @@
       "id": 15,
       "type": "MarkdownNote",
       "pos": [
-        0,
-        -343
+        -392,
+        0
       ],
       "size": [
-        1060,
-        275
+        340,
+        326
       ],
       "flags": {},
       "order": 2,
@@ -161,19 +159,19 @@
       "widgets_values_named": {
         "text": "## Make a song\n\nEdit **Lyrics + caption** and choose a maximum duration. For an instrumental, leave the lyrics empty or use section tags, then set **Language** to **Instrumental**.\n\n**Advanced Planner** generates a YAML plan and then composes ABC. To reuse a score, paste or open it in the reference editor, then select the bars you want to keep. Use **Generate opening** or **Generate continuation** to add bars around the selection. **Load SheetSage2 (optional)** is used when opening a recording.\n\n**Acoustic** turns the supplied plan and ABC into audio. **Final outputs** embeds both in the FLAC. Keep ComfyUI metadata enabled. **Song history** opens saved songs and sends score selections back to the planner."
       },
-      "color": "#262b31",
-      "bgcolor": "#141619"
+      "color": "#2a363b",
+      "bgcolor": "#3f5159"
     },
     {
       "id": 17,
       "type": "MarkdownNote",
       "pos": [
-        0,
-        900
+        -400,
+        854
       ],
       "size": [
-        430,
-        260
+        340,
+        230
       ],
       "flags": {},
       "order": 3,
@@ -185,13 +183,13 @@
       "outputs": [],
       "title": "Model download — ACE Music Flash",
       "widgets_values": [
-        "## Model files\n\nInstall one ACE Music V1 Flash checkpoint in `models/checkpoints/` and select it above.\n\n- [Comfy-Org INT8 checkpoint](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/main/checkpoints/ace_music_v1_flash_int8_convrot.safetensors) (default)\n- [Hippotes BF16 checkpoint](https://huggingface.co/Hippotes/ACE-Music-V1-Flash-ComfyUI/resolve/main/ace_music_v1_flash_bf16.safetensors)\n\nFor reference transcription only, place `sheetsage2_bf16.safetensors` in `models/audio_encoders/`. For score playback, place [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) or another SF2 in `models/soundfonts/`."
+        "## Model files\n\nInstall one ACE Music V1 Flash checkpoint in `models/checkpoints/` and select it in **ACE Music Flash checkpoint**.\n\n- [Comfy-Org INT8 checkpoint](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/main/checkpoints/ace_music_v1_flash_int8_convrot.safetensors) (default)\n- [Hippotes BF16 checkpoint](https://huggingface.co/Hippotes/ACE-Music-V1-Flash-ComfyUI/resolve/main/ace_music_v1_flash_bf16.safetensors)\n\nFor reference transcription only, place `sheetsage2_bf16.safetensors` in `models/audio_encoders/`. CC BY-NC 4.0 (non-commercial)"
       ],
       "widgets_values_named": {
-        "text": "## Model files\n\nInstall one ACE Music V1 Flash checkpoint in `models/checkpoints/` and select it above.\n\n- [Comfy-Org INT8 checkpoint](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/main/checkpoints/ace_music_v1_flash_int8_convrot.safetensors) (default)\n- [Hippotes BF16 checkpoint](https://huggingface.co/Hippotes/ACE-Music-V1-Flash-ComfyUI/resolve/main/ace_music_v1_flash_bf16.safetensors)\n\nFor reference transcription only, place `sheetsage2_bf16.safetensors` in `models/audio_encoders/`. For score playback, place [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) or another SF2 in `models/soundfonts/`."
+        "text": "## Model files\n\nInstall one ACE Music V1 Flash checkpoint in `models/checkpoints/` and select it in **ACE Music Flash checkpoint**.\n\n- [Comfy-Org INT8 checkpoint](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/main/checkpoints/ace_music_v1_flash_int8_convrot.safetensors) (default)\n- [Hippotes BF16 checkpoint](https://huggingface.co/Hippotes/ACE-Music-V1-Flash-ComfyUI/resolve/main/ace_music_v1_flash_bf16.safetensors)\n\nFor reference transcription only, place `sheetsage2_bf16.safetensors` in `models/audio_encoders/`. CC BY-NC 4.0 (non-commercial)"
       },
-      "color": "#262b31",
-      "bgcolor": "#141619"
+      "color": "#432",
+      "bgcolor": "#653"
     },
     {
       "id": 23,
@@ -202,7 +200,7 @@
       ],
       "size": [
         430,
-        415
+        619
       ],
       "flags": {},
       "order": 4,
@@ -298,7 +296,7 @@
         490
       ],
       "flags": {},
-      "order": 11,
+      "order": 12,
       "mode": 0,
       "properties": {
         "Node name for S&R": "bno84.ABCPreview",
@@ -343,7 +341,7 @@
         230
       ],
       "flags": {},
-      "order": 10,
+      "order": 11,
       "mode": 0,
       "properties": {
         "Node name for S&R": "bno84.ABCTimeline",
@@ -375,14 +373,14 @@
       "type": "PreviewAny",
       "pos": [
         1120,
-        825
+        -230
       ],
       "size": [
         740,
         178
       ],
       "flags": {},
-      "order": 12,
+      "order": 13,
       "mode": 0,
       "properties": {
         "Node name for S&R": "PreviewAny",
@@ -414,11 +412,11 @@
       "type": "LoadImage",
       "pos": [
         2410,
-        -300
+        -526
       ],
       "size": [
         390,
-        245
+        415
       ],
       "flags": {},
       "order": 5,
@@ -478,12 +476,12 @@
       "id": 41,
       "type": "MarkdownNote",
       "pos": [
-        2860,
-        -300
+        3280,
+        -380
       ],
       "size": [
         360,
-        245
+        388
       ],
       "flags": {},
       "order": 6,
@@ -491,12 +489,12 @@
       "properties": {},
       "inputs": [],
       "outputs": [],
-      "title": "Video export",
+      "title": "Visualizer video · usage",
       "widgets_values": [
-        "## Visualizer video\n\nTurn **enabled** on to export an MP4 with the finished song. The Audio Visualizer pack supplies the background image by default.\n\nTo use your own image, un-bypass **Visualizer still** (Ctrl+B) and choose an image. Its dimensions set the video resolution."
+        "Creates a video from a still image with a bar, dots or spline spectrum.\n<br>Turn **enabled** on to export a video with your generated song.\n\nIt uses the kit artwork by default. For your own still, select **Visualizer still**, press Ctrl+B to un-bypass it, and choose an image.\n<br>_The video resolution will match the image._\n\nAdjust the visualizer options with a mock preview of your settings below.\n\n\n## Reducing file size\n\nIf you're looking for smaller files:\n1. Lower the resolution by picking a smaller input image.\n2. Try higher CRF and lower audio bitrate.\n3. Try the opus codec (like webm/vp9/opus 128kbps).\n4. Spline with glow can require more bitrate.\nCompare with bars/dots.\n5. Use 30 fps instead of 60 fps.\n\n## Comfy on Civitai\n\n👈 Currently NVENC doesn't work, so the encoding is a little slow on the CPU they use, costing more buzz than necessary.\n\nFor maximum buzz saving, consider doing this on your own machine."
       ],
       "widgets_values_named": {
-        "text": "## Visualizer video\n\nTurn **enabled** on to export an MP4 with the finished song. The Audio Visualizer pack supplies the background image by default.\n\nTo use your own image, un-bypass **Visualizer still** (Ctrl+B) and choose an image. Its dimensions set the video resolution."
+        "text": "Creates a video from a still image with a bar, dots or spline spectrum.\n<br>Turn **enabled** on to export a video with your generated song.\n\nIt uses the kit artwork by default. For your own still, select **Visualizer still**, press Ctrl+B to un-bypass it, and choose an image.\n<br>_The video resolution will match the image._\n\nAdjust the visualizer options with a mock preview of your settings below.\n\n\n## Reducing file size\n\nIf you're looking for smaller files:\n1. Lower the resolution by picking a smaller input image.\n2. Try higher CRF and lower audio bitrate.\n3. Try the opus codec (like webm/vp9/opus 128kbps).\n4. Spline with glow can require more bitrate.\nCompare with bars/dots.\n5. Use 30 fps instead of 60 fps.\n\n## Comfy on Civitai\n\n👈 Currently NVENC doesn't work, so the encoding is a little slow on the CPU they use, costing more buzz than necessary.\n\nFor maximum buzz saving, consider doing this on your own machine."
       },
       "color": "#2a363b",
       "bgcolor": "#3f5159"
@@ -506,14 +504,14 @@
       "type": "AudioVisualizer",
       "pos": [
         2860,
-        0
+        -455
       ],
       "size": [
         360,
-        880
+        907
       ],
       "flags": {},
-      "order": 16,
+      "order": 17,
       "mode": 0,
       "properties": {
         "Node name for S&R": "AudioVisualizer",
@@ -938,8 +936,8 @@
       "id": 50,
       "type": "bno84.AceMusicSongHistory",
       "pos": [
-        1920,
-        570
+        180,
+        -641
       ],
       "size": [
         880,
@@ -970,7 +968,7 @@
         505
       ],
       "flags": {},
-      "order": 13,
+      "order": 14,
       "mode": 0,
       "properties": {
         "previewExposures": []
@@ -1223,10 +1221,10 @@
       ],
       "size": [
         390,
-        385
+        452
       ],
       "flags": {},
-      "order": 15,
+      "order": 16,
       "mode": 0,
       "properties": {
         "Node name for S&R": "bno84.SaveAceMusicFlacAbcPlan",
@@ -1376,14 +1374,14 @@
       ],
       "widgets_values": [
         "audio/acemusic/song",
-        true,
+        false,
         "",
         "",
         true
       ],
       "widgets_values_named": {
         "filename_prefix": "audio/acemusic/song",
-        "flac_player_info": true,
+        "flac_player_info": false,
         "flac_artist": "",
         "flac_title": "",
         "flac_instrumental_lyrics": true
@@ -1402,7 +1400,7 @@
         1330
       ],
       "flags": {},
-      "order": 9,
+      "order": 10,
       "mode": 0,
       "properties": {
         "Node name for S&R": "bno84.AceMusicAdvancedPlanner",
@@ -1755,7 +1753,7 @@
         0,
         0,
         "",
-        "English (en)",
+        "Auto",
         "generate",
         "",
         "generate",
@@ -1786,7 +1784,7 @@
         "bpm": 0,
         "timesignature": 0,
         "keyscale": "",
-        "language": "English (en)",
+        "language": "Auto",
         "caption_mode": "generate",
         "plan_caption": "",
         "source": "generate",
@@ -1818,7 +1816,7 @@
       "type": "bno84.LoadSheetSage2Optional",
       "pos": [
         0,
-        775
+        1009
       ],
       "size": [
         430,
@@ -1865,23 +1863,21 @@
       ],
       "widgets_values_named": {
         "audio_encoder_name": "sheetsage2_bf16.safetensors"
-      },
-      "color": "#432",
-      "bgcolor": "#653"
+      }
     },
     {
       "id": 148,
       "type": "PreviewAny",
       "pos": [
         1120,
-        1055
+        -487
       ],
       "size": [
         740,
         205
       ],
       "flags": {},
-      "order": 14,
+      "order": 15,
       "mode": 0,
       "properties": {
         "Node name for S&R": "PreviewAny",
@@ -1907,6 +1903,33 @@
       "title": "Score report",
       "widgets_values": [],
       "widgets_values_named": {}
+    },
+    {
+      "id": 149,
+      "type": "MarkdownNote",
+      "pos": [
+        1478,
+        824
+      ],
+      "size": [
+        382,
+        111
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "title": "Preview playback",
+      "widgets_values": [
+        "Optional `GeneralUser-GS.sf2` in `models/soundfonts/` (subfolders work). Notation works without a soundfont. Select `(none)` to disable playback. [Get GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS)."
+      ],
+      "widgets_values_named": {
+        "text": "Optional `GeneralUser-GS.sf2` in `models/soundfonts/` (subfolders work). Notation works without a soundfont. Select `(none)` to disable playback. [Get GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS)."
+      },
+      "color": "#432",
+      "bgcolor": "#653"
     }
   ],
   "links": [
@@ -4138,10 +4161,10 @@
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.42,
+      "scale": 0.38,
       "offset": [
-        70,
-        395
+        450,
+        720
       ]
     },
     "workflowRendererVersion": "LG"

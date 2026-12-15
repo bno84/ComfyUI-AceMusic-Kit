@@ -18,8 +18,8 @@ Open **ACE Music Kit - Song workflow** in ComfyUI's template browser under
    in `models/checkpoints/`, or select another ACE Music V1 Flash checkpoint
    in **ACE Music Flash checkpoint**.
 2. Edit **Lyrics + caption** and set the maximum duration. The example uses
-   English vocals. Change **Language** in **ACE Music Advanced Planner** to
-   match your lyrics. Choose **Instrumental** for a song without vocals.
+   English lyrics. Leave **Language** on **Auto** for Flash to choose the language,
+   or select a specific language or **Instrumental**.
 3. Leave **Score source** on **generate** for a new score, then run. **Seed · shared**
    randomizes after each run by default. Change it to **fixed** to reuse a seed.
 
@@ -28,7 +28,7 @@ Open **ACE Music Kit - Song workflow** in ComfyUI's template browser under
 `models/soundfonts/` for playback. **YAML plan** and **Score report** show what
 the planner used. **Acoustic** renders the song, and **Final outputs** saves
 FLACs under `output/audio/acemusic/` with the ABC and plan embedded. Keep
-ComfyUI metadata enabled.
+ComfyUI metadata enabled. Optional FLAC player info is off by default.
 
 **Visualizer video** is off by default. Enable it to render an MP4 using the
 Audio Visualizer pack's default background. For a custom background, un-bypass
