@@ -599,3 +599,15 @@ test("saved song templates update promoted duration labels and keep custom title
   planner.orderPlannerLinks(root);
   assert.equal(inner.title, "My duration");
 });
+
+test("bpm follows score properties and loads both saved panel orders", () => {
+  const names = ["duration_mode", "plan_temperature", "plan_loop_depth", "properties",
+    "bpm", "keyscale", "timesignature", "language", "abc_temperature"];
+  const node = {widgets:names.map(name => ({name})), configure(data) {return data.widgets_values;}};
+  planner.arrangeWidgets(node);
+  assert.deepEqual(node.widgets.slice(0, 5).map(w => w.name),
+    ["duration_mode", "properties", "bpm", "timesignature", "keyscale"]);
+  const old = ["target", "locked", 3, "D major", "Auto", 0.9, 2, 125, 0.7];
+  const current = ["target", "locked", 125, 3, "D major", "Auto", 0.9, 2, 0.7];
+  for (const values of [old, current]) assert.deepEqual(node.configure({widgets_values:values}), current);
+});

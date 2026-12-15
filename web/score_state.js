@@ -91,7 +91,7 @@ export function headerRows(v, selected, executed) {
 export function arrangeWidgets(node) {
   const original = node.widgets.map(w => w.name);
   const groups = [
-    "duration_mode", "properties", "timesignature", "keyscale", "language",
+    "duration_mode", "properties", "bpm", "timesignature", "keyscale", "language",
     "caption_mode", "plan_caption",
     "opening_generate", "opening_bars",
     "source", "start_bar", "end_bar", "abc", "continue_generate",
@@ -138,6 +138,17 @@ export function arrangeWidgets(node) {
       if (ordered.includes("duration_mode") && !["soft maximum", "target"].includes(values[0])) {
         // Old workflows always targeted the input duration.
         values = ["target", ...values];
+        data = {...data, widgets_values: values};
+      }
+      // A previous panel serialized bpm between the plan and ABC controls.
+      // Its keyscale string occupies the position now used for beats per bar.
+      const bpm = ordered.indexOf("bpm");
+      const abc = ordered.indexOf("abc_temperature");
+      if (!positional && bpm >= 0 && abc > bpm && values.length === ordered.length &&
+          typeof values[ordered.indexOf("timesignature")] === "string" &&
+          typeof values[abc - 1] === "number") {
+        values = values.slice();
+        values.splice(bpm, 0, values.splice(abc - 1, 1)[0]);
         data = {...data, widgets_values: values};
       }
       const current = positional ? original : ordered;
