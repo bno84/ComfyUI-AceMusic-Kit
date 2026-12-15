@@ -12,3 +12,4 @@ Repository = "https://github.com/bno84/ComfyUI-AceMusic-Kit"
 [tool.comfy]
 PublisherId = "bno84"
 DisplayName = "AceMusic-Kit"
+Icon = "https://raw.githubusercontent.com/bno84/ComfyUI-AceMusic-Kit/main/docs/icon.png"
