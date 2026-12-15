@@ -27,19 +27,41 @@ function propertyControls(v) {
   return {bpm: locked, keyscale: manual, timesignature: manual};
 }
 
+const STAGE_DEFAULTS = {opening_generate: false, opening_bars: 8, continue_generate: false};
+const STAGE_COLORS = {Opening: "#7165ac", Reference: "#287d66", Continuation: "#456185"};
+
+export function scoreStages(v, referenceBars, spans) {
+  if (spans) return spans.map(({stage, start, end}) => ({
+    label: stage, bar: start, bars: end - start, color: STAGE_COLORS[stage],
+  }));
+  if (v.source !== "reuse" || !referenceBars || !(v.opening_generate || v.continue_generate)) return [];
+  const opening = v.opening_generate ? v.opening_bars : 0;
+  const boundary = opening + referenceBars;
+  return [
+    {label: "Opening", bar: 0, bars: opening, generated: true},
+    {label: "Reference", bar: opening, bars: referenceBars},
+    // Reserve room for the unknown-length suffix and label it as such.
+    {label: "Continuation", bar: boundary, bars: v.continue_generate ? Math.max(2, Math.ceil(boundary / 3)) : 0,
+      generated: true, unknown: true},
+  ].filter(stage => stage.bars > 0).map(stage => ({...stage, color: STAGE_COLORS[stage.label]}));
+}
+
 export function applicable(v, selected) {
   const ref = selected?.fields;
   const known = v.properties === "locked" || (v.properties === "reference" && ref?.Q && ref.K && ref.M);
   const fixed = known && v.language && !["auto", "Auto"].includes(v.language) && v.caption_mode !== "generate";
+  const reuse = v.source === "reuse";
+  const sampleABC = !reuse || v.opening_generate || v.continue_generate;
   const active = {
     ...propertyControls(v),
     plan_caption: v.caption_mode === "custom",
     start_bar: v.source !== "generate", end_bar: v.source !== "generate",
     max_plan_tokens: !fixed,
-    max_abc_tokens: v.source === "generate",
+    opening_generate: reuse, opening_bars: reuse && !!v.opening_generate, continue_generate: reuse,
+    max_abc_tokens: !!sampleABC,
   };
   for (const name of Object.keys(v)) {
-    if (name.startsWith("abc_")) active[name] = v.source === "generate";
+    if (name.startsWith("abc_")) active[name] = !!sampleABC;
     if (/^plan_(temperature|top_k|top_p|repetition_penalty|penalty_window|loop_depth)$/.test(name)) active[name] = !fixed;
   }
   return active;
@@ -74,7 +96,6 @@ export function arrangeWidgets(node) {
   ];
   const rank = name => groups.includes(name) ? groups.indexOf(name) : groups.length;
   node.widgets.sort((a, b) => rank(a.name) - rank(b.name));
-  const indices = node.widgets.map(w => original.indexOf(w.name));
   // The earlier schema put one shared depth before plan sampling, top k
   // before top p, and the ABC budget before the ABC sampler.
   const legacy = names => names.flatMap(name => {
@@ -101,7 +122,8 @@ export function arrangeWidgets(node) {
         values.splice(offset, 3);
         data = {...data, widgets_values: values};
       }
-      const layout = positional ? original : ordered;
+      const current = positional ? original : ordered;
+      const layout = values.length === current.length ? current : current.filter(name => !Object.hasOwn(STAGE_DEFAULTS, name));
       const old = legacy(layout);
       // Mode used to follow either Score source or the ABC editor.
       const saved = values.length === old.length + 1 ? old : layout;
@@ -117,10 +139,11 @@ export function arrangeWidgets(node) {
       if (values.length === old.length && old.includes("loop_depth")) {
         const saved = Object.fromEntries(old.map((name, i) => [name, values[i]]));
         const migrated = ordered.map(name => name.endsWith("_loop_depth")
-          ? saved.loop_depth : saved[name] ?? node.widgets.find(w => w.name === name)?.value);
+          ? saved.loop_depth : saved[name] ?? STAGE_DEFAULTS[name] ?? node.widgets.find(w => w.name === name)?.value);
         data = {...data, widgets_values: migrated};
-      } else if (positional && values.length === indices.length) {
-        data = {...data, widgets_values: indices.map(i => values[i])};
+      } else if (values.length === layout.length && (positional || layout !== current)) {
+        const saved = Object.fromEntries(layout.map((name, i) => [name, values[i]]));
+        data = {...data, widgets_values: ordered.map(name => Object.hasOwn(saved, name) ? saved[name] : STAGE_DEFAULTS[name])};
       }
     }
     return configure.call(this, data, ...args);

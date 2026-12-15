@@ -445,6 +445,34 @@ test("planner restores positional values from before the timeline layout exactly
   assert.equal(old.widgets_values[0], 19);
 });
 
+test("planner restores old reuse workflows and preserves new stage controls across reloads", () => {
+  const node = {
+    widgets: ["duration", "seed", "source", "properties", "abc", "opening_generate", "opening_bars", "continue_generate"]
+      .map(name => ({name})),
+    configure(data) { return data.widgets_values; },
+  };
+  planner.arrangeWidgets(node);
+  const old = ["reference", "reuse", "X:1", 19, 3];
+  assert.deepEqual(node.configure({widgets_values: old}), [...old, false, 8, false]);
+  assert.deepEqual(node.configure({widgets_values: [19, 3, "reuse", "reference", "X:1"]}), [...old, false, 8, false]);
+  const current = [...old, true, 6, true];
+  assert.deepEqual(node.configure({widgets_values: current}), current);
+});
+
+test("reference stages enable sampling controls and offset the reference timeline", () => {
+  const v = {source: "reuse", properties: "reference", opening_generate: true, opening_bars: 8,
+             continue_generate: true, abc_loop_depth: 2};
+  assert.equal(planner.applicable(v).opening_bars, true);
+  assert.equal(planner.applicable(v).abc_loop_depth, true);
+  assert.equal(planner.applicable({...v, opening_generate: false}).max_abc_tokens, true);
+  assert.equal(planner.applicable({...v, source: "generate"}).continue_generate, false);
+  const stages = planner.scoreStages(v, 12);
+  assert.deepEqual(stages.map(({label, bar}) => [label, bar]), [["Opening", 0], ["Reference", 8], ["Continuation", 20]]);
+  assert.equal(stages.at(-1).unknown, true);
+  assert.deepEqual(planner.scoreStages(v, 25, [{stage: "Continuation", start: 20, end: 25}]),
+    [{label: "Continuation", bar: 20, bars: 5, color: "#456185"}]);
+});
+
 test("both earlier layouts copy shared depth and keep top p, top k and budget distinct", () => {
   const make = stage => ["temperature","top_p","top_k","repetition_penalty","penalty_window"].map(
     key => stage + "_" + key).concat("max_" + stage + "_tokens", stage + "_loop_depth");

@@ -1,6 +1,7 @@
 """Check the ACE native ABC contract without loading a model."""
 
 import unittest
+from unittest.mock import Mock
 
 from comfy_fork import nodes_ace as planning
 
@@ -54,3 +55,19 @@ class PlanningTests(unittest.TestCase):
         for result in ("X:1\nK:C", "<think>x</think>\n<abc>\nK:C", "x</think>\n<abc>\n</abc>"):
             with self.subTest(result=result), self.assertRaisesRegex(ValueError, "envelope"):
                 planning.generate_abc(RecordingClip(result), "", "", 30, 0)
+
+    def test_abc_prefix_is_forwarded_without_mutating_tokens(self):
+        prefix = "X:1\nK:C\n"
+        clip = RecordingClip("<think>\nbpm: 120\n</think>\n<abc>\nC8|\n</abc>")
+        abc, _ = planning.generate_abc(clip, "", "", 30, 0, 64, "bpm: 120", prefix=prefix)
+        self.assertEqual(abc, "C8|\n")
+        self.assertEqual(clip.calls[1][1]["abc_prefix"], prefix)
+        self.assertNotIn("abc_prefix", clip.tokens)
+
+        model = planning.FlashStages(object())
+        model._run_stage = Mock(return_value=[1])
+        tokenizer = Mock()
+        tokenizer.decode.return_value = "C8|D"
+        tokens = dict(chat="CHAT", seed=5, abc_prefix=prefix, tokenizer=tokenizer)
+        self.assertEqual(model._abc(tokens, "<think>PLAN</think>", 64), "C8|D")
+        model._run_stage.assert_called_once_with(tokens, "CHAT<think>PLAN</think>\n<abc>\n" + prefix, "abc", 64, 5, None)

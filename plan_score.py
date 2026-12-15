@@ -212,19 +212,29 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                 io.Combo.Input("caption_mode", options=["generate", "reuse prompt", "custom"], display_name="Plan caption"),
                 io.String.Input("plan_caption", default="", multiline=True, dynamic_prompts=False, display_name="Custom caption"),
                 *sampling_inputs("abc"),
+                io.Boolean.Input("opening_generate", default=False, display_name="Generate opening", optional=True,
+                                 tooltip="Generate ABC before the selected reference bars."),
+                io.Int.Input("opening_bars", default=8, min=1, max=128, display_name="Opening bars", optional=True),
+                io.Boolean.Input("continue_generate", default=False, display_name="Generate continuation", optional=True,
+                                 tooltip="Extend the assembled score with the ABC sampler."),
             ],
             outputs=[io.String.Output("abc", display_name="ABC"), io.String.Output("plan", display_name="Plan"),
                      io.Float.Output("duration", display_name="Duration"), io.String.Output("report", display_name="Report")],
         )
 
     @classmethod
-    def check_lazy_status(cls, source, caption_mode, properties, **inputs):
+    def check_lazy_status(cls, source, caption_mode, properties, opening_generate=False, continue_generate=False, **inputs):
         # The file picker queues SheetSage2 separately. Never load its encoder here.
         if source == "reuse" and "abc" in inputs and inputs["abc"] is None:
             return ["abc"]
         may_sample = properties == "generated" or caption_mode == "generate" or LANGUAGE_CHOICES.get(inputs["language"], inputs["language"]) in ("auto", "")
+        may_sample = may_sample or (source == "reuse" and (opening_generate or continue_generate))
         if properties == "reference" and not may_sample:
-            available = reference_fields(inputs["abc"]) if inputs.get("abc") else {}
+            try:
+                selected, _ = score.select(inputs.get("abc") or "", inputs.get("start_bar", 1), inputs.get("end_bar", 0))
+            except ValueError:
+                return []  # Execution reports the invalid selection without loading CLIP.
+            available = reference_fields(selected)
             may_sample = any(key not in available for key in ("bpm", "keyscale", "timesignature"))
         if (source == "generate" or may_sample) and "clip" in inputs and inputs["clip"] is None:
             return ["clip"]
@@ -234,14 +244,25 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
     def execute(cls, source, duration, seed, properties, caption_mode, bpm, keyscale,
                 timesignature, language, plan_caption, start_bar, end_bar, duration_source,
                 max_abc_tokens, caption="", lyrics="", clip=None, abc="", audio_encoder=None,
-                plan_loop_depth=2, abc_loop_depth=2, max_plan_tokens=planning.MAX_PLAN_TOKENS, **settings):
+                plan_loop_depth=2, abc_loop_depth=2, max_plan_tokens=planning.MAX_PLAN_TOKENS,
+                opening_generate=False, opening_bars=8, continue_generate=False, **settings):
         notes = []
+        spans = []
+        reference = {}
+        anchor = None
         if source == "generate":
             abc = ""
         elif source == "reuse":
             if not abc or not abc.strip():
                 raise ValueError("A reference score is required.")
             abc, notes = score.select(abc, start_bar, end_bar)
+            reference = reference_fields(abc)
+            if opening_generate or continue_generate:
+                if clip is None:
+                    raise ValueError("Connect ACE Music Flash CLIP to generate an opening or continuation.")
+                if opening_generate and (type(opening_bars) is not int or not 1 <= opening_bars <= 128):
+                    raise ValueError("Choose between 1 and 128 opening bars.")
+                anchor = score.validate_score(splice.parse(abc))
         else:
             raise ValueError("Unknown score source.")
 
@@ -266,13 +287,55 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                                            loop_depth=abc_loop_depth, **settings)
             if not abc.strip():
                 raise ValueError("ACE Music Flash returned an empty score.")
+        elif anchor is not None:
+            def sample(prefix, stage_seed):
+                return planning.generate_abc(clip, caption, lyrics, duration, stage_seed, max_abc_tokens, plan,
+                                             prefix=prefix, loop_depth=abc_loop_depth, **settings)[0]
+
+            offset = 0
+            first = anchor.voices[0]
+            if opening_generate:
+                state = anchor.bars[first][0].state
+                header = "\n".join(splice.header_lines(anchor, state)) + "\n"
+                try:
+                    generated = splice.parse(header + score.generated_bars(sample(header, seed)))
+                    available = min(map(len, generated.bars.values()))
+                    if available < opening_bars:
+                        raise ValueError(f"Only {available} complete bars for {opening_bars} requested.")
+                    diagnostics = [note for note in generated.notes if "different bar counts" not in note]
+                    for bars in generated.bars.values():
+                        del bars[opening_bars:]
+                    opening, _ = splice.cut(generated, 0, opening_bars)
+                    opening.notes = diagnostics
+                    score.validate_score(opening)
+                    joined, join_warnings = splice.join(opening, anchor)
+                    abc = splice.write(score.validate_score(joined))
+                except ValueError as exc:
+                    raise ValueError(f"Cannot generate opening. {exc}") from exc
+                notes.extend(join_warnings)
+                notes.append(f"Opening: {opening_bars} bars.")
+                spans.append(dict(stage="Opening", start=0, end=opening_bars))
+                offset = opening_bars
+            boundary = offset + anchor.length
+            spans.append(dict(stage="Reference", start=offset, end=boundary))
+            if continue_generate:
+                prefix = abc if abc.endswith("\n") else abc + "\n"
+                try:
+                    extended, continued = score.append_generated(prefix, sample(prefix, (seed + 1) & planning.MAX_SEED), first)
+                    score.validate_score(continued)
+                except ValueError as exc:
+                    raise ValueError(f"Cannot generate continuation. {exc}") from exc
+                count = continued.length - boundary
+                notes.append(f"Continuation: {count} bars." if count else "Continuation: no complete bars were generated.")
+                if count:
+                    abc = extended
+                    spans.append(dict(stage="Continuation", start=boundary, end=continued.length))
         notes.append(f"Score: {source}. Properties: {properties}. Plan caption: {caption_mode}.")
         notes.append(f"Duration: {duration:g} s ({duration_source}).")
         if source != "generate":
-            reference = reference_fields(abc)
             for name, value in reference.items():
                 if name in fields and fields[name] != value:
-                    notes.append(f"Plan {name} overrides {value} with {fields[name]}. ABC is unchanged.")
+                    notes.append(f"Plan {name} overrides the reference value {value} with {fields[name]}.")
         try:
             facts = score.analyze(abc)
         except ValueError as exc:
@@ -280,4 +343,5 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
         else:
             notes.append(f"{facts['bars']} bars, {facts['written_seconds']:.1f} s at written bar lengths.")
             notes.extend(facts["diagnostics"])
-        return io.NodeOutput(abc, plan, float(duration), "\n".join(notes), ui={"planner_abc": [abc]})
+        return io.NodeOutput(abc, plan, float(duration), "\n".join(notes),
+                             ui={"planner_abc": [abc], "planner_spans": [spans]})

@@ -1,7 +1,7 @@
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 import { requireRoute } from "./pack_routes.js";
-import { readValues, setValues, applicable, rangeSelection, headerRows, referenceFileKind, arrangeWidgets, orderPlannerInputs, orderPlannerLinks } from "./score_state.js";
+import { readValues, setValues, applicable, rangeSelection, headerRows, scoreStages, referenceFileKind, arrangeWidgets, orderPlannerInputs, orderPlannerLinks } from "./score_state.js";
 import { referenceExecutionId, buildTranscriptionPrompt, queueTranscription, transcriptionError } from "./reference_transcribe.js";
 
 
@@ -90,7 +90,7 @@ export class ScorePanel {
     const timeline = node.addDOMWidget("score_timeline", "score_timeline", this.root,
       {serialize: false, getMinHeight: () => 94, getMaxHeight: () => 94, hideOnZoom:false});
     timeline.serialize = false; insertBefore(node, timeline, "properties");
-    for (const before of ["properties", "language", "source", "duration_source", "plan_temperature", "abc_temperature"]) separator(node, before);
+    for (const before of ["properties", "language", "source", "duration_source", "plan_temperature", "abc_temperature", "opening_generate"]) separator(node, before);
     this.range = element("div"); this.range.className = "acemusic-score-range";
     this.range.style.cssText = "width:100%;box-sizing:border-box;color:#ccd6e0;font:11px/18px sans-serif";
     this.rangeSummary = element("div"); this.rangeSummary.className="acemusic-source-summary";
@@ -112,17 +112,22 @@ export class ScorePanel {
     this.open.serialize = false; insertBefore(node, this.open, "__separator_duration_source");
     this.refresh();
   }
-  rangeHeight() { return this.data?.source?.bars && !this.executed ? 84 : 24; }
+  rangeHeight() { return this.rangeSource()?.bars ? 84 : 24; }
+  rangeSource() { return this.executed ? this.executedReference : this.data?.source; }
   note(text) { this.noteText = text; this.render(); }
   linked(names) { return this.node.inputs?.some(i => names.includes(i.name) && i.link != null); }
-  refresh(executedABC) {
+  refresh(executedABC, spans) {
     if (this.destroyed || this.dragging) return;
     updateWidgets(this.node);
     clearTimeout(this.timer);
     const serial = ++this.request, v = readValues(this.node);
     const reuse = v.source === "reuse" && !this.linked(["abc", "source", "start_bar", "end_bar"]);
-    this.executed = !reuse && !!executedABC;
-    const abc = reuse ? v.abc : executedABC;
+    const showResult = !!executedABC && (!reuse || !!spans?.length);
+    if (showResult && reuse && !this.executed) this.executedReference = this.data?.source;
+    if (!showResult || !reuse) this.executedReference = null;
+    this.executed = showResult;
+    this.executedSpans = showResult ? spans : null;
+    const abc = reuse && !showResult ? v.abc : executedABC;
     if (!abc?.trim()) {
       this.data = null;
       this.render();
@@ -132,7 +137,7 @@ export class ScorePanel {
       try {
         const response = await requireRoute(await api.fetchApi("/acemusic-kit/score/preview", {
           method: "POST", headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({abc, start: reuse ? v.start_bar : 1, end: reuse ? v.end_bar : 0}),
+          body: JSON.stringify({abc, start: reuse && !showResult ? v.start_bar : 1, end: reuse && !showResult ? v.end_bar : 0}),
         }));
         const data = await response.json();
         if (!response.ok) throw Error(data.error || "Cannot preview this score.");
@@ -169,8 +174,19 @@ export class ScorePanel {
     this.track.replaceChildren(header, body);
     if (selected?.bars) {
       const track = element("div");
-      fillStrip(track, selected.sections, selected.bars, {grid:false});
-      body.append(track, barAxis(selected.bars));
+      const stages = scoreStages(v, selected.bars, this.executed ? this.executedSpans ?? [] : null);
+      if (this.executed && stages.length) {
+        const stageTrack = element("div");
+        fillStrip(stageTrack, stages, selected.bars, {compact:true, grid:false});
+        body.append(stageTrack);
+      }
+      const planned = !this.executed && stages.length;
+      const last = planned && stages.at(-1);
+      const total = planned ? last.bar + last.bars : selected.bars;
+      fillStrip(track, planned ? stages : selected.sections, total, {grid:false});
+      const axis = barAxis(last?.unknown ? last.bar : total);
+      if (last?.unknown) axis.style.width = `${100*last.bar/total}%`;
+      body.append(track, axis);
     } else {
       body.textContent = this.data?.warnings?.[0] || (linked ? "Linked score and range resolve when run."
         : v.source === "reuse" ? "Paste ABC below or open a reference file."
@@ -179,7 +195,7 @@ export class ScorePanel {
     this.status.textContent = this.noteText || (this.executed ? "Last run" : (selected ? this.data?.warnings : this.data?.warnings?.slice(1))?.join(" ") || "");
     this.status.title = this.status.textContent;
     this.status.style.cssText = "padding:4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
-    this.renderRange(v, this.executed ? null : this.data?.source);
+    this.renderRange(v, this.rangeSource());
     updateWidgets(this.node);
     if (this.node.graph) {
       const [width, height] = this.node.size;
@@ -341,7 +357,7 @@ app.registerExtension({
     const executed = node.onExecuted;
     node.onExecuted = function (message, ...args) {
       const result = executed?.call(this, message, ...args);
-      if (message?.planner_abc?.[0]) panel.refresh(message.planner_abc[0]);
+      if (message?.planner_abc?.[0]) panel.refresh(message.planner_abc[0], message.planner_spans?.[0]);
       return result;
     };
     const removed = node.onRemoved;

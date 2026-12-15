@@ -92,11 +92,16 @@ class FlashStages:
         return plan, meta
 
     def _abc(self, tokens, plan, limit, sampling=None):
-        prefix = tokens["chat"] + plan + "\n<abc>\n"
+        abc_prefix = tokens.get("abc_prefix", "")
+        prefix = tokens["chat"] + plan + "\n<abc>\n" + abc_prefix
         ids = self._run_stage(tokens, prefix, "abc", limit, tokens["seed"], sampling)
         score = tokens["tokenizer"].decode(ids, skip_special_tokens=False)
         if "</abc>" in score:
             return score.split("</abc>", 1)[0]
+        if abc_prefix:
+            # The caller validates the generated tail against the supplied
+            # header and drops any incomplete group at the token limit.
+            return score
         # Keep complete bars when the score hit its token limit.
         header = re.search(r"(?m)^K:[^\n]*\n", score)
         bar = score.rfind("|")

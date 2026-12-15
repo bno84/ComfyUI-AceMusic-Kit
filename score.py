@@ -81,6 +81,32 @@ def select(abc, start=1, end=0):
     return splice.write(part), warnings
 
 
+GENERATED_BAR_LINE = re.compile(r"(?m)^(?![ \t]*(?:[A-Za-z]:|%))[^\n%]*\|")
+
+
+def generated_bars(tail):
+    """Keep the text through its last closed bar, including glued voice lines."""
+    tail = splice.GLUED_FIELD.sub("|\n", tail.replace("\r\n", "\n"))
+    # A token limit can cut inside a bar, section label or voice marker.
+    # Match bar lines only in music, excluding fields and comments.
+    bars = list(GENERATED_BAR_LINE.finditer(tail))
+    return tail[:bars[-1].end()] + "\n" if bars else ""
+
+
+def append_generated(prefix, tail, first_voice):
+    """Keep a model tail through its last complete voice group."""
+    generated = generated_bars(tail)
+    parsed = splice.parse(prefix + generated)
+    if len({len(voice) for voice in parsed.bars.values()}) != 1:
+        # If the last group ends partway through its voices, drop the whole
+        # group. The first voice marker identifies its beginning.
+        markers = list(re.finditer(r"(?m)^[ \t]*V:[ \t]*" + re.escape(first_voice) + r"[ \t]*$", generated))
+        if markers:
+            generated = generated_bars(generated[:markers[-1].start()])
+        parsed = splice.parse(prefix + generated)
+    return prefix + generated, parsed
+
+
 def analyze(abc):
     """Describe written meter, tempo and sections for the shared score dialect."""
     score = validate_score(splice.parse(abc))

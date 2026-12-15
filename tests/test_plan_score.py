@@ -20,6 +20,7 @@ def input_kind():
 io = types.SimpleNamespace(
     ComfyNode=object, Schema=lambda **options: options, NodeOutput=lambda *values, **kwargs: values,
     Clip=input_kind(), Combo=input_kind(), String=input_kind(), Float=input_kind(), Int=input_kind(),
+    Boolean=input_kind(),
 )
 api = types.ModuleType("comfy_api.latest")
 api.io = io
@@ -66,6 +67,8 @@ class PlanScoreTests(unittest.TestCase):
             for stage in ("plan", "abc"):
                 start = inputs.index(f"{stage}_temperature")
                 self.assertEqual(inputs[start:start + 7], controls(stage))
+            self.assertEqual(inputs[-3:], ["opening_generate", "opening_bars", "continue_generate"])
+            self.assertEqual([schema[name]["default"] for name in inputs[-3:]], [False, 8, False])
             self.assertEqual([o["name"] for o in node.define_schema()["outputs"]], ["abc", "plan", "duration", "report"])
 
     def test_selected_reference_and_overrides(self):
@@ -139,3 +142,45 @@ class PlanScoreTests(unittest.TestCase):
         self.assertEqual(node.check_lazy_status(**options), [])
         self.assertEqual(node.check_lazy_status(**options, clip=None), ["clip"])
         self.assertEqual(node.check_lazy_status(**(options | dict(abc=None))), ["abc"])
+
+    def test_reference_stages_use_the_selected_header_and_preserve_bar_content(self):
+        opening = '% intro\nV: Vocal\na16|g16|\nV: Ins\nZ2|\n'
+        tail = '% outro\nV: Vocal\nc16|\nV: Ins\nZ|\nV: Vocal\nd16|\nV: Ins\nz'
+        with patch.object(combo.planning, "generate_abc", side_effect=[(opening, ""), (tail, "")]) as compose:
+            abc, plan, duration, report = run(start_bar=11, opening_generate=True, opening_bars=1,
+                                              continue_generate=True, clip=object(), abc_loop_depth=7)
+        lead, follow = compose.call_args_list
+        self.assertTrue(lead.kwargs["prefix"].endswith("K:Am\n"))
+        self.assertEqual(lead.args[6], plan)
+        self.assertEqual(lead.kwargs["loop_depth"], 7)
+        self.assertEqual((lead.args[4], follow.args[4]), (12, 13))
+        self.assertTrue(abc.startswith(follow.kwargs["prefix"]))
+        parts = combo.splice.parse(abc)
+        self.assertEqual([bar.text for bar in parts.bars["Vocal"]], ["a16", '"Am"a16', "c16"])
+        self.assertEqual([bar.text for bar in parts.bars["Ins"]], ["Z", "A16", "Z"])
+        self.assertEqual(duration, 30)
+        for line in ("Opening: 1 bars.", "Continuation: 1 bars."):
+            self.assertIn(line, report)
+
+    def test_continuation_keeps_reference_text_and_reports_empty_generation(self):
+        anchor = NATIVE.rstrip()
+        with patch.object(combo.planning, "generate_abc", return_value=("V: Vocal\ne16|\n", "")) as compose:
+            abc, _, _, report = run(abc=anchor, continue_generate=True, clip=object())
+        self.assertEqual(compose.call_args.kwargs["prefix"], anchor + "\n")
+        self.assertEqual(abc, anchor)
+        self.assertIn("no complete bars", report)
+
+    def test_reference_stage_validation_and_lazy_clip(self):
+        for name in ("opening_generate", "continue_generate"):
+            with self.subTest(stage=name):
+                self.assertEqual(node.check_lazy_status(**(DEFAULTS | {name: True, "clip": None})), ["clip"])
+                with self.assertRaisesRegex(ValueError, "Connect ACE Music Flash CLIP"):
+                    run(**{name: True})
+        with patch.object(combo.planning, "generate_abc", return_value=("V: Vocal\ne16|\nV: Ins\nZ|\n", "")):
+            with self.assertRaisesRegex(ValueError, "Cannot generate opening.*1 complete bars for 2"):
+                run(opening_generate=True, opening_bars=2, clip=object())
+        with patch.object(combo.planning, "generate_abc", return_value=(NATIVE, "")) as compose:
+            run(source="generate", properties="locked", bpm=100, keyscale="B minor",
+                timesignature=4, clip=object(), opening_generate=True, continue_generate=True)
+        compose.assert_called_once()
+        self.assertNotIn("prefix", compose.call_args.kwargs)

@@ -66,11 +66,15 @@ def generate_plan(clip, caption, lyrics, duration, seed, *, loop_depth=2, plan_f
 
 
 def generate_abc(clip, caption, lyrics, duration, seed, max_abc_tokens=MAX_ABC_TOKENS, plan="",
-                 *, loop_depth=2, **widgets):
-    """A supplied YAML plan skips planning. Duration follows the node input."""
+                 *, loop_depth=2, prefix="", **widgets):
+    """Sample ABC after an optional prefix and return only the new text."""
     _validate(clip, duration, seed, max_abc_tokens)
+    if prefix and (not plan.strip() or ABC_END in prefix):
+        raise ValueError("ABC prefix sampling requires a plan and an open ABC score.")
     sampling = flash_sampling(widgets, "abc", "plan")
     tokens = _tokens(clip, caption, lyrics, duration, seed, plan, sampling=sampling, loop_depth=loop_depth)
+    if prefix:
+        tokens = dict(tokens, abc_prefix=prefix)
     abc = sampling["abc"]
     ids = _view(clip).generate(tokens, max_length=max_abc_tokens, temperature=abc.temperature,
                                top_k=abc.top_k, top_p=abc.top_p, repetition_penalty=abc.repetition_penalty, seed=seed)
