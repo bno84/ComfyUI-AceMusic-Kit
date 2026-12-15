@@ -23,7 +23,7 @@ function separator(node, before) {
 }
 export function bindReferenceTextbox(input, panel) {
   if (!input) return () => {};
-  input.placeholder = "Paste reference ABC or drop an ABC file";
+  input.placeholder = "Paste reference ABC, or drop an ABC or audio file";
   const over = event => {
     if (!Array.from(event.dataTransfer?.types ?? []).includes("Files")) return;
     event.preventDefault(); event.stopImmediatePropagation();
@@ -31,7 +31,7 @@ export function bindReferenceTextbox(input, panel) {
   };
   const drop = event => {
     const file = event.dataTransfer?.files?.[0];
-    if (referenceFileKind(file) !== "ABC") return;
+    if (!referenceFileKind(file)) return;
     event.preventDefault(); event.stopImmediatePropagation();
     void panel.load(file);
   };
@@ -213,7 +213,7 @@ export class ScorePanel {
     this.rangeSummary.textContent=sourceSummary(source,start,end);
     this.range.style.opacity=v.source ? "1" : ".5";
     if (!total) {
-      this.rangeSummary.textContent = "Reference ABC · paste or drop a score, or open audio below";
+      this.rangeSummary.textContent = "Reference ABC · paste a score or drop an ABC or audio file";
       this.rangeTrack.style.height = "0";
       return;
     }
@@ -368,7 +368,7 @@ app.registerExtension({
     node.onDragOver = function (event) { return Array.from(event.dataTransfer?.types ?? []).includes("Files") || over?.call(this, event); };
     node.onDragDrop = async function (event) {
       const file = event.dataTransfer?.files?.[0];
-      return (referenceFileKind(file) === "ABC" && await panel.load(file)) || await drop?.call(this, event) || false;
+      return (file && await panel.load(file)) || await drop?.call(this, event) || false;
     };
     const compute = node.computeSize;
     node.computeSize = function (...args) { const size = compute.apply(this,args); return [Math.max(560,size[0]),Math.max(920,size[1])]; };

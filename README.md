@@ -93,7 +93,7 @@ Share caption and lyrics with the music node. Choose a score source.
 
 The top strip previews the selected score. The lower strip shows the full
 reference. Drag across it to select bars or drag either edge to trim.
-Paste or drop ABC, or choose **Open ABC or audio…** to select a file.
+Paste ABC, drop an ABC or audio file on the planner, or choose **Open ABC or audio…**.
 Opening audio queues SheetSage2 using the connected encoder
 and fills the ABC editor. This turns on **Use reference** with reference properties.
 Connect **Load SheetSage2 (optional)** to **SheetSage2**.
