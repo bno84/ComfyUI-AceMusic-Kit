@@ -14,9 +14,9 @@ support. See [Development](#development) for the version used in CI.
 Open **ACE Music Kit - Song workflow** in ComfyUI's template browser under
 **ComfyUI-AceMusic-Kit**, or open the JSON from `example_workflows/`.
 
-1. Put the [default INT8 checkpoint](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/main/checkpoints/ace_music_v1_flash_int8_convrot.safetensors)
-   in `models/checkpoints/`, or select another ACE Music V1 Flash checkpoint
-   in **ACE Music Flash checkpoint**.
+1. Put the [default BF16 checkpoint](https://huggingface.co/Hippotes/ACE-Music-V1-Flash-ComfyUI/resolve/main/ace_music_v1_flash_bf16.safetensors)
+   in `models/checkpoints/`. The [INT8 ConvRot checkpoint](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/main/checkpoints/ace_music_v1_flash_int8_convrot.safetensors)
+   is a lower-memory option. The workflow uses ComfyUI’s default VAE precision.
 2. Edit **Lyrics + caption** and set **Duration (seconds)**. The example uses
    English lyrics. Leave `language` on **Auto** for Flash to choose the language,
    or select a specific language or **Instrumental**.

@@ -113,6 +113,10 @@ class SongTemplateTests(unittest.TestCase):
         self.assertEqual(image["mode"], 4)
         self.assertEqual(image["widgets_values_named"]["image"], "")
         self.assertFalse(self.node("AudioVisualizer")["widgets_values_named"]["enabled"])
+        self.assertEqual(loader["widgets_values"], ["ace_music_v1_flash_bf16.safetensors"])
+        self.assertEqual(loader["widgets_values_named"]["ckpt_name"], loader["widgets_values"][0])
+        self.assertFalse(any(n["type"] == "VAEComputeDtype"
+                             for graph in [self.workflow, *self.subgraphs.values()] for n in graph["nodes"]))
         self.assertEqual(loader["widgets_values_named"]["ckpt_name"], loader["properties"]["models"][0]["name"])
         self.assertTrue(TEMPLATE.with_suffix(".jpg").is_file())
         project_version = re.search(r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(), re.M).group(1)

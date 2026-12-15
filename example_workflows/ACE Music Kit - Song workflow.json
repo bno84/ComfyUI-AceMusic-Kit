@@ -22,8 +22,8 @@
         "Node name for S&R": "CheckpointLoaderSimple",
         "models": [
           {
-            "name": "ace_music_v1_flash_int8_convrot.safetensors",
-            "url": "https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/main/checkpoints/ace_music_v1_flash_int8_convrot.safetensors",
+            "name": "ace_music_v1_flash_bf16.safetensors",
+            "url": "https://huggingface.co/Hippotes/ACE-Music-V1-Flash-ComfyUI/resolve/main/ace_music_v1_flash_bf16.safetensors",
             "hash": "488199ccb20e60b094a89b4f0a1e3a1d490a474e82eafe81ccb7c8baaa7fa71f",
             "hash_type": "SHA256",
             "directory": "checkpoints"
@@ -74,10 +74,10 @@
         }
       ],
       "widgets_values": [
-        "ace_music_v1_flash_int8_convrot.safetensors"
+        "ace_music_v1_flash_bf16.safetensors"
       ],
       "widgets_values_named": {
-        "ckpt_name": "ace_music_v1_flash_int8_convrot.safetensors"
+        "ckpt_name": "ace_music_v1_flash_bf16.safetensors"
       },
       "title": "ACE Music Flash checkpoint"
     },
@@ -183,10 +183,10 @@
       "outputs": [],
       "title": "Model download — ACE Music Flash",
       "widgets_values": [
-        "## Model files\n\nInstall one ACE Music V1 Flash checkpoint in `models/checkpoints/` and select it in **ACE Music Flash checkpoint**.\n\n- [Comfy-Org INT8 checkpoint](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/main/checkpoints/ace_music_v1_flash_int8_convrot.safetensors) (default)\n- [Hippotes BF16 checkpoint](https://huggingface.co/Hippotes/ACE-Music-V1-Flash-ComfyUI/resolve/main/ace_music_v1_flash_bf16.safetensors)\n\nFor reference transcription only, place `sheetsage2_bf16.safetensors` in `models/audio_encoders/`. CC BY-NC 4.0 (non-commercial)"
+        "## Model files\n\nInstall one ACE Music V1 Flash checkpoint in `models/checkpoints/` and select it in **ACE Music Flash checkpoint**.\n\n- [Hippotes BF16 checkpoint](https://huggingface.co/Hippotes/ACE-Music-V1-Flash-ComfyUI/resolve/main/ace_music_v1_flash_bf16.safetensors) (default)\n- [Comfy-Org INT8 checkpoint](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/main/checkpoints/ace_music_v1_flash_int8_convrot.safetensors)\n\nFor reference transcription only, place `sheetsage2_bf16.safetensors` in `models/audio_encoders/`. CC BY-NC 4.0 (non-commercial)"
       ],
       "widgets_values_named": {
-        "text": "## Model files\n\nInstall one ACE Music V1 Flash checkpoint in `models/checkpoints/` and select it in **ACE Music Flash checkpoint**.\n\n- [Comfy-Org INT8 checkpoint](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/main/checkpoints/ace_music_v1_flash_int8_convrot.safetensors) (default)\n- [Hippotes BF16 checkpoint](https://huggingface.co/Hippotes/ACE-Music-V1-Flash-ComfyUI/resolve/main/ace_music_v1_flash_bf16.safetensors)\n\nFor reference transcription only, place `sheetsage2_bf16.safetensors` in `models/audio_encoders/`. CC BY-NC 4.0 (non-commercial)"
+        "text": "## Model files\n\nInstall one ACE Music V1 Flash checkpoint in `models/checkpoints/` and select it in **ACE Music Flash checkpoint**.\n\n- [Hippotes BF16 checkpoint](https://huggingface.co/Hippotes/ACE-Music-V1-Flash-ComfyUI/resolve/main/ace_music_v1_flash_bf16.safetensors) (default)\n- [Comfy-Org INT8 checkpoint](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/main/checkpoints/ace_music_v1_flash_int8_convrot.safetensors)\n\nFor reference transcription only, place `sheetsage2_bf16.safetensors` in `models/audio_encoders/`. CC BY-NC 4.0 (non-commercial)"
       },
       "color": "#432",
       "bgcolor": "#653"
