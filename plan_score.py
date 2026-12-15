@@ -307,6 +307,12 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                         del bars[opening_bars:]
                     opening, _ = splice.cut(generated, 0, opening_bars)
                     opening.notes = diagnostics
+                    # The next generated bar was discarded. Its tie target
+                    # cannot be assumed to exist in the independent reference.
+                    for voice, bars in opening.bars.items():
+                        if bars[-1].ties_out:
+                            bars[-1].text = bars[-1].text.rstrip()[:-1]
+                            notes.append(f"{voice}: removed a tie at the opening cut.")
                     score.validate_score(opening)
                     joined, join_warnings = splice.join(opening, anchor)
                     abc = splice.write(score.validate_score(joined))

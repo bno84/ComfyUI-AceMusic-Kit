@@ -144,11 +144,12 @@ class PlanScoreTests(unittest.TestCase):
         self.assertEqual(node.check_lazy_status(**(options | dict(abc=None))), ["abc"])
 
     def test_reference_stages_use_the_selected_header_and_preserve_bar_content(self):
-        opening = '% intro\nV: Vocal\na16|g16|\nV: Ins\nZ2|\n'
+        opening = '% intro\nV: Vocal\na16-|a16|\nV: Ins\nZ2|\n'
         tail = '% outro\nV: Vocal\nc16|\nV: Ins\nZ|\nV: Vocal\nd16|\nV: Ins\nz'
         with patch.object(combo.planning, "generate_abc", side_effect=[(opening, ""), (tail, "")]) as compose:
             abc, plan, duration, report = run(start_bar=11, opening_generate=True, opening_bars=1,
                                               continue_generate=True, clip=object(), abc_loop_depth=7)
+        self.assertIn("Vocal: removed a tie at the opening cut.", report)
         lead, follow = compose.call_args_list
         self.assertTrue(lead.kwargs["prefix"].endswith("K:Am\n"))
         self.assertEqual(lead.args[6], plan)
