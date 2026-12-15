@@ -8,7 +8,7 @@ and YAML plan so you can reuse them later.
 
 ## Install
 
-Use a ComfyUI build with native ACE Music V1 Flash support. Clone this repo
+Use ComfyUI v0.49.0 or newer, the first release with native ACE Music V1 Flash. Clone this repo
 into `ComfyUI/custom_nodes/` and install PyYAML in ComfyUI's Python environment.
 Install both packs for the song template, then restart ComfyUI.
 

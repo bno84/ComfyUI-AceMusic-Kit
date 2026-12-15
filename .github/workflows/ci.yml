@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  COMFYUI_REF: 6fe8a34635f29664a0e2b12cc135c4426fe24dda
+  COMFYUI_REF: v0.49.0
 
 jobs:
   checks:
