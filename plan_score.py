@@ -201,7 +201,6 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                                 display_name="Reference ABC"),
                 io.Int.Input("start_bar", default=1, min=1, max=1000000, display_name="First reference bar"),
                 io.Int.Input("end_bar", default=0, min=0, max=1000000, display_name="Last reference bar (0 = end)"),
-                io.Combo.Input("duration_source", options=["input", "selected bars"], display_name="Duration source"),
                 io.Combo.Input("properties", options=["generated", "reference", "locked"], display_name="Score properties",
                                tooltip="Locked uses manual tempo. With reused ABC, key and meter follow the selection."),
                 io.Float.Input("bpm", default=0, min=0, max=1000, step=0.1, display_name="Tempo (BPM)", tooltip=inherit),
@@ -219,7 +218,7 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                                  tooltip="Always on for a new score. With a reference, turn off to end at the last selected bar."),
             ],
             outputs=[io.String.Output("abc", display_name="ABC"), io.String.Output("plan", display_name="Plan"),
-                     io.Float.Output("duration", display_name="Duration"), io.String.Output("report", display_name="Report")],
+                     io.String.Output("report", display_name="Report")],
         )
 
     @classmethod
@@ -242,7 +241,7 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
 
     @classmethod
     def execute(cls, source, duration, seed, properties, caption_mode, bpm, keyscale,
-                timesignature, language, plan_caption, start_bar, end_bar, duration_source,
+                timesignature, language, plan_caption, start_bar, end_bar,
                 max_abc_tokens, caption="", lyrics="", clip=None, abc="", audio_encoder=None,
                 plan_loop_depth=2, abc_loop_depth=2, max_plan_tokens=planning.MAX_PLAN_TOKENS,
                 opening_generate=False, opening_bars=8, continue_generate=False, **settings):
@@ -266,12 +265,6 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
         else:
             raise ValueError("Unknown score source.")
 
-        if duration_source == "selected bars":
-            if not abc:
-                raise ValueError("Select a reference to use its written duration.")
-            duration = score.analyze(abc)["written_seconds"]
-        elif duration_source != "input":
-            raise ValueError("Unknown duration source.")
         duration = plan_fields.normalize("duration", duration)
         fields = resolve_fields(properties, abc, caption_mode, caption, plan_caption, bpm, keyscale, timesignature, language)
         fields["duration"] = duration
@@ -337,7 +330,7 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                     abc = extended
                     spans.append(dict(stage="Continuation", start=boundary, end=continued.length))
         notes.append(f"Score: {'reuse' if source else 'generate'}. Properties: {properties}. Plan caption: {caption_mode}.")
-        notes.append(f"Duration: {duration:g} s ({duration_source}).")
+        notes.append(f"Duration: {duration:g} s.")
         if source:
             for name, value in reference.items():
                 if name in fields and fields[name] != value:
@@ -349,5 +342,5 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
         else:
             notes.append(f"{facts['bars']} bars, {facts['written_seconds']:.1f} s at written bar lengths.")
             notes.extend(facts["diagnostics"])
-        return io.NodeOutput(abc, plan, float(duration), "\n".join(notes),
+        return io.NodeOutput(abc, plan, "\n".join(notes),
                              ui={"planner_abc": [abc], "planner_spans": [spans]})

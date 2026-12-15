@@ -93,7 +93,7 @@ export class ScorePanel {
     const timeline = node.addDOMWidget("score_timeline", "score_timeline", this.root,
       {serialize: false, getMinHeight: () => 94, getMaxHeight: () => 94, hideOnZoom:false});
     timeline.serialize = false; insertBefore(node, timeline, "properties");
-    for (const before of ["properties", "language", "opening_generate", "source", "continue_generate", "duration_source", "plan_temperature", "abc_temperature"]) separator(node, before);
+    for (const before of ["properties", "language", "opening_generate", "source", "continue_generate", "plan_temperature", "abc_temperature"]) separator(node, before);
     this.range = element("div"); this.range.className = "acemusic-score-range";
     this.range.style.cssText = "width:100%;box-sizing:border-box;color:#ccd6e0;font:11px/18px sans-serif";
     this.rangeSummary = element("div"); this.rangeSummary.className="acemusic-source-summary";
@@ -319,7 +319,7 @@ app.registerExtension({
           orderPlannerInputs(this, id => this.graph?.getLink?.(id) ?? this.graph?.links?.[id]);
           // LiteGraph restores obsolete sockets from saved workflows. Remove
           // them after links are configured so LiteGraph reindexes them.
-          for (const name of ["audio", "transcription_mode"]) {
+          for (const name of ["audio", "transcription_mode", "duration_source"]) {
             const slot = this.findInputSlot(name);
             if (slot >= 0) this.removeInput(slot);
           }
@@ -333,7 +333,6 @@ app.registerExtension({
                 || (code === "zxx" && option === "Instrumental"));
               w.value = label ?? "Auto";
             }
-            if (w.name === "duration_source" && w.value === "audio") w.value = "input";
           }
           const [width, height] = this.computeSize();
           this.setSize([Math.max(this.size[0], width), Math.max(this.size[1], height)]);

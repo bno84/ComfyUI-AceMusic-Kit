@@ -269,7 +269,8 @@
           "name": "FLOAT",
           "type": "FLOAT",
           "links": [
-            295
+            295,
+            309
           ]
         }
       ],
@@ -1539,15 +1540,6 @@
           "link": null
         },
         {
-          "localized_name": "Duration source",
-          "name": "duration_source",
-          "type": "COMBO",
-          "widget": {
-            "name": "duration_source"
-          },
-          "link": null
-        },
-        {
           "localized_name": "Score properties",
           "name": "properties",
           "type": "COMBO",
@@ -1732,14 +1724,6 @@
           ]
         },
         {
-          "localized_name": "Duration",
-          "name": "Duration",
-          "type": "FLOAT",
-          "links": [
-            309
-          ]
-        },
-        {
           "localized_name": "Report",
           "name": "Report",
           "type": "STRING",
@@ -1763,7 +1747,6 @@
         0,
         "",
         true,
-        "input",
         1,
         0.9,
         30,
@@ -1794,7 +1777,6 @@
         "end_bar": 0,
         "abc": "",
         "continue_generate": true,
-        "duration_source": "input",
         "plan_temperature": 1,
         "plan_top_p": 0.9,
         "plan_top_k": 30,
@@ -2096,7 +2078,7 @@
     [
       305,
       145,
-      3,
+      2,
       148,
       0,
       "STRING"
@@ -2119,7 +2101,7 @@
     ],
     [
       309,
-      145,
+      23,
       2,
       95,
       4,

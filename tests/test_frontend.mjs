@@ -551,3 +551,28 @@ test("planner socket order preserves workflow and subgraph links by name", () =>
     g.links.forEach((link,i)=>assert.equal(inputs[link.target_slot ?? link[4]].name, names[i]));
   }
 });
+
+test("older planners share duration with the renderer and keep Report connected", () => {
+  const node = () => ({id: 2, type: "bno84.AceMusicAdvancedPlanner",
+    inputs: [{name:"duration",link:1}], outputs: [{}, {}, {type:"FLOAT",links:[2]}, {links:[3]}]});
+  const child = {nodes: [node()], inputNode: {id:-10}, inputs:[{linkIds:[1]}],
+    links:[{id:1,origin_id:-10,origin_slot:0}, {id:2,origin_id:2,origin_slot:2}, {id:3,origin_id:2,origin_slot:3}]};
+  const graph = {nodes:[{id:1,outputs:[{links:[1]}]}, node()], definitions:{subgraphs:[child]},
+    links:[[1,1,0,2,0,"FLOAT"], [2,2,2,3,0,"FLOAT"], [3,2,3,4,0,"STRING"]]};
+  planner.orderPlannerLinks(graph);
+  planner.orderPlannerLinks(graph);
+  assert.deepEqual(graph.nodes[0].outputs[0].links, [1,2]);
+  assert.deepEqual(graph.links[1], [2,1,0,3,0,"FLOAT"]);
+  assert.equal(graph.links[2][2], 2);
+  assert.deepEqual(child.inputs[0].linkIds, [1,2]);
+  assert.equal(child.links[1].origin_id, -10);
+  assert.equal(child.links[2].origin_slot, 2);
+});
+
+test("old duration selector does not shift plan sampling settings", () => {
+  const node = {widgets:["properties","plan_temperature","plan_top_p"].map(name=>({name})),
+    configure(data) {return data.widgets_values;}};
+  planner.arrangeWidgets(node);
+  const values = ["generated", "selected bars", 0.7, 0.9];
+  assert.deepEqual(node.configure({widgets_values:values}), ["generated", 0.7, 0.9]);
+});

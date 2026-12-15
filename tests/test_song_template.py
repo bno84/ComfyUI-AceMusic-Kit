@@ -74,7 +74,12 @@ class SongTemplateTests(unittest.TestCase):
             through = next(node for node in acoustic["nodes"] if node.get("title") == passthrough)
             self.assert_connected(reroute, "", through, "value")
             self.assertEqual(links[graph_output["linkIds"][0]]["origin_id"], through["id"])
-        self.assert_connected(planner, "Duration", renderer, "duration")
+        self.assertEqual([o["name"] for o in planner["outputs"]], ["ABC", "Plan", "Report"])
+        self.assertNotIn("duration_source", planner["widgets_values_named"])
+        def duration_source(node):
+            link = next(i["link"] for i in node["inputs"] if i["name"] == "duration")
+            return next(row[1:3] for row in self.workflow["links"] if row[0] == link)
+        self.assertEqual(duration_source(planner), duration_source(renderer))
         self.assert_connected(renderer, "AUDIO", saver, "audio")
 
     def test_template_defaults_and_dependencies(self):

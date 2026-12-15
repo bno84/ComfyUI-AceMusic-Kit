@@ -78,9 +78,9 @@ Connect duration and seed as inputs on both planner nodes.
 **ACE Music Generate Plan** takes an ACE Music Flash CLIP, caption, lyrics,
 duration and seed. It always generates a YAML plan and stops before ABC.
 
-**ACE Music Advanced Planner** returns ABC, the plan, duration and a report.
-Connect the first three to Generate Music and select **use supplied plan**.
-Share caption and lyrics with the music node. Choose a score source.
+**ACE Music Advanced Planner** returns ABC, the plan and a report.
+Connect ABC and the plan to Generate Music and select **use supplied plan**.
+Share caption, lyrics and duration with the music node. Choose a score source.
 
 - With **Use reference** off, the planner writes the plan first, then composes ABC from that exact plan.
   **Generate continuation** stays on because the model generates the whole score.
@@ -88,8 +88,7 @@ Share caption and lyrics with the music node. Choose a score source.
   Enable **Generate opening** to add **Opening bars** before the selection.
   Turn off **Generate continuation** to stop at the last selected bar.
   The score strip identifies each stage and the report gives its bar count.
-  Use **input** duration to budget time for the added bars. **Selected bars**
-  estimates only the written length of the reference selection.
+  Include the added bars in your duration budget.
 
 The top strip previews the selected score. The lower strip shows the full
 reference. Drag across it to select bars or drag either edge to trim.
@@ -104,10 +103,6 @@ SheetSage2 always uses **full** mode to include chords. Running the
 planner uses the ABC without loading the encoder or reading the recording.
 If the last note cannot fit the decoded subbeat grid, try adding a second
 of silence before transcription.
-
-Choose **input** for a fixed duration or
-**selected bars** for a written estimate from grouped ABC. The estimate uses
-the original score tempo and full bar lengths. It can differ from playback.
 
 **Score properties** controls the starting values.
 
