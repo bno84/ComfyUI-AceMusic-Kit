@@ -1,0 +1,4150 @@
+{
+  "id": "07e352d3-bb89-5c1e-8beb-254bd505216d",
+  "revision": 0,
+  "last_node_id": 148,
+  "last_link_id": 309,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "CheckpointLoaderSimple",
+      "pos": [
+        0,
+        615
+      ],
+      "size": [
+        430,
+        110
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "CheckpointLoaderSimple",
+        "models": [
+          {
+            "name": "ace_music_v1_flash_int8_convrot.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/main/checkpoints/ace_music_v1_flash_int8_convrot.safetensors",
+            "hash": "488199ccb20e60b094a89b4f0a1e3a1d490a474e82eafe81ccb7c8baaa7fa71f",
+            "hash_type": "SHA256",
+            "directory": "checkpoints"
+          }
+        ],
+        "cnr_id": "comfy-core",
+        "ver": "0.38.0"
+      },
+      "inputs": [
+        {
+          "localized_name": "ckpt_name",
+          "name": "ckpt_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "ckpt_name"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "MODEL",
+          "name": "MODEL",
+          "type": "MODEL",
+          "slot_index": 0,
+          "links": [
+            150
+          ]
+        },
+        {
+          "localized_name": "CLIP",
+          "name": "CLIP",
+          "type": "CLIP",
+          "slot_index": 1,
+          "links": [
+            143,
+            306
+          ]
+        },
+        {
+          "localized_name": "VAE",
+          "name": "VAE",
+          "type": "VAE",
+          "slot_index": 2,
+          "links": [
+            151
+          ]
+        }
+      ],
+      "widgets_values": [
+        "ace_music_v1_flash_int8_convrot.safetensors"
+      ],
+      "widgets_values_named": {
+        "ckpt_name": "ace_music_v1_flash_int8_convrot.safetensors"
+      },
+      "color": "#432",
+      "bgcolor": "#653",
+      "title": "ACE Music Flash checkpoint"
+    },
+    {
+      "id": 5,
+      "type": "SeedNode",
+      "pos": [
+        0,
+        470
+      ],
+      "size": [
+        430,
+        90
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "SeedNode",
+        "cnr_id": "comfy-core",
+        "ver": "0.38.0"
+      },
+      "inputs": [
+        {
+          "localized_name": "seed",
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "seed",
+          "name": "seed",
+          "type": "INT",
+          "slot_index": 0,
+          "links": [
+            147,
+            296
+          ]
+        }
+      ],
+      "widgets_values": [
+        0,
+        "randomize"
+      ],
+      "widgets_values_named": {
+        "seed": 0,
+        "control_after_generate": "randomize"
+      },
+      "title": "Seed · shared"
+    },
+    {
+      "id": 15,
+      "type": "MarkdownNote",
+      "pos": [
+        0,
+        -343
+      ],
+      "size": [
+        1060,
+        275
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "inputs": [],
+      "outputs": [],
+      "title": "ACE Music Kit · Song workflow",
+      "widgets_values": [
+        "## Make a song\n\nEdit **Lyrics + caption** and choose a maximum duration. For an instrumental, leave the lyrics empty or use section tags, then set **Language** to **Instrumental**.\n\n**Advanced Planner** generates a YAML plan and then composes ABC. To reuse a score, paste or open it in the reference editor, then select the bars you want to keep. Use **Generate opening** or **Generate continuation** to add bars around the selection. **Load SheetSage2 (optional)** is used when opening a recording.\n\n**Acoustic** turns the supplied plan and ABC into audio. **Final outputs** embeds both in the FLAC. Keep ComfyUI metadata enabled. **Song history** opens saved songs and sends score selections back to the planner."
+      ],
+      "widgets_values_named": {
+        "text": "## Make a song\n\nEdit **Lyrics + caption** and choose a maximum duration. For an instrumental, leave the lyrics empty or use section tags, then set **Language** to **Instrumental**.\n\n**Advanced Planner** generates a YAML plan and then composes ABC. To reuse a score, paste or open it in the reference editor, then select the bars you want to keep. Use **Generate opening** or **Generate continuation** to add bars around the selection. **Load SheetSage2 (optional)** is used when opening a recording.\n\n**Acoustic** turns the supplied plan and ABC into audio. **Final outputs** embeds both in the FLAC. Keep ComfyUI metadata enabled. **Song history** opens saved songs and sends score selections back to the planner."
+      },
+      "color": "#262b31",
+      "bgcolor": "#141619"
+    },
+    {
+      "id": 17,
+      "type": "MarkdownNote",
+      "pos": [
+        0,
+        900
+      ],
+      "size": [
+        430,
+        260
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "inputs": [],
+      "outputs": [],
+      "title": "Model download — ACE Music Flash",
+      "widgets_values": [
+        "## Model files\n\nInstall one ACE Music V1 Flash checkpoint in `models/checkpoints/` and select it above.\n\n- [Comfy-Org INT8 checkpoint](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/main/checkpoints/ace_music_v1_flash_int8_convrot.safetensors) (default)\n- [Hippotes BF16 checkpoint](https://huggingface.co/Hippotes/ACE-Music-V1-Flash-ComfyUI/resolve/main/ace_music_v1_flash_bf16.safetensors)\n\nFor reference transcription only, place `sheetsage2_bf16.safetensors` in `models/audio_encoders/`. For score playback, place [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) or another SF2 in `models/soundfonts/`."
+      ],
+      "widgets_values_named": {
+        "text": "## Model files\n\nInstall one ACE Music V1 Flash checkpoint in `models/checkpoints/` and select it above.\n\n- [Comfy-Org INT8 checkpoint](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/main/checkpoints/ace_music_v1_flash_int8_convrot.safetensors) (default)\n- [Hippotes BF16 checkpoint](https://huggingface.co/Hippotes/ACE-Music-V1-Flash-ComfyUI/resolve/main/ace_music_v1_flash_bf16.safetensors)\n\nFor reference transcription only, place `sheetsage2_bf16.safetensors` in `models/audio_encoders/`. For score playback, place [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) or another SF2 in `models/soundfonts/`."
+      },
+      "color": "#262b31",
+      "bgcolor": "#141619"
+    },
+    {
+      "id": 23,
+      "type": "5424a0cb-b935-506d-849c-71421d6584bd",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        430,
+        415
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "previewExposures": [],
+        "widgetHeights": {
+          "value_1": 165,
+          "value_2": 98
+        }
+      },
+      "inputs": [
+        {
+          "label": "Lyrics",
+          "name": "value_1",
+          "type": "STRING",
+          "widget": {
+            "name": "value_1"
+          },
+          "link": null
+        },
+        {
+          "label": "Caption",
+          "name": "value_2",
+          "type": "STRING",
+          "widget": {
+            "name": "value_2"
+          },
+          "link": null
+        },
+        {
+          "label": "Maximum duration (seconds)",
+          "name": "value",
+          "type": "FLOAT",
+          "widget": {
+            "name": "value"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "label": "Lyrics",
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            91,
+            145,
+            235,
+            299
+          ]
+        },
+        {
+          "label": "Caption",
+          "name": "STRING_1",
+          "type": "STRING",
+          "links": [
+            90,
+            144,
+            236,
+            298
+          ]
+        },
+        {
+          "label": "Duration",
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": [
+            295
+          ]
+        }
+      ],
+      "widgets_values": [
+        "[verse]\nThe last train rolls along the bay\nIts windows catch the fading day\n\n[chorus]\nCarry me home across the light\nThe tide will turn again tonight",
+        "Warm indie pop with clean electric guitar, mellow bass, brushed drums, and an intimate lead vocal. Start sparse, then add soft vocal harmonies in the chorus.",
+        30
+      ],
+      "widgets_values_named": {
+        "value_1": "[verse]\nThe last train rolls along the bay\nIts windows catch the fading day\n\n[chorus]\nCarry me home across the light\nThe tide will turn again tonight",
+        "value_2": "Warm indie pop with clean electric guitar, mellow bass, brushed drums, and an intimate lead vocal. Start sparse, then add soft vocal harmonies in the chorus.",
+        "value": 30
+      }
+    },
+    {
+      "id": 30,
+      "type": "bno84.ABCPreview",
+      "pos": [
+        1120,
+        282
+      ],
+      "size": [
+        740,
+        490
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "bno84.ABCPreview",
+        "cnr_id": "comfyui-abcpreview",
+        "ver": "0.5.0"
+      },
+      "inputs": [
+        {
+          "localized_name": "abc",
+          "name": "abc",
+          "type": "STRING",
+          "link": 302
+        },
+        {
+          "localized_name": "soundfont",
+          "name": "soundfont",
+          "type": "COMBO",
+          "widget": {
+            "name": "soundfont"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [],
+      "widgets_values": [
+        "GeneralUser-GS.sf2"
+      ],
+      "widgets_values_named": {
+        "soundfont": "GeneralUser-GS.sf2"
+      },
+      "title": "ABC preview · notation and playback"
+    },
+    {
+      "id": 31,
+      "type": "bno84.ABCTimeline",
+      "pos": [
+        1120,
+        0
+      ],
+      "size": [
+        740,
+        230
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "bno84.ABCTimeline",
+        "cnr_id": "comfyui-abcpreview",
+        "ver": "0.5.0"
+      },
+      "inputs": [
+        {
+          "localized_name": "abc",
+          "name": "abc",
+          "type": "STRING",
+          "link": 301
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "seconds",
+          "name": "seconds",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "title": "ABC timeline"
+    },
+    {
+      "id": 32,
+      "type": "PreviewAny",
+      "pos": [
+        1120,
+        825
+      ],
+      "size": [
+        740,
+        178
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewAny",
+        "cnr_id": "comfy-core",
+        "ver": "0.38.0"
+      },
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 303
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "YAML plan",
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 39,
+      "type": "LoadImage",
+      "pos": [
+        2410,
+        -300
+      ],
+      "size": [
+        390,
+        245
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 4,
+      "properties": {
+        "Node name for S&R": "LoadImage",
+        "cnr_id": "comfy-core",
+        "ver": "0.38.0"
+      },
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            87
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "title": "Visualizer still",
+      "widgets_values": [
+        "",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 41,
+      "type": "MarkdownNote",
+      "pos": [
+        2860,
+        -300
+      ],
+      "size": [
+        360,
+        245
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "title": "Video export",
+      "widgets_values": [
+        "## Visualizer video\n\nTurn **enabled** on to export an MP4 with the finished song. The Audio Visualizer pack supplies the background image by default.\n\nTo use your own image, un-bypass **Visualizer still** (Ctrl+B) and choose an image. Its dimensions set the video resolution."
+      ],
+      "widgets_values_named": {
+        "text": "## Visualizer video\n\nTurn **enabled** on to export an MP4 with the finished song. The Audio Visualizer pack supplies the background image by default.\n\nTo use your own image, un-bypass **Visualizer still** (Ctrl+B) and choose an image. Its dimensions set the video resolution."
+      },
+      "color": "#2a363b",
+      "bgcolor": "#3f5159"
+    },
+    {
+      "id": 46,
+      "type": "AudioVisualizer",
+      "pos": [
+        2860,
+        0
+      ],
+      "size": [
+        360,
+        880
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "AudioVisualizer",
+        "sdcpp_audio_visualizer_widget_order": [
+          "enabled",
+          "filename_prefix",
+          "style",
+          "bar_count",
+          "optimize_size",
+          "line_thickness",
+          "stereo_mirror",
+          "stereo_gap",
+          "dot_spacing",
+          "color",
+          "band_height",
+          "gain",
+          "glow",
+          "trail",
+          "vignette",
+          "fade_in",
+          "fade_out",
+          "fps",
+          "start",
+          "duration",
+          "container",
+          "video_codec",
+          "h265_crf",
+          "h264_crf",
+          "vp9_crf",
+          "audio_codec",
+          "aac_bitrate",
+          "opus_bitrate",
+          "crf"
+        ],
+        "cnr_id": "comfyui-audiovisualizer",
+        "ver": "0.10.0"
+      },
+      "inputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 247
+        },
+        {
+          "localized_name": "enabled",
+          "name": "enabled",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "enabled"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "style",
+          "name": "style",
+          "type": "COMBO",
+          "widget": {
+            "name": "style"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "bar_count",
+          "name": "bar_count",
+          "type": "INT",
+          "widget": {
+            "name": "bar_count"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "line_thickness",
+          "name": "line_thickness",
+          "type": "FLOAT",
+          "widget": {
+            "name": "line_thickness"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "stereo_mirror",
+          "name": "stereo_mirror",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "stereo_mirror"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "stereo_gap",
+          "name": "stereo_gap",
+          "type": "INT",
+          "widget": {
+            "name": "stereo_gap"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "dot_spacing",
+          "name": "dot_spacing",
+          "type": "INT",
+          "widget": {
+            "name": "dot_spacing"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "color",
+          "name": "color",
+          "type": "COLOR",
+          "widget": {
+            "name": "color"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "band_height",
+          "name": "band_height",
+          "type": "FLOAT",
+          "widget": {
+            "name": "band_height"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "gain",
+          "name": "gain",
+          "type": "FLOAT",
+          "widget": {
+            "name": "gain"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "glow",
+          "name": "glow",
+          "type": "FLOAT",
+          "widget": {
+            "name": "glow"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "trail",
+          "name": "trail",
+          "type": "FLOAT",
+          "widget": {
+            "name": "trail"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "vignette",
+          "name": "vignette",
+          "type": "FLOAT",
+          "widget": {
+            "name": "vignette"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "fade_in",
+          "name": "fade_in",
+          "type": "FLOAT",
+          "widget": {
+            "name": "fade_in"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "fade_out",
+          "name": "fade_out",
+          "type": "FLOAT",
+          "widget": {
+            "name": "fade_out"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "fps",
+          "name": "fps",
+          "type": "COMBO",
+          "widget": {
+            "name": "fps"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "start",
+          "name": "start",
+          "type": "FLOAT",
+          "widget": {
+            "name": "start"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "duration",
+          "name": "duration",
+          "type": "FLOAT",
+          "widget": {
+            "name": "duration"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "container",
+          "name": "container",
+          "type": "COMBO",
+          "widget": {
+            "name": "container"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "video_codec",
+          "name": "video_codec",
+          "type": "COMBO",
+          "widget": {
+            "name": "video_codec"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "h265_crf",
+          "name": "h265_crf",
+          "type": "INT",
+          "widget": {
+            "name": "h265_crf"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "h264_crf",
+          "name": "h264_crf",
+          "type": "INT",
+          "widget": {
+            "name": "h264_crf"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "vp9_crf",
+          "name": "vp9_crf",
+          "type": "INT",
+          "widget": {
+            "name": "vp9_crf"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "audio_codec",
+          "name": "audio_codec",
+          "type": "COMBO",
+          "widget": {
+            "name": "audio_codec"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "aac_bitrate",
+          "name": "aac_bitrate",
+          "type": "INT",
+          "widget": {
+            "name": "aac_bitrate"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "opus_bitrate",
+          "name": "opus_bitrate",
+          "type": "INT",
+          "widget": {
+            "name": "opus_bitrate"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "crf",
+          "name": "crf",
+          "type": "INT",
+          "widget": {
+            "name": "crf"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "optimize_size",
+          "name": "optimize_size",
+          "shape": 7,
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "optimize_size"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "image",
+          "name": "image",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 87
+        },
+        {
+          "localized_name": "title",
+          "name": "title",
+          "shape": 7,
+          "type": "STRING",
+          "link": 248
+        },
+        {
+          "localized_name": "artist",
+          "name": "artist",
+          "shape": 7,
+          "type": "STRING",
+          "link": 249
+        },
+        {
+          "localized_name": "comment",
+          "name": "comment",
+          "shape": 7,
+          "type": "STRING",
+          "link": 90
+        },
+        {
+          "localized_name": "lyrics",
+          "name": "lyrics",
+          "shape": 7,
+          "type": "STRING",
+          "link": 91
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "report",
+          "name": "report",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "Visualizer video",
+      "widgets_values": [
+        false,
+        "audio/acemusic/song_viz",
+        "bars",
+        71,
+        true,
+        2,
+        false,
+        0,
+        17,
+        "#9750c4",
+        0.35,
+        1.3,
+        0,
+        0,
+        0,
+        0.5,
+        1,
+        30,
+        0,
+        0,
+        "mp4",
+        "h264",
+        18,
+        22,
+        20,
+        "aac",
+        192,
+        128,
+        -1
+      ],
+      "widgets_values_named": {
+        "enabled": false,
+        "filename_prefix": "audio/acemusic/song_viz",
+        "style": "bars",
+        "bar_count": 71,
+        "optimize_size": true,
+        "line_thickness": 2,
+        "stereo_mirror": false,
+        "stereo_gap": 0,
+        "dot_spacing": 17,
+        "color": "#9750c4",
+        "band_height": 0.35,
+        "gain": 1.3,
+        "glow": 0,
+        "trail": 0,
+        "vignette": 0,
+        "fade_in": 0.5,
+        "fade_out": 1,
+        "fps": 30,
+        "start": 0,
+        "duration": 0,
+        "container": "mp4",
+        "video_codec": "h264",
+        "h265_crf": 18,
+        "h264_crf": 22,
+        "vp9_crf": 20,
+        "audio_codec": "aac",
+        "aac_bitrate": 192,
+        "opus_bitrate": 128,
+        "crf": -1
+      }
+    },
+    {
+      "id": 50,
+      "type": "bno84.AceMusicSongHistory",
+      "pos": [
+        1920,
+        570
+      ],
+      "size": [
+        880,
+        530
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "bno84.AceMusicSongHistory",
+        "cnr_id": "comfyui-acemusic-kit",
+        "ver": "0.1.0"
+      },
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 95,
+      "type": "3dedf0aa-f931-5b52-aa1c-024a486a3f87",
+      "pos": [
+        1920,
+        0
+      ],
+      "size": [
+        430,
+        505
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "properties": {
+        "previewExposures": []
+      },
+      "inputs": [
+        {
+          "label": "Plan",
+          "name": "plan",
+          "type": "STRING",
+          "link": 308
+        },
+        {
+          "label": "ABC",
+          "name": "abc",
+          "type": "STRING",
+          "link": 307
+        },
+        {
+          "label": "Lyrics",
+          "localized_name": "lyrics",
+          "name": "lyrics",
+          "type": "STRING",
+          "link": 145
+        },
+        {
+          "label": "Caption",
+          "localized_name": "caption",
+          "name": "caption",
+          "type": "STRING",
+          "link": 144
+        },
+        {
+          "label": "Duration",
+          "localized_name": "duration",
+          "name": "duration",
+          "shape": 7,
+          "type": "FLOAT",
+          "link": 309
+        },
+        {
+          "label": "Seed",
+          "localized_name": "seed",
+          "name": "seed",
+          "type": "INT",
+          "link": 147
+        },
+        {
+          "label": "ACE Music language model",
+          "localized_name": "clip",
+          "name": "clip",
+          "type": "CLIP",
+          "link": 143
+        },
+        {
+          "label": "ACE Music acoustic model",
+          "localized_name": "model",
+          "name": "model",
+          "type": "MODEL",
+          "link": 150
+        },
+        {
+          "label": "Audio VAE",
+          "localized_name": "vae",
+          "name": "vae",
+          "type": "VAE",
+          "link": 151
+        },
+        {
+          "label": "Music temperature",
+          "name": "music_temperature",
+          "shape": 7,
+          "type": "FLOAT",
+          "widget": {
+            "name": "music_temperature"
+          },
+          "link": null
+        },
+        {
+          "label": "Music top p",
+          "name": "music_top_p",
+          "shape": 7,
+          "type": "FLOAT",
+          "widget": {
+            "name": "music_top_p"
+          },
+          "link": null
+        },
+        {
+          "label": "Music top k",
+          "name": "music_top_k",
+          "shape": 7,
+          "type": "INT",
+          "widget": {
+            "name": "music_top_k"
+          },
+          "link": null
+        },
+        {
+          "label": "Music repetition penalty",
+          "name": "music_repetition_penalty",
+          "shape": 7,
+          "type": "FLOAT",
+          "widget": {
+            "name": "music_repetition_penalty"
+          },
+          "link": null
+        },
+        {
+          "label": "Music repetition window",
+          "name": "music_penalty_window",
+          "shape": 7,
+          "type": "INT",
+          "widget": {
+            "name": "music_penalty_window"
+          },
+          "link": null
+        },
+        {
+          "label": "Loop depth",
+          "name": "loop_depth",
+          "shape": 7,
+          "type": "INT",
+          "widget": {
+            "name": "loop_depth"
+          },
+          "link": null
+        },
+        {
+          "label": "Acoustic steps",
+          "name": "steps",
+          "type": "INT",
+          "widget": {
+            "name": "steps"
+          },
+          "link": null
+        },
+        {
+          "label": "Acoustic CFG",
+          "name": "cfg",
+          "type": "FLOAT",
+          "widget": {
+            "name": "cfg"
+          },
+          "link": null
+        },
+        {
+          "label": "Sampler",
+          "name": "sampler_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "sampler_name"
+          },
+          "link": null
+        },
+        {
+          "label": "Scheduler",
+          "name": "scheduler",
+          "type": "COMBO",
+          "widget": {
+            "name": "scheduler"
+          },
+          "link": null
+        },
+        {
+          "label": "Denoise",
+          "name": "denoise",
+          "type": "FLOAT",
+          "widget": {
+            "name": "denoise"
+          },
+          "link": null
+        },
+        {
+          "label": "Duration leeway (seconds)",
+          "name": "values.b",
+          "type": "FLOAT,INT,BOOLEAN",
+          "widget": {
+            "name": "values.b"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "label": "Plan",
+          "name": "STRING_1",
+          "type": "STRING",
+          "links": [
+            233
+          ]
+        },
+        {
+          "label": "ABC",
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            234
+          ]
+        },
+        {
+          "label": "Audio",
+          "localized_name": "AUDIO",
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "links": [
+            232
+          ]
+        },
+        {
+          "name": "seconds",
+          "type": "FLOAT",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        1,
+        0.95,
+        100,
+        1.2,
+        50,
+        2,
+        15,
+        1,
+        "ab3",
+        "simple",
+        1,
+        0
+      ],
+      "widgets_values_named": {
+        "music_temperature": 1,
+        "music_top_p": 0.95,
+        "music_top_k": 100,
+        "music_repetition_penalty": 1.2,
+        "music_penalty_window": 50,
+        "loop_depth": 2,
+        "steps": 15,
+        "cfg": 1,
+        "sampler_name": "ab3",
+        "scheduler": "simple",
+        "denoise": 1,
+        "values.b": 0
+      }
+    },
+    {
+      "id": 129,
+      "type": "bno84.SaveAceMusicFlacAbcPlan",
+      "pos": [
+        2410,
+        0
+      ],
+      "size": [
+        390,
+        385
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "bno84.SaveAceMusicFlacAbcPlan",
+        "cnr_id": "comfyui-acemusic-kit",
+        "ver": "0.1.0"
+      },
+      "inputs": [
+        {
+          "localized_name": "plan",
+          "name": "plan",
+          "shape": 7,
+          "type": "STRING",
+          "link": 233
+        },
+        {
+          "localized_name": "abc",
+          "name": "abc",
+          "shape": 7,
+          "type": "STRING",
+          "link": 234
+        },
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 232
+        },
+        {
+          "localized_name": "lyrics",
+          "name": "lyrics",
+          "shape": 7,
+          "type": "STRING",
+          "link": 235
+        },
+        {
+          "localized_name": "caption",
+          "name": "caption",
+          "shape": 7,
+          "type": "STRING",
+          "link": 236
+        },
+        {
+          "localized_name": "instrumental",
+          "name": "instrumental",
+          "shape": 7,
+          "type": "BOOLEAN",
+          "link": null
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "FLAC player info",
+          "name": "flac_player_info",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "flac_player_info"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "FLAC artist",
+          "name": "flac_artist",
+          "type": "STRING",
+          "widget": {
+            "name": "flac_artist"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "FLAC title",
+          "name": "flac_title",
+          "type": "STRING",
+          "widget": {
+            "name": "flac_title"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "FLAC lyrics for instrumental",
+          "name": "flac_instrumental_lyrics",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "flac_instrumental_lyrics"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "audioUI",
+          "name": "audioUI",
+          "type": "AUDIO_UI",
+          "widget": {
+            "name": "audioUI"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "plan",
+          "name": "plan",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "abc",
+          "name": "abc",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            247
+          ]
+        },
+        {
+          "localized_name": "files",
+          "name": "files",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "localized_name": "title",
+          "name": "title",
+          "type": "STRING",
+          "links": [
+            248
+          ]
+        },
+        {
+          "localized_name": "artist",
+          "name": "artist",
+          "type": "STRING",
+          "links": [
+            249
+          ]
+        }
+      ],
+      "widgets_values": [
+        "audio/acemusic/song",
+        true,
+        "",
+        "",
+        true
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "audio/acemusic/song",
+        "flac_player_info": true,
+        "flac_artist": "",
+        "flac_title": "",
+        "flac_instrumental_lyrics": true
+      },
+      "title": "Final outputs · FLAC + ABC + plan"
+    },
+    {
+      "id": 145,
+      "type": "bno84.AceMusicAdvancedPlanner",
+      "pos": [
+        490,
+        0
+      ],
+      "size": [
+        570,
+        1330
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "bno84.AceMusicAdvancedPlanner",
+        "cnr_id": "comfyui-acemusic-kit",
+        "ver": "0.1.0"
+      },
+      "inputs": [
+        {
+          "localized_name": "clip",
+          "name": "clip",
+          "shape": 7,
+          "type": "CLIP",
+          "link": 306
+        },
+        {
+          "localized_name": "lyrics",
+          "name": "lyrics",
+          "shape": 7,
+          "type": "STRING",
+          "link": 299
+        },
+        {
+          "localized_name": "caption",
+          "name": "caption",
+          "shape": 7,
+          "type": "STRING",
+          "link": 298
+        },
+        {
+          "localized_name": "duration",
+          "name": "duration",
+          "type": "FLOAT",
+          "link": 295
+        },
+        {
+          "localized_name": "seed",
+          "name": "seed",
+          "type": "INT",
+          "link": 296
+        },
+        {
+          "localized_name": "SheetSage2",
+          "name": "audio_encoder",
+          "shape": 7,
+          "type": "AUDIO_ENCODER",
+          "link": 300
+        },
+        {
+          "localized_name": "Plan temperature",
+          "name": "plan_temperature",
+          "type": "FLOAT",
+          "widget": {
+            "name": "plan_temperature"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "Plan top p",
+          "name": "plan_top_p",
+          "type": "FLOAT",
+          "widget": {
+            "name": "plan_top_p"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "Plan top k",
+          "name": "plan_top_k",
+          "type": "INT",
+          "widget": {
+            "name": "plan_top_k"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "Plan repetition penalty",
+          "name": "plan_repetition_penalty",
+          "type": "FLOAT",
+          "widget": {
+            "name": "plan_repetition_penalty"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "Plan repetition window",
+          "name": "plan_penalty_window",
+          "type": "INT",
+          "widget": {
+            "name": "plan_penalty_window"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "Plan token budget",
+          "name": "max_plan_tokens",
+          "type": "INT",
+          "widget": {
+            "name": "max_plan_tokens"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "Plan loop depth",
+          "name": "plan_loop_depth",
+          "type": "INT",
+          "widget": {
+            "name": "plan_loop_depth"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "Score source",
+          "name": "source",
+          "type": "COMBO",
+          "widget": {
+            "name": "source"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "First reference bar",
+          "name": "start_bar",
+          "type": "INT",
+          "widget": {
+            "name": "start_bar"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "Last reference bar (0 = end)",
+          "name": "end_bar",
+          "type": "INT",
+          "widget": {
+            "name": "end_bar"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "Duration source",
+          "name": "duration_source",
+          "type": "COMBO",
+          "widget": {
+            "name": "duration_source"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "Score properties",
+          "name": "properties",
+          "type": "COMBO",
+          "widget": {
+            "name": "properties"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "Tempo (BPM)",
+          "name": "bpm",
+          "type": "FLOAT",
+          "widget": {
+            "name": "bpm"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "Key",
+          "name": "keyscale",
+          "type": "STRING",
+          "widget": {
+            "name": "keyscale"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "Beats per bar",
+          "name": "timesignature",
+          "type": "INT",
+          "widget": {
+            "name": "timesignature"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "Language",
+          "name": "language",
+          "type": "COMBO",
+          "widget": {
+            "name": "language"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "Plan caption",
+          "name": "caption_mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "caption_mode"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "Custom caption",
+          "name": "plan_caption",
+          "type": "STRING",
+          "widget": {
+            "name": "plan_caption"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "ABC temperature",
+          "name": "abc_temperature",
+          "type": "FLOAT",
+          "widget": {
+            "name": "abc_temperature"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "ABC top p",
+          "name": "abc_top_p",
+          "type": "FLOAT",
+          "widget": {
+            "name": "abc_top_p"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "ABC top k",
+          "name": "abc_top_k",
+          "type": "INT",
+          "widget": {
+            "name": "abc_top_k"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "ABC repetition penalty",
+          "name": "abc_repetition_penalty",
+          "type": "FLOAT",
+          "widget": {
+            "name": "abc_repetition_penalty"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "ABC repetition window",
+          "name": "abc_penalty_window",
+          "type": "INT",
+          "widget": {
+            "name": "abc_penalty_window"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "ABC token budget",
+          "name": "max_abc_tokens",
+          "type": "INT",
+          "widget": {
+            "name": "max_abc_tokens"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "ABC loop depth",
+          "name": "abc_loop_depth",
+          "type": "INT",
+          "widget": {
+            "name": "abc_loop_depth"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "Reference ABC",
+          "name": "abc",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "abc"
+          },
+          "link": null
+        },
+        {
+          "name": "opening_generate",
+          "localized_name": "Generate opening",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "opening_generate"
+          },
+          "link": null
+        },
+        {
+          "name": "opening_bars",
+          "localized_name": "Opening bars",
+          "type": "INT",
+          "widget": {
+            "name": "opening_bars"
+          },
+          "link": null
+        },
+        {
+          "name": "continue_generate",
+          "localized_name": "Generate continuation",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "continue_generate"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "ABC",
+          "name": "ABC",
+          "type": "STRING",
+          "links": [
+            301,
+            302,
+            307
+          ]
+        },
+        {
+          "localized_name": "Plan",
+          "name": "Plan",
+          "type": "STRING",
+          "links": [
+            303,
+            308
+          ]
+        },
+        {
+          "localized_name": "Duration",
+          "name": "Duration",
+          "type": "FLOAT",
+          "links": [
+            309
+          ]
+        },
+        {
+          "localized_name": "Report",
+          "name": "Report",
+          "type": "STRING",
+          "links": [
+            305
+          ]
+        }
+      ],
+      "widgets_values": [
+        "generated",
+        0,
+        0,
+        "",
+        "English (en)",
+        "generate",
+        "",
+        "generate",
+        1,
+        0,
+        "",
+        "input",
+        1,
+        0.9,
+        30,
+        1,
+        0,
+        1024,
+        2,
+        0.7,
+        0.9,
+        30,
+        1.01,
+        100,
+        4096,
+        3,
+        false,
+        8,
+        false
+      ],
+      "widgets_values_named": {
+        "properties": "generated",
+        "bpm": 0,
+        "timesignature": 0,
+        "keyscale": "",
+        "language": "English (en)",
+        "caption_mode": "generate",
+        "plan_caption": "",
+        "source": "generate",
+        "start_bar": 1,
+        "end_bar": 0,
+        "abc": "",
+        "duration_source": "input",
+        "plan_temperature": 1,
+        "plan_top_p": 0.9,
+        "plan_top_k": 30,
+        "plan_repetition_penalty": 1,
+        "plan_penalty_window": 0,
+        "max_plan_tokens": 1024,
+        "plan_loop_depth": 2,
+        "abc_temperature": 0.7,
+        "abc_top_p": 0.9,
+        "abc_top_k": 30,
+        "abc_repetition_penalty": 1.01,
+        "abc_penalty_window": 100,
+        "max_abc_tokens": 4096,
+        "abc_loop_depth": 3,
+        "opening_generate": false,
+        "opening_bars": 8,
+        "continue_generate": false
+      }
+    },
+    {
+      "id": 147,
+      "type": "bno84.LoadSheetSage2Optional",
+      "pos": [
+        0,
+        775
+      ],
+      "size": [
+        430,
+        75
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "bno84.LoadSheetSage2Optional",
+        "cnr_id": "comfyui-acemusic-kit",
+        "ver": "0.1.0",
+        "models": [
+          {
+            "name": "sheetsage2_bf16.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/YuE2/resolve/main/audio_encoders/sheetsage2_bf16.safetensors",
+            "directory": "audio_encoders"
+          }
+        ]
+      },
+      "inputs": [
+        {
+          "localized_name": "SheetSage2",
+          "name": "audio_encoder_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "audio_encoder_name"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "SheetSage2",
+          "name": "SheetSage2",
+          "type": "AUDIO_ENCODER",
+          "links": [
+            300
+          ]
+        }
+      ],
+      "widgets_values": [
+        "sheetsage2_bf16.safetensors"
+      ],
+      "widgets_values_named": {
+        "audio_encoder_name": "sheetsage2_bf16.safetensors"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 148,
+      "type": "PreviewAny",
+      "pos": [
+        1120,
+        1055
+      ],
+      "size": [
+        740,
+        205
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewAny",
+        "cnr_id": "comfy-core",
+        "ver": "0.38.0"
+      },
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 305
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "Score report",
+      "widgets_values": [],
+      "widgets_values_named": {}
+    }
+  ],
+  "links": [
+    [
+      87,
+      39,
+      0,
+      46,
+      30,
+      "IMAGE"
+    ],
+    [
+      90,
+      23,
+      1,
+      46,
+      33,
+      "STRING"
+    ],
+    [
+      91,
+      23,
+      0,
+      46,
+      34,
+      "STRING"
+    ],
+    [
+      232,
+      95,
+      2,
+      129,
+      2,
+      "AUDIO"
+    ],
+    [
+      233,
+      95,
+      0,
+      129,
+      0,
+      "STRING"
+    ],
+    [
+      234,
+      95,
+      1,
+      129,
+      1,
+      "STRING"
+    ],
+    [
+      235,
+      23,
+      0,
+      129,
+      3,
+      "STRING"
+    ],
+    [
+      236,
+      23,
+      1,
+      129,
+      4,
+      "STRING"
+    ],
+    [
+      247,
+      129,
+      2,
+      46,
+      0,
+      "AUDIO"
+    ],
+    [
+      248,
+      129,
+      4,
+      46,
+      31,
+      "STRING"
+    ],
+    [
+      249,
+      129,
+      5,
+      46,
+      32,
+      "STRING"
+    ],
+    [
+      145,
+      23,
+      0,
+      95,
+      2,
+      "STRING"
+    ],
+    [
+      144,
+      23,
+      1,
+      95,
+      3,
+      "STRING"
+    ],
+    [
+      147,
+      5,
+      0,
+      95,
+      5,
+      "INT"
+    ],
+    [
+      143,
+      1,
+      1,
+      95,
+      6,
+      "CLIP"
+    ],
+    [
+      150,
+      1,
+      0,
+      95,
+      7,
+      "MODEL"
+    ],
+    [
+      151,
+      1,
+      2,
+      95,
+      8,
+      "VAE"
+    ],
+    [
+      301,
+      145,
+      0,
+      31,
+      0,
+      "STRING"
+    ],
+    [
+      302,
+      145,
+      0,
+      30,
+      0,
+      "STRING"
+    ],
+    [
+      303,
+      145,
+      1,
+      32,
+      0,
+      "STRING"
+    ],
+    [
+      305,
+      145,
+      3,
+      148,
+      0,
+      "STRING"
+    ],
+    [
+      307,
+      145,
+      0,
+      95,
+      1,
+      "STRING"
+    ],
+    [
+      308,
+      145,
+      1,
+      95,
+      0,
+      "STRING"
+    ],
+    [
+      309,
+      145,
+      2,
+      95,
+      4,
+      "FLOAT"
+    ],
+    [
+      306,
+      1,
+      1,
+      145,
+      0,
+      "CLIP"
+    ],
+    [
+      299,
+      23,
+      0,
+      145,
+      1,
+      "STRING"
+    ],
+    [
+      298,
+      23,
+      1,
+      145,
+      2,
+      "STRING"
+    ],
+    [
+      295,
+      23,
+      2,
+      145,
+      3,
+      "FLOAT"
+    ],
+    [
+      296,
+      5,
+      0,
+      145,
+      4,
+      "INT"
+    ],
+    [
+      300,
+      147,
+      0,
+      145,
+      5,
+      "AUDIO_ENCODER"
+    ]
+  ],
+  "groups": [],
+  "definitions": {
+    "subgraphs": [
+      {
+        "id": "5424a0cb-b935-506d-849c-71421d6584bd",
+        "version": 1,
+        "state": {
+          "lastGroupId": 0,
+          "lastNodeId": 33,
+          "lastLinkId": 51,
+          "lastRerouteId": 0
+        },
+        "revision": 0,
+        "config": {},
+        "name": "Lyrics + caption",
+        "inputNode": {
+          "id": -10,
+          "bounding": [
+            0,
+            5,
+            175,
+            105
+          ]
+        },
+        "outputNode": {
+          "id": -20,
+          "bounding": [
+            640,
+            5,
+            125,
+            105
+          ]
+        },
+        "inputs": [
+          {
+            "id": "0d56d290-78c1-5c5a-a427-6e07bcdc8a20",
+            "name": "value_1",
+            "type": "STRING",
+            "linkIds": [
+              38
+            ],
+            "label": "Lyrics",
+            "pos": [
+              175,
+              35
+            ]
+          },
+          {
+            "id": "3b369dd5-d3f3-5a64-b9e5-3f7dff47f0df",
+            "name": "value_2",
+            "type": "STRING",
+            "linkIds": [
+              40
+            ],
+            "label": "Caption",
+            "pos": [
+              175,
+              55
+            ]
+          },
+          {
+            "id": "04fe7a30-dbbc-5d0c-ae1e-920b196374b0",
+            "name": "value",
+            "type": "FLOAT",
+            "linkIds": [
+              51
+            ],
+            "label": "Maximum duration (seconds)",
+            "pos": [
+              175,
+              75
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "id": "fb479f74-8af5-5076-a1a7-c03b06e5464d",
+            "name": "STRING",
+            "type": "STRING",
+            "linkIds": [
+              37
+            ],
+            "label": "Lyrics",
+            "pos": [
+              640,
+              35
+            ]
+          },
+          {
+            "id": "9d72857c-839f-5889-a229-821346c85e70",
+            "name": "STRING_1",
+            "type": "STRING",
+            "linkIds": [
+              39
+            ],
+            "label": "Caption",
+            "pos": [
+              640,
+              55
+            ]
+          },
+          {
+            "id": "c24b6d92-7352-52df-bc3a-87bc19146639",
+            "name": "FLOAT",
+            "type": "FLOAT",
+            "linkIds": [
+              50
+            ],
+            "label": "Duration",
+            "pos": [
+              640,
+              75
+            ]
+          }
+        ],
+        "widgets": [],
+        "nodes": [
+          {
+            "id": 27,
+            "type": "PrimitiveStringMultiline",
+            "pos": [
+              240,
+              0
+            ],
+            "size": [
+              330,
+              155
+            ],
+            "flags": {
+              "collapsed": true
+            },
+            "order": 0,
+            "mode": 0,
+            "properties": {
+              "Node name for S&R": "PrimitiveStringMultiline",
+              "cnr_id": "comfy-core",
+              "ver": "0.38.0"
+            },
+            "inputs": [
+              {
+                "localized_name": "value",
+                "name": "value",
+                "type": "STRING",
+                "widget": {
+                  "name": "value"
+                },
+                "link": 38
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "STRING",
+                "name": "STRING",
+                "type": "STRING",
+                "links": [
+                  37
+                ]
+              }
+            ],
+            "title": "Lyrics",
+            "widgets_values": [
+              ""
+            ],
+            "widgets_values_named": {
+              "value": ""
+            }
+          },
+          {
+            "id": 28,
+            "type": "PrimitiveStringMultiline",
+            "pos": [
+              240,
+              225
+            ],
+            "size": [
+              330,
+              155
+            ],
+            "flags": {
+              "collapsed": true
+            },
+            "order": 1,
+            "mode": 0,
+            "properties": {
+              "Node name for S&R": "PrimitiveStringMultiline",
+              "cnr_id": "comfy-core",
+              "ver": "0.38.0"
+            },
+            "inputs": [
+              {
+                "localized_name": "value",
+                "name": "value",
+                "type": "STRING",
+                "widget": {
+                  "name": "value"
+                },
+                "link": 40
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "STRING",
+                "name": "STRING",
+                "type": "STRING",
+                "links": [
+                  39
+                ]
+              }
+            ],
+            "title": "Caption",
+            "widgets_values": [
+              ""
+            ],
+            "widgets_values_named": {
+              "value": ""
+            }
+          },
+          {
+            "id": 33,
+            "type": "PrimitiveFloat",
+            "pos": [
+              240,
+              450
+            ],
+            "size": [
+              330,
+              80
+            ],
+            "flags": {
+              "collapsed": true
+            },
+            "order": 2,
+            "mode": 0,
+            "properties": {
+              "Node name for S&R": "PrimitiveFloat",
+              "cnr_id": "comfy-core",
+              "ver": "0.38.0"
+            },
+            "inputs": [
+              {
+                "localized_name": "value",
+                "name": "value",
+                "type": "FLOAT",
+                "widget": {
+                  "name": "value"
+                },
+                "link": 51
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "FLOAT",
+                "name": "FLOAT",
+                "type": "FLOAT",
+                "links": [
+                  50
+                ]
+              }
+            ],
+            "title": "Maximum duration (seconds)",
+            "widgets_values": [
+              30
+            ],
+            "widgets_values_named": {
+              "value": 30
+            }
+          }
+        ],
+        "groups": [],
+        "links": [
+          {
+            "id": 37,
+            "origin_id": 27,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 0,
+            "type": "STRING"
+          },
+          {
+            "id": 39,
+            "origin_id": 28,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 1,
+            "type": "STRING"
+          },
+          {
+            "id": 50,
+            "origin_id": 33,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 2,
+            "type": "FLOAT"
+          },
+          {
+            "id": 38,
+            "origin_id": -10,
+            "origin_slot": 0,
+            "target_id": 27,
+            "target_slot": 0,
+            "type": "STRING"
+          },
+          {
+            "id": 40,
+            "origin_id": -10,
+            "origin_slot": 1,
+            "target_id": 28,
+            "target_slot": 0,
+            "type": "STRING"
+          },
+          {
+            "id": 51,
+            "origin_id": -10,
+            "origin_slot": 2,
+            "target_id": 33,
+            "target_slot": 0,
+            "type": "FLOAT"
+          }
+        ],
+        "extra": {}
+      },
+      {
+        "id": "3dedf0aa-f931-5b52-aa1c-024a486a3f87",
+        "version": 1,
+        "state": {
+          "lastGroupId": 0,
+          "lastNodeId": 139,
+          "lastLinkId": 278,
+          "lastRerouteId": 0
+        },
+        "revision": 0,
+        "config": {},
+        "name": "Acoustic",
+        "inputNode": {
+          "id": -10,
+          "bounding": [
+            423.1501934617287,
+            -2.2837748566178107,
+            128,
+            228
+          ]
+        },
+        "outputNode": {
+          "id": -20,
+          "bounding": [
+            2731.866274006589,
+            -35.33853853351775,
+            128,
+            68
+          ]
+        },
+        "inputs": [
+          {
+            "id": "92b84766-beac-59c2-bd6f-05a0187f0c5f",
+            "name": "plan",
+            "type": "STRING",
+            "linkIds": [
+              199
+            ],
+            "label": "Plan",
+            "pos": [
+              551.1436574993381,
+              27.72934422882468
+            ]
+          },
+          {
+            "id": "029d08c9-e112-5ae6-967c-46688b5a928a",
+            "name": "abc",
+            "type": "STRING",
+            "linkIds": [
+              197
+            ],
+            "label": "ABC",
+            "pos": [
+              551.1436574993381,
+              47.73073322259301
+            ]
+          },
+          {
+            "id": "12587cfc-e7ac-5107-b7b1-2b80595cd02b",
+            "name": "lyrics",
+            "type": "STRING",
+            "linkIds": [
+              201
+            ],
+            "localized_name": "lyrics",
+            "label": "Lyrics",
+            "pos": [
+              551.1436574993381,
+              67.73208179293721
+            ]
+          },
+          {
+            "id": "c2384ee4-8466-5c66-b1b8-c183405b5c24",
+            "name": "caption",
+            "type": "STRING",
+            "linkIds": [
+              203
+            ],
+            "localized_name": "caption",
+            "label": "Caption",
+            "pos": [
+              551.1436574993381,
+              87.73351121012968
+            ]
+          },
+          {
+            "id": "483f5c23-a5be-53d7-82b0-d6bbe211d860",
+            "name": "duration",
+            "type": "FLOAT",
+            "linkIds": [
+              266
+            ],
+            "localized_name": "duration",
+            "label": "Duration",
+            "pos": [
+              551.1436574993381,
+              107.71278859089391
+            ]
+          },
+          {
+            "id": "2badbe5b-4ef1-5aa1-959b-9ac8c31568a6",
+            "name": "seed",
+            "type": "INT",
+            "linkIds": [
+              207
+            ],
+            "localized_name": "seed",
+            "label": "Seed",
+            "pos": [
+              551.1436574993381,
+              127.71417758466225
+            ]
+          },
+          {
+            "id": "070f77cf-94a5-5cc7-b757-e66da8092916",
+            "name": "clip",
+            "type": "CLIP",
+            "linkIds": [
+              246
+            ],
+            "localized_name": "clip",
+            "label": "ACE Music language model",
+            "pos": [
+              551.1436574993381,
+              147.71556657843058
+            ]
+          },
+          {
+            "id": "f1337df1-9dc0-59b3-b3e6-51b69b80fce4",
+            "name": "model",
+            "type": "MODEL",
+            "linkIds": [
+              15
+            ],
+            "localized_name": "model",
+            "label": "ACE Music acoustic model",
+            "pos": [
+              551.1436574993381,
+              167.71691514877477
+            ]
+          },
+          {
+            "id": "2b44a8b7-ccab-5c5f-8047-ce796840f9db",
+            "name": "vae",
+            "type": "VAE",
+            "linkIds": [
+              21
+            ],
+            "localized_name": "vae",
+            "label": "Audio VAE",
+            "pos": [
+              551.1436574993381,
+              187.71834456596724
+            ]
+          },
+          {
+            "id": "33c136a9-ed2e-5253-82f4-690a715639e3",
+            "name": "music_temperature",
+            "type": "FLOAT",
+            "linkIds": [
+              213
+            ],
+            "pos": [
+              551.1436574993381,
+              211.71553850660825
+            ]
+          },
+          {
+            "id": "3ea5c391-b703-5c84-a4c2-40b1f6dfc593",
+            "name": "music_top_p",
+            "type": "FLOAT",
+            "linkIds": [
+              215
+            ],
+            "pos": [
+              551.1436574993381,
+              239.73076017154244
+            ]
+          },
+          {
+            "id": "06da1e2d-4d41-50b4-bb8e-cfd79ee1573f",
+            "name": "music_top_k",
+            "type": "INT",
+            "linkIds": [
+              214
+            ],
+            "pos": [
+              551.1436574993381,
+              267.72381969419234
+            ]
+          },
+          {
+            "id": "306633ed-55f7-5182-bbd6-32587bc91e48",
+            "name": "music_repetition_penalty",
+            "type": "FLOAT",
+            "linkIds": [
+              216
+            ],
+            "pos": [
+              551.1436574993381,
+              295.71696006369046
+            ]
+          },
+          {
+            "id": "22ff94c6-8eca-5bfa-bf99-5f60799a5ce8",
+            "name": "music_penalty_window",
+            "type": "INT",
+            "linkIds": [
+              217
+            ],
+            "pos": [
+              551.1436574993381,
+              323.7320806700643
+            ]
+          },
+          {
+            "id": "a5beea01-9501-5f03-bc3a-5c92c33b9baa",
+            "name": "loop_depth",
+            "type": "INT",
+            "linkIds": [
+              218
+            ],
+            "pos": [
+              551.1436574993381,
+              351.7252311454185
+            ]
+          },
+          {
+            "id": "5722e1f2-9216-5223-844b-a0a140c00bae",
+            "name": "steps",
+            "type": "INT",
+            "linkIds": [
+              219
+            ],
+            "pos": [
+              551.1436574993381,
+              379.71837151491667
+            ]
+          },
+          {
+            "id": "ba890fc0-f630-598f-b3ad-e2a60842f54a",
+            "name": "cfg",
+            "type": "FLOAT",
+            "linkIds": [
+              220
+            ],
+            "pos": [
+              551.1436574993381,
+              407.71143103756657
+            ]
+          },
+          {
+            "id": "71c122b8-dbb2-51c5-bd67-f08959f91823",
+            "name": "sampler_name",
+            "type": "COMBO",
+            "linkIds": [
+              221
+            ],
+            "pos": [
+              551.1436574993381,
+              435.7266425966447
+            ]
+          },
+          {
+            "id": "d3af3e21-82ab-5660-b18b-c837bea9da90",
+            "name": "scheduler",
+            "type": "COMBO",
+            "linkIds": [
+              222
+            ],
+            "pos": [
+              551.1436574993381,
+              463.71969201343853
+            ]
+          },
+          {
+            "id": "4ba0de64-9cc0-5954-8acd-9bf54925db63",
+            "name": "denoise",
+            "type": "FLOAT",
+            "linkIds": [
+              223
+            ],
+            "pos": [
+              551.1436574993381,
+              491.7128424887928
+            ]
+          },
+          {
+            "id": "81128569-16bc-51d6-a313-4122b0181cd1",
+            "name": "values.b",
+            "type": "FLOAT,INT,BOOLEAN",
+            "linkIds": [
+              269
+            ],
+            "label": "Duration leeway (seconds)",
+            "pos": [
+              551.1436574993381,
+              519.7279732010226
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "id": "5ad0be79-fd53-5005-ac19-b888d564358b",
+            "name": "STRING_1",
+            "type": "STRING",
+            "linkIds": [
+              227
+            ],
+            "label": "Plan",
+            "pos": [
+              2731.8772482072563,
+              -5.349524282936411
+            ]
+          },
+          {
+            "id": "aa7f1ef9-35c6-5f1a-a787-1a3e714594fa",
+            "name": "STRING",
+            "type": "STRING",
+            "linkIds": [
+              225
+            ],
+            "label": "ABC",
+            "pos": [
+              2731.8772482072563,
+              14.650441070810494
+            ]
+          },
+          {
+            "id": "6f22adf9-74e5-5f6e-8943-68d592251411",
+            "name": "AUDIO",
+            "type": "AUDIO",
+            "linkIds": [
+              76
+            ],
+            "localized_name": "AUDIO",
+            "label": "Audio",
+            "pos": [
+              2731.8772482072563,
+              34.65044684518601
+            ]
+          },
+          {
+            "id": "ff52ab05-8a14-5d3a-8fd0-e629191712bd",
+            "name": "seconds",
+            "type": "FLOAT",
+            "linkIds": [
+              278
+            ],
+            "pos": [
+              2731.8772482072563,
+              54.65045261956154
+            ]
+          }
+        ],
+        "widgets": [],
+        "nodes": [
+          {
+            "id": 7,
+            "type": "TextEncodeAceMusicFlash",
+            "pos": [
+              1020.544003815441,
+              22.661416936936945
+            ],
+            "size": [
+              440,
+              654
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "showAdvanced": false,
+            "properties": {
+              "Node name for S&R": "TextEncodeAceMusicFlash",
+              "cnr_id": "comfy-core",
+              "ver": "0.38.0"
+            },
+            "inputs": [
+              {
+                "localized_name": "clip",
+                "name": "clip",
+                "type": "CLIP",
+                "link": 246
+              },
+              {
+                "localized_name": "caption",
+                "name": "caption",
+                "type": "STRING",
+                "widget": {
+                  "name": "caption"
+                },
+                "link": 204
+              },
+              {
+                "localized_name": "lyrics",
+                "name": "lyrics",
+                "type": "STRING",
+                "widget": {
+                  "name": "lyrics"
+                },
+                "link": 202
+              },
+              {
+                "localized_name": "duration",
+                "name": "duration",
+                "type": "FLOAT",
+                "widget": {
+                  "name": "duration"
+                },
+                "link": 270
+              },
+              {
+                "localized_name": "seed",
+                "name": "seed",
+                "type": "INT",
+                "widget": {
+                  "name": "seed"
+                },
+                "link": 208
+              },
+              {
+                "localized_name": "generate missing ABC",
+                "name": "use_abc",
+                "type": "BOOLEAN",
+                "widget": {
+                  "name": "use_abc"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "Plan mode",
+                "name": "plan_mode",
+                "shape": 7,
+                "type": "COMFY_DYNAMICCOMBO_V3",
+                "widget": {
+                  "name": "plan_mode"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "plan",
+                "name": "plan_mode.plan",
+                "shape": 7,
+                "type": "STRING",
+                "widget": {
+                  "name": "plan_mode.plan"
+                },
+                "link": 200
+              },
+              {
+                "localized_name": "abc",
+                "name": "abc",
+                "shape": 7,
+                "type": "STRING",
+                "widget": {
+                  "name": "abc"
+                },
+                "link": 198
+              },
+              {
+                "localized_name": "music_temperature",
+                "name": "music_temperature",
+                "shape": 7,
+                "type": "FLOAT",
+                "widget": {
+                  "name": "music_temperature"
+                },
+                "link": 213
+              },
+              {
+                "localized_name": "music_top_k",
+                "name": "music_top_k",
+                "shape": 7,
+                "type": "INT",
+                "widget": {
+                  "name": "music_top_k"
+                },
+                "link": 214
+              },
+              {
+                "localized_name": "music_top_p",
+                "name": "music_top_p",
+                "shape": 7,
+                "type": "FLOAT",
+                "widget": {
+                  "name": "music_top_p"
+                },
+                "link": 215
+              },
+              {
+                "localized_name": "music_repetition_penalty",
+                "name": "music_repetition_penalty",
+                "shape": 7,
+                "type": "FLOAT",
+                "widget": {
+                  "name": "music_repetition_penalty"
+                },
+                "link": 216
+              },
+              {
+                "localized_name": "music_penalty_window",
+                "name": "music_penalty_window",
+                "shape": 7,
+                "type": "INT",
+                "widget": {
+                  "name": "music_penalty_window"
+                },
+                "link": 217
+              },
+              {
+                "localized_name": "abc_temperature",
+                "name": "abc_temperature",
+                "shape": 7,
+                "type": "FLOAT",
+                "widget": {
+                  "name": "abc_temperature"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "abc_top_k",
+                "name": "abc_top_k",
+                "shape": 7,
+                "type": "INT",
+                "widget": {
+                  "name": "abc_top_k"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "abc_top_p",
+                "name": "abc_top_p",
+                "shape": 7,
+                "type": "FLOAT",
+                "widget": {
+                  "name": "abc_top_p"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "abc_repetition_penalty",
+                "name": "abc_repetition_penalty",
+                "shape": 7,
+                "type": "FLOAT",
+                "widget": {
+                  "name": "abc_repetition_penalty"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "abc_penalty_window",
+                "name": "abc_penalty_window",
+                "shape": 7,
+                "type": "INT",
+                "widget": {
+                  "name": "abc_penalty_window"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "loop_depth",
+                "name": "loop_depth",
+                "shape": 7,
+                "type": "INT",
+                "widget": {
+                  "name": "loop_depth"
+                },
+                "link": 218
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "CONDITIONING",
+                "name": "CONDITIONING",
+                "type": "CONDITIONING",
+                "slot_index": 0,
+                "links": [
+                  14,
+                  16
+                ]
+              },
+              {
+                "localized_name": "seconds",
+                "name": "seconds",
+                "type": "FLOAT",
+                "slot_index": 1,
+                "links": [
+                  13,
+                  278
+                ]
+              }
+            ],
+            "widgets_values": [
+              "",
+              "",
+              31,
+              7,
+              "fixed",
+              false,
+              "use supplied plan",
+              "",
+              "",
+              1,
+              100,
+              0.95,
+              1.2,
+              50,
+              0.7,
+              30,
+              0.9,
+              1.005,
+              100,
+              2
+            ],
+            "widgets_values_named": {
+              "caption": "",
+              "lyrics": "",
+              "duration": 31,
+              "seed": 7,
+              "control_after_generate": "fixed",
+              "use_abc": false,
+              "plan_mode": "use supplied plan",
+              "plan_mode.plan": "",
+              "abc": "",
+              "music_temperature": 1,
+              "music_top_k": 100,
+              "music_top_p": 0.95,
+              "music_repetition_penalty": 1.2,
+              "music_penalty_window": 50,
+              "abc_temperature": 0.7,
+              "abc_top_k": 30,
+              "abc_top_p": 0.9,
+              "abc_repetition_penalty": 1.005,
+              "abc_penalty_window": 100,
+              "loop_depth": 2
+            }
+          },
+          {
+            "id": 8,
+            "type": "EmptyAceMusicFlashLatentAudio",
+            "pos": [
+              1524.6612611230337,
+              20.661416936936945
+            ],
+            "size": [
+              300,
+              90
+            ],
+            "flags": {
+              "collapsed": false
+            },
+            "order": 1,
+            "mode": 0,
+            "properties": {
+              "Node name for S&R": "EmptyAceMusicFlashLatentAudio",
+              "cnr_id": "comfy-core",
+              "ver": "0.38.0"
+            },
+            "inputs": [
+              {
+                "localized_name": "seconds",
+                "name": "seconds",
+                "type": "FLOAT",
+                "widget": {
+                  "name": "seconds"
+                },
+                "link": 13
+              },
+              {
+                "localized_name": "batch_size",
+                "name": "batch_size",
+                "type": "INT",
+                "widget": {
+                  "name": "batch_size"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "LATENT",
+                "name": "LATENT",
+                "type": "LATENT",
+                "slot_index": 0,
+                "links": [
+                  18
+                ]
+              }
+            ],
+            "widgets_values": [
+              31,
+              1
+            ],
+            "widgets_values_named": {
+              "seconds": 31,
+              "batch_size": 1
+            }
+          },
+          {
+            "id": 9,
+            "type": "ConditioningZeroOut",
+            "pos": [
+              1524.6612611230337,
+              162.800663506035
+            ],
+            "size": [
+              300,
+              90
+            ],
+            "flags": {
+              "collapsed": false
+            },
+            "order": 2,
+            "mode": 0,
+            "properties": {
+              "Node name for S&R": "ConditioningZeroOut",
+              "cnr_id": "comfy-core",
+              "ver": "0.38.0"
+            },
+            "inputs": [
+              {
+                "localized_name": "conditioning",
+                "name": "conditioning",
+                "type": "CONDITIONING",
+                "link": 14
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "CONDITIONING",
+                "name": "CONDITIONING",
+                "type": "CONDITIONING",
+                "slot_index": 0,
+                "links": [
+                  17
+                ]
+              }
+            ]
+          },
+          {
+            "id": 10,
+            "type": "KSampler",
+            "pos": [
+              1888.7785184306263,
+              20.661416936936902
+            ],
+            "size": [
+              330,
+              300
+            ],
+            "flags": {},
+            "order": 3,
+            "mode": 0,
+            "properties": {
+              "Node name for S&R": "KSampler",
+              "cnr_id": "comfy-core",
+              "ver": "0.38.0"
+            },
+            "inputs": [
+              {
+                "localized_name": "model",
+                "name": "model",
+                "type": "MODEL",
+                "link": 15
+              },
+              {
+                "localized_name": "seed",
+                "name": "seed",
+                "type": "INT",
+                "widget": {
+                  "name": "seed"
+                },
+                "link": 211
+              },
+              {
+                "localized_name": "steps",
+                "name": "steps",
+                "type": "INT",
+                "widget": {
+                  "name": "steps"
+                },
+                "link": 219
+              },
+              {
+                "localized_name": "cfg",
+                "name": "cfg",
+                "type": "FLOAT",
+                "widget": {
+                  "name": "cfg"
+                },
+                "link": 220
+              },
+              {
+                "localized_name": "sampler_name",
+                "name": "sampler_name",
+                "type": "COMBO",
+                "widget": {
+                  "name": "sampler_name"
+                },
+                "link": 221
+              },
+              {
+                "localized_name": "scheduler",
+                "name": "scheduler",
+                "type": "COMBO",
+                "widget": {
+                  "name": "scheduler"
+                },
+                "link": 222
+              },
+              {
+                "localized_name": "positive",
+                "name": "positive",
+                "type": "CONDITIONING",
+                "link": 16
+              },
+              {
+                "localized_name": "negative",
+                "name": "negative",
+                "type": "CONDITIONING",
+                "link": 17
+              },
+              {
+                "localized_name": "latent_image",
+                "name": "latent_image",
+                "type": "LATENT",
+                "link": 18
+              },
+              {
+                "localized_name": "denoise",
+                "name": "denoise",
+                "type": "FLOAT",
+                "widget": {
+                  "name": "denoise"
+                },
+                "link": 223
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "LATENT",
+                "name": "LATENT",
+                "type": "LATENT",
+                "slot_index": 0,
+                "links": [
+                  20
+                ]
+              }
+            ],
+            "widgets_values": [
+              7,
+              "fixed",
+              15,
+              1,
+              "ab3",
+              "simple",
+              1
+            ],
+            "widgets_values_named": {
+              "seed": 7,
+              "control_after_generate": "fixed",
+              "steps": 15,
+              "cfg": 1,
+              "sampler_name": "ab3",
+              "scheduler": "simple",
+              "denoise": 1
+            }
+          },
+          {
+            "id": 11,
+            "type": "VAEDecodeAudio",
+            "pos": [
+              2282.8957757382186,
+              20.661416936936902
+            ],
+            "size": [
+              330,
+              59.05670189832688
+            ],
+            "flags": {
+              "collapsed": false
+            },
+            "order": 4,
+            "mode": 0,
+            "properties": {
+              "Node name for S&R": "VAEDecodeAudio",
+              "cnr_id": "comfy-core",
+              "ver": "0.38.0"
+            },
+            "inputs": [
+              {
+                "localized_name": "samples",
+                "name": "samples",
+                "type": "LATENT",
+                "link": 20
+              },
+              {
+                "localized_name": "vae",
+                "name": "vae",
+                "type": "VAE",
+                "link": 21
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "AUDIO",
+                "name": "AUDIO",
+                "type": "AUDIO",
+                "slot_index": 0,
+                "links": [
+                  76
+                ]
+              }
+            ]
+          },
+          {
+            "id": 117,
+            "type": "Reroute",
+            "pos": [
+              748.3470986385848,
+              -1.9458710393544862
+            ],
+            "size": [
+              75,
+              26
+            ],
+            "flags": {},
+            "order": 5,
+            "mode": 0,
+            "properties": {
+              "showOutputText": false,
+              "horizontal": false
+            },
+            "inputs": [
+              {
+                "name": "",
+                "type": "*",
+                "link": 197
+              }
+            ],
+            "outputs": [
+              {
+                "name": "",
+                "type": "*",
+                "links": [
+                  198,
+                  224
+                ]
+              }
+            ]
+          },
+          {
+            "id": 118,
+            "type": "Reroute",
+            "pos": [
+              748.3470986385848,
+              -57.60986091397275
+            ],
+            "size": [
+              75,
+              26
+            ],
+            "flags": {},
+            "order": 6,
+            "mode": 0,
+            "properties": {
+              "showOutputText": false,
+              "horizontal": false
+            },
+            "inputs": [
+              {
+                "name": "",
+                "type": "*",
+                "link": 199
+              }
+            ],
+            "outputs": [
+              {
+                "name": "",
+                "type": "*",
+                "links": [
+                  200,
+                  226
+                ]
+              }
+            ]
+          },
+          {
+            "id": 119,
+            "type": "Reroute",
+            "pos": [
+              748.3470986385848,
+              53.71811883526378
+            ],
+            "size": [
+              75,
+              26
+            ],
+            "flags": {},
+            "order": 7,
+            "mode": 0,
+            "properties": {
+              "showOutputText": false,
+              "horizontal": false
+            },
+            "inputs": [
+              {
+                "name": "",
+                "type": "*",
+                "link": 201
+              }
+            ],
+            "outputs": [
+              {
+                "name": "",
+                "type": "*",
+                "links": [
+                  202
+                ]
+              }
+            ]
+          },
+          {
+            "id": 120,
+            "type": "Reroute",
+            "pos": [
+              748.3470986385848,
+              109.38210870988205
+            ],
+            "size": [
+              75,
+              26
+            ],
+            "flags": {},
+            "order": 8,
+            "mode": 0,
+            "properties": {
+              "showOutputText": false,
+              "horizontal": false
+            },
+            "inputs": [
+              {
+                "name": "",
+                "type": "*",
+                "link": 203
+              }
+            ],
+            "outputs": [
+              {
+                "name": "",
+                "type": "*",
+                "links": [
+                  204
+                ]
+              }
+            ]
+          },
+          {
+            "id": 123,
+            "type": "Reroute",
+            "pos": [
+              748.3470986385848,
+              220.7100884591186
+            ],
+            "size": [
+              75,
+              26
+            ],
+            "flags": {},
+            "order": 9,
+            "mode": 0,
+            "properties": {
+              "showOutputText": false,
+              "horizontal": false
+            },
+            "inputs": [
+              {
+                "name": "",
+                "type": "*",
+                "link": 207
+              }
+            ],
+            "outputs": [
+              {
+                "name": "",
+                "type": "*",
+                "links": [
+                  208,
+                  211
+                ]
+              }
+            ]
+          },
+          {
+            "id": 126,
+            "type": "PrimitiveStringMultiline",
+            "pos": [
+              2282.8957757382186,
+              -31.60986091397274
+            ],
+            "size": [
+              210,
+              88
+            ],
+            "flags": {
+              "collapsed": true
+            },
+            "order": 10,
+            "mode": 0,
+            "properties": {
+              "Node name for S&R": "PrimitiveStringMultiline",
+              "cnr_id": "comfy-core",
+              "ver": "0.38.0"
+            },
+            "inputs": [
+              {
+                "localized_name": "value",
+                "name": "value",
+                "type": "STRING",
+                "widget": {
+                  "name": "value"
+                },
+                "link": 224
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "STRING",
+                "name": "STRING",
+                "type": "STRING",
+                "links": [
+                  225
+                ]
+              }
+            ],
+            "title": "ABC passthrough",
+            "widgets_values": [
+              ""
+            ],
+            "widgets_values_named": {
+              "value": ""
+            }
+          },
+          {
+            "id": 128,
+            "type": "PrimitiveStringMultiline",
+            "pos": [
+              2282.8957757382186,
+              -83.8811387648824
+            ],
+            "size": [
+              210,
+              88
+            ],
+            "flags": {
+              "collapsed": true
+            },
+            "order": 11,
+            "mode": 0,
+            "properties": {
+              "Node name for S&R": "PrimitiveStringMultiline",
+              "cnr_id": "comfy-core",
+              "ver": "0.38.0"
+            },
+            "inputs": [
+              {
+                "localized_name": "value",
+                "name": "value",
+                "type": "STRING",
+                "widget": {
+                  "name": "value"
+                },
+                "link": 226
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "STRING",
+                "name": "STRING",
+                "type": "STRING",
+                "links": [
+                  227
+                ]
+              }
+            ],
+            "title": "Plan passthrough",
+            "widgets_values": [
+              ""
+            ],
+            "widgets_values_named": {
+              "value": ""
+            }
+          },
+          {
+            "id": 135,
+            "type": "ComfyMathExpression",
+            "pos": [
+              644.173799464232,
+              780.4733941175989
+            ],
+            "size": [
+              256.6993585383543,
+              148
+            ],
+            "flags": {},
+            "order": 12,
+            "mode": 0,
+            "properties": {
+              "Node name for S&R": "ComfyMathExpression",
+              "cnr_id": "comfy-core",
+              "ver": "0.38.0"
+            },
+            "inputs": [
+              {
+                "localized_name": "expression",
+                "name": "expression",
+                "type": "STRING",
+                "widget": {
+                  "name": "expression"
+                },
+                "link": null
+              },
+              {
+                "name": "values",
+                "type": "COMFY_AUTOGROW_V3",
+                "link": null
+              },
+              {
+                "localized_name": "a",
+                "name": "values.a",
+                "shape": 7,
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 266
+              },
+              {
+                "localized_name": "b",
+                "name": "values.b",
+                "shape": 7,
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 268
+              },
+              {
+                "localized_name": "c",
+                "name": "values.c",
+                "shape": 7,
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "FLOAT",
+                "name": "FLOAT",
+                "type": "FLOAT",
+                "links": [
+                  270
+                ]
+              },
+              {
+                "localized_name": "INT",
+                "name": "INT",
+                "type": "INT",
+                "links": []
+              },
+              {
+                "localized_name": "BOOL",
+                "name": "BOOL",
+                "type": "BOOLEAN",
+                "links": []
+              }
+            ],
+            "title": "Duration + leeway",
+            "widgets_values": [
+              "a + b"
+            ],
+            "widgets_values_named": {
+              "expression": "a + b"
+            }
+          },
+          {
+            "id": 139,
+            "type": "PrimitiveFloat",
+            "pos": [
+              644.173799464232,
+              666.2279865337931
+            ],
+            "size": [
+              256.6993585383543,
+              59.05670189832688
+            ],
+            "flags": {},
+            "order": 13,
+            "mode": 0,
+            "properties": {
+              "Node name for S&R": "PrimitiveFloat",
+              "cnr_id": "comfy-core",
+              "ver": "0.38.0"
+            },
+            "inputs": [
+              {
+                "localized_name": "value",
+                "name": "value",
+                "type": "FLOAT",
+                "widget": {
+                  "name": "value"
+                },
+                "link": 269
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "FLOAT",
+                "name": "FLOAT",
+                "type": "FLOAT",
+                "links": [
+                  268
+                ]
+              }
+            ],
+            "title": "Duration leeway",
+            "widgets_values": [
+              0
+            ],
+            "widgets_values_named": {
+              "value": 0
+            }
+          }
+        ],
+        "groups": [],
+        "links": [
+          {
+            "id": 13,
+            "origin_id": 7,
+            "origin_slot": 1,
+            "target_id": 8,
+            "target_slot": 0,
+            "type": "FLOAT"
+          },
+          {
+            "id": 14,
+            "origin_id": 7,
+            "origin_slot": 0,
+            "target_id": 9,
+            "target_slot": 0,
+            "type": "CONDITIONING"
+          },
+          {
+            "id": 16,
+            "origin_id": 7,
+            "origin_slot": 0,
+            "target_id": 10,
+            "target_slot": 6,
+            "type": "CONDITIONING"
+          },
+          {
+            "id": 17,
+            "origin_id": 9,
+            "origin_slot": 0,
+            "target_id": 10,
+            "target_slot": 7,
+            "type": "CONDITIONING"
+          },
+          {
+            "id": 18,
+            "origin_id": 8,
+            "origin_slot": 0,
+            "target_id": 10,
+            "target_slot": 8,
+            "type": "LATENT"
+          },
+          {
+            "id": 20,
+            "origin_id": 10,
+            "origin_slot": 0,
+            "target_id": 11,
+            "target_slot": 0,
+            "type": "LATENT"
+          },
+          {
+            "id": 211,
+            "origin_id": 123,
+            "origin_slot": 0,
+            "target_id": 10,
+            "target_slot": 1,
+            "type": "INT"
+          },
+          {
+            "id": 224,
+            "origin_id": 117,
+            "origin_slot": 0,
+            "target_id": 126,
+            "target_slot": 0,
+            "type": "STRING"
+          },
+          {
+            "id": 226,
+            "origin_id": 118,
+            "origin_slot": 0,
+            "target_id": 128,
+            "target_slot": 0,
+            "type": "STRING"
+          },
+          {
+            "id": 227,
+            "origin_id": 128,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 0,
+            "type": "STRING"
+          },
+          {
+            "id": 225,
+            "origin_id": 126,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 1,
+            "type": "STRING"
+          },
+          {
+            "id": 76,
+            "origin_id": 11,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 2,
+            "type": "AUDIO"
+          },
+          {
+            "id": 278,
+            "origin_id": 7,
+            "origin_slot": 1,
+            "target_id": -20,
+            "target_slot": 3,
+            "type": "FLOAT"
+          },
+          {
+            "id": 204,
+            "origin_id": 120,
+            "origin_slot": 0,
+            "target_id": 7,
+            "target_slot": 1,
+            "type": "STRING"
+          },
+          {
+            "id": 202,
+            "origin_id": 119,
+            "origin_slot": 0,
+            "target_id": 7,
+            "target_slot": 2,
+            "type": "STRING"
+          },
+          {
+            "id": 270,
+            "origin_id": 135,
+            "origin_slot": 0,
+            "target_id": 7,
+            "target_slot": 3,
+            "type": "FLOAT"
+          },
+          {
+            "id": 208,
+            "origin_id": 123,
+            "origin_slot": 0,
+            "target_id": 7,
+            "target_slot": 4,
+            "type": "INT"
+          },
+          {
+            "id": 200,
+            "origin_id": 118,
+            "origin_slot": 0,
+            "target_id": 7,
+            "target_slot": 7,
+            "type": "STRING"
+          },
+          {
+            "id": 198,
+            "origin_id": 117,
+            "origin_slot": 0,
+            "target_id": 7,
+            "target_slot": 8,
+            "type": "STRING"
+          },
+          {
+            "id": 268,
+            "origin_id": 139,
+            "origin_slot": 0,
+            "target_id": 135,
+            "target_slot": 3,
+            "type": "FLOAT"
+          },
+          {
+            "id": 199,
+            "origin_id": -10,
+            "origin_slot": 0,
+            "target_id": 118,
+            "target_slot": 0,
+            "type": "*"
+          },
+          {
+            "id": 197,
+            "origin_id": -10,
+            "origin_slot": 1,
+            "target_id": 117,
+            "target_slot": 0,
+            "type": "*"
+          },
+          {
+            "id": 201,
+            "origin_id": -10,
+            "origin_slot": 2,
+            "target_id": 119,
+            "target_slot": 0,
+            "type": "*"
+          },
+          {
+            "id": 203,
+            "origin_id": -10,
+            "origin_slot": 3,
+            "target_id": 120,
+            "target_slot": 0,
+            "type": "*"
+          },
+          {
+            "id": 266,
+            "origin_id": -10,
+            "origin_slot": 4,
+            "target_id": 135,
+            "target_slot": 2,
+            "type": "FLOAT,INT,BOOLEAN"
+          },
+          {
+            "id": 207,
+            "origin_id": -10,
+            "origin_slot": 5,
+            "target_id": 123,
+            "target_slot": 0,
+            "type": "*"
+          },
+          {
+            "id": 246,
+            "origin_id": -10,
+            "origin_slot": 6,
+            "target_id": 7,
+            "target_slot": 0,
+            "type": "CLIP"
+          },
+          {
+            "id": 15,
+            "origin_id": -10,
+            "origin_slot": 7,
+            "target_id": 10,
+            "target_slot": 0,
+            "type": "MODEL"
+          },
+          {
+            "id": 21,
+            "origin_id": -10,
+            "origin_slot": 8,
+            "target_id": 11,
+            "target_slot": 1,
+            "type": "VAE"
+          },
+          {
+            "id": 213,
+            "origin_id": -10,
+            "origin_slot": 9,
+            "target_id": 7,
+            "target_slot": 9,
+            "type": "FLOAT"
+          },
+          {
+            "id": 215,
+            "origin_id": -10,
+            "origin_slot": 10,
+            "target_id": 7,
+            "target_slot": 11,
+            "type": "FLOAT"
+          },
+          {
+            "id": 214,
+            "origin_id": -10,
+            "origin_slot": 11,
+            "target_id": 7,
+            "target_slot": 10,
+            "type": "INT"
+          },
+          {
+            "id": 216,
+            "origin_id": -10,
+            "origin_slot": 12,
+            "target_id": 7,
+            "target_slot": 12,
+            "type": "FLOAT"
+          },
+          {
+            "id": 217,
+            "origin_id": -10,
+            "origin_slot": 13,
+            "target_id": 7,
+            "target_slot": 13,
+            "type": "INT"
+          },
+          {
+            "id": 218,
+            "origin_id": -10,
+            "origin_slot": 14,
+            "target_id": 7,
+            "target_slot": 19,
+            "type": "INT"
+          },
+          {
+            "id": 219,
+            "origin_id": -10,
+            "origin_slot": 15,
+            "target_id": 10,
+            "target_slot": 2,
+            "type": "INT"
+          },
+          {
+            "id": 220,
+            "origin_id": -10,
+            "origin_slot": 16,
+            "target_id": 10,
+            "target_slot": 3,
+            "type": "FLOAT"
+          },
+          {
+            "id": 221,
+            "origin_id": -10,
+            "origin_slot": 17,
+            "target_id": 10,
+            "target_slot": 4,
+            "type": "COMBO"
+          },
+          {
+            "id": 222,
+            "origin_id": -10,
+            "origin_slot": 18,
+            "target_id": 10,
+            "target_slot": 5,
+            "type": "COMBO"
+          },
+          {
+            "id": 223,
+            "origin_id": -10,
+            "origin_slot": 19,
+            "target_id": 10,
+            "target_slot": 9,
+            "type": "FLOAT"
+          },
+          {
+            "id": 269,
+            "origin_id": -10,
+            "origin_slot": 20,
+            "target_id": 139,
+            "target_slot": 0,
+            "type": "FLOAT"
+          }
+        ],
+        "extra": {}
+      }
+    ]
+  },
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.42,
+      "offset": [
+        70,
+        395
+      ]
+    },
+    "workflowRendererVersion": "LG"
+  },
+  "version": 0.4
+}

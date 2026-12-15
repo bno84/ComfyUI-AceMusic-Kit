@@ -2,6 +2,41 @@
 
 **0.1.0 · Unreleased** — Helpers for ComfyUI's native ACE Music V1 Flash nodes.
 
+## Getting started
+
+Install this pack in ComfyUI's `custom_nodes/` alongside
+[ABC Preview 0.5.0+](https://github.com/bno84/ComfyUI-ABCPreview) for notation,
+playback and the score timeline, and
+[Audio Visualizer 0.10.0+](https://github.com/bno84/ComfyUI-AudioVisualizer) for
+the template's video branch. Use a ComfyUI build with native ACE Music V1 Flash
+support. See [Development](#development) for the version used in CI.
+
+Open **ACE Music Kit - Song workflow** in ComfyUI's template browser under
+**ComfyUI-AceMusic-Kit**, or open the JSON from `example_workflows/`.
+
+1. Put the [default INT8 checkpoint](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/main/checkpoints/ace_music_v1_flash_int8_convrot.safetensors)
+   in `models/checkpoints/`, or select another ACE Music V1 Flash checkpoint
+   in **ACE Music Flash checkpoint**.
+2. Edit **Lyrics + caption** and set the maximum duration. The example uses
+   English vocals. Change **Language** in **ACE Music Advanced Planner** to
+   match your lyrics. Choose **Instrumental** for a song without vocals.
+3. Leave **Score source** on **generate** for a new score, then run. **Seed · shared**
+   randomizes after each run by default. Change it to **fixed** to reuse a seed.
+
+**ABC preview** and **ABC timeline** display the generated score. Put
+[GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) or another SF2 in
+`models/soundfonts/` for playback. **YAML plan** and **Score report** show what
+the planner used. **Acoustic** renders the song, and **Final outputs** saves
+FLACs under `output/audio/acemusic/` with the ABC and plan embedded. Keep
+ComfyUI metadata enabled.
+
+**Visualizer video** is off by default. Enable it to render an MP4 using the
+Audio Visualizer pack's default background. For a custom background, un-bypass
+**Visualizer still** and choose an image. Install
+[SheetSage2](https://huggingface.co/Comfy-Org/YuE2/resolve/main/audio_encoders/sheetsage2_bf16.safetensors)
+in `models/audio_encoders/` if you want to open and transcribe a recording
+as a reference.
+
 ## Save a song with its plan
 
 1. Group caption, lyrics and maximum duration in a subgraph using two
@@ -44,11 +79,16 @@ Connect duration and seed as inputs on both planner nodes.
 duration and seed. It always generates a YAML plan and stops before ABC.
 
 **ACE Music Advanced Planner** returns ABC, the plan, duration and a report.
-Connect the first three to Generate Music with supplied plan and ABC enabled.
+Connect the first three to Generate Music and select **use supplied plan**.
 Share caption and lyrics with the music node. Choose a score source.
 
 - **generate** writes the plan first, then composes ABC from that exact plan.
 - **reuse** takes pasted or linked ABC. Select inclusive bars before planning.
+  Enable **Generate opening** to add **Opening bars** before the selection.
+  Enable **Generate continuation** to extend the score after the selection.
+  The score strip identifies each stage and the report gives its bar count.
+  Use **input** duration to budget time for the added bars. **Selected bars**
+  estimates only the written length of the reference selection.
 
 The top strip previews the selected score. The lower strip shows the full
 reference. Drag across it to select bars or drag either edge to trim.
@@ -77,8 +117,9 @@ the original score tempo and full bar lengths. It can differ from playback.
   plan and leave the written ABC intact.
 
 Disabled fields keep their values for later. **Language** and **Plan caption** are
-independent of score properties. Choose **auto** to let Flash decide, **zxx**
-for instrumentals or one of the 50 [vocal training codes](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/acemusic/lm/conditions.py).
+independent of score properties. Choose **Auto** to let Flash decide,
+**Instrumental** to write `zxx`, or a named language such as **English (en)**
+from the 50 [vocal training languages](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/acemusic/lm/conditions.py).
 Auto can require a CLIP even with locked properties. **Plan caption** independently generates
 a description, reuses the prompt or takes custom text. The planner writes
 bpm, caption, duration, keyscale, language and timesignature in that order.
@@ -132,7 +173,8 @@ named links on load. Update numeric output indices in older API prompts.
 
 Place this checkout in ComfyUI's `custom_nodes/` and restart ComfyUI.
 Use a build with ACE Music V1 Flash support. CI pins `6fe8a34635f2`.
-There are no extra Python dependencies or bundled workflows.
+The pack depends on PyYAML. The song template and its preview image live in
+`example_workflows/`.
 
 Run `python3 -m unittest discover -s tests` and `node --test tests/*.mjs`.
 With ComfyUI's dependencies installed, run
