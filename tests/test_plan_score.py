@@ -69,7 +69,7 @@ class PlanScoreTests(unittest.TestCase):
                 start = inputs.index(f"{stage}_temperature")
                 self.assertEqual(inputs[start:start + 7], controls(stage))
             self.assertEqual(inputs[-3:], ["opening_generate", "opening_bars", "continue_generate"])
-            self.assertEqual([schema[name]["default"] for name in inputs[-3:]], [False, 8, False])
+            self.assertEqual([schema[name]["default"] for name in inputs[-3:]], [False, 8, True])
             self.assertEqual([o["name"] for o in node.define_schema()["outputs"]], ["abc", "plan", "duration", "report"])
 
     def test_selected_reference_and_overrides(self):

@@ -83,9 +83,10 @@ Connect the first three to Generate Music and select **use supplied plan**.
 Share caption and lyrics with the music node. Choose a score source.
 
 - With **Use reference** off, the planner writes the plan first, then composes ABC from that exact plan.
+  **Generate continuation** stays on because the model generates the whole score.
 - With **Use reference** on, the planner takes pasted or linked ABC. Select inclusive bars before planning.
   Enable **Generate opening** to add **Opening bars** before the selection.
-  Enable **Generate continuation** to extend the score after the selection.
+  Turn off **Generate continuation** to stop at the last selected bar.
   The score strip identifies each stage and the report gives its bar count.
   Use **input** duration to budget time for the added bars. **Selected bars**
   estimates only the written length of the reference selection.

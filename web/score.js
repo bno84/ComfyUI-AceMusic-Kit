@@ -53,6 +53,9 @@ export function updateWidgets(node) {
     const w = node.widgets?.find(w => w.name === name);
     if (w && "disabled" in w) w.disabled = !enabled;
   }
+  // With no reference, the generated span is the entire score.
+  const continuation = node.widgets.find(w => w.name === "continue_generate");
+  if (!v.source && continuation && continuation.value !== true) continuation.value = true;
   // Keep the numeric controls for linked ABC and unsupported notation.
   for (const w of node.widgets) {
     if (["start_bar", "end_bar"].includes(w.name)) {
