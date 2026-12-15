@@ -1751,8 +1751,8 @@
       "widgets_values": [
         "soft maximum",
         "generated",
-        0,
-        0,
+        120,
+        4,
         "",
         "Auto",
         "generate",
@@ -1781,8 +1781,8 @@
       ],
       "widgets_values_named": {
         "properties": "generated",
-        "bpm": 0,
-        "timesignature": 0,
+        "bpm": 120,
+        "timesignature": 4,
         "keyscale": "",
         "language": "Auto",
         "caption_mode": "generate",

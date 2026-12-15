@@ -611,3 +611,11 @@ test("bpm follows score properties and loads both saved panel orders", () => {
   const current = ["target", "locked", 125, 3, "D major", "Auto", 0.9, 2, 0.7];
   for (const values of [old, current]) assert.deepEqual(node.configure({widgets_values:values}), current);
 });
+
+test("planner replaces only zero tempo and meter placeholders", () => {
+  const node = {widgets:["bpm", "timesignature"].map(name => ({name})), configure(data) {return data;}};
+  planner.arrangeWidgets(node);
+  const old = node.configure({widgets_values:[0, 3], widgets_values_named:{bpm:95, timesignature:0}});
+  assert.deepEqual(old.widgets_values, [120, 3]);
+  assert.deepEqual(old.widgets_values_named, {bpm:95, timesignature:4});
+});

@@ -181,6 +181,17 @@ export function arrangeWidgets(node) {
         data = {...data, widgets_values: ordered.map(name => Object.hasOwn(saved, name) ? saved[name] : STAGE_DEFAULTS[name])};
       }
     }
+    // Replace the former zero placeholders before numeric widgets clamp them.
+    for (const [name, fallback] of [["bpm", 120], ["timesignature", 4]]) {
+      const slot = ordered.indexOf(name);
+      if (slot < 0) continue;
+      if (data.widgets_values?.[slot] === 0) {
+        data = {...data, widgets_values: data.widgets_values.with(slot, fallback)};
+      }
+      if (data.widgets_values_named?.[name] === 0) {
+        data = {...data, widgets_values_named: {...data.widgets_values_named, [name]: fallback}};
+      }
+    }
     // Migrate both forms before ComfyUI coerces a nonempty string to true.
     const index = ordered.indexOf("source");
     if (index >= 0) {
