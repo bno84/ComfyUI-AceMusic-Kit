@@ -22,6 +22,8 @@ for lower memory use.
 
 ## Getting started
 
+![ACE Music Kit Song workflow](docs/workflow-screenshot.png)
+
 Open **ACE Music Kit - Song workflow** under **ComfyUI-AceMusic-Kit** in the
 template browser. Set **Lyrics + caption** and **Duration (seconds)**.
 Leave **Use reference** off for a new song.
