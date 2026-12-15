@@ -1756,10 +1756,13 @@
         "Auto",
         "generate",
         "",
+        false,
+        8,
         "generate",
         1,
         0,
         "",
+        false,
         "input",
         1,
         0.9,
@@ -1774,10 +1777,7 @@
         1.005,
         100,
         8192,
-        2,
-        false,
-        8,
-        false
+        2
       ],
       "widgets_values_named": {
         "properties": "generated",
@@ -1787,10 +1787,13 @@
         "language": "Auto",
         "caption_mode": "generate",
         "plan_caption": "",
+        "opening_generate": false,
+        "opening_bars": 8,
         "source": "generate",
         "start_bar": 1,
         "end_bar": 0,
         "abc": "",
+        "continue_generate": false,
         "duration_source": "input",
         "plan_temperature": 1,
         "plan_top_p": 0.9,
@@ -1805,10 +1808,7 @@
         "abc_repetition_penalty": 1.005,
         "abc_penalty_window": 100,
         "max_abc_tokens": 8192,
-        "abc_loop_depth": 2,
-        "opening_generate": false,
-        "opening_bars": 8,
-        "continue_generate": false
+        "abc_loop_depth": 2
       }
     },
     {

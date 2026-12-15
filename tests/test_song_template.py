@@ -90,7 +90,7 @@ class SongTemplateTests(unittest.TestCase):
         self.assertFalse(saver["widgets_values_named"]["flac_player_info"])
         self.assertFalse(saver["widgets_values"][1])
         self.assertEqual(planner["widgets_values_named"]["abc"], "")
-        self.assertEqual(planner["widgets_values"][22:26], [1.005, 100, 8192, 2])
+        self.assertEqual(planner["widgets_values"][-4:], [1.005, 100, 8192, 2])
         for name, value in (("abc_repetition_penalty", 1.005), ("max_abc_tokens", 8192), ("abc_loop_depth", 2)):
             self.assertEqual(planner["widgets_values_named"][name], value)
         self.assertFalse(planner["widgets_values_named"]["opening_generate"])

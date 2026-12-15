@@ -91,7 +91,8 @@ export function arrangeWidgets(node) {
   const groups = [
     "properties", "bpm", "timesignature", "keyscale", "language",
     "caption_mode", "plan_caption",
-    "source", "start_bar", "end_bar", "abc",
+    "opening_generate", "opening_bars",
+    "source", "start_bar", "end_bar", "abc", "continue_generate",
     "duration_source", "duration", "seed", "control_after_generate",
   ];
   const rank = name => groups.includes(name) ? groups.indexOf(name) : groups.length;
@@ -123,7 +124,13 @@ export function arrangeWidgets(node) {
         data = {...data, widgets_values: values};
       }
       const current = positional ? original : ordered;
-      const layout = values.length === current.length ? current : current.filter(name => !Object.hasOwn(STAGE_DEFAULTS, name));
+      const withoutStages = current.filter(name => !Object.hasOwn(STAGE_DEFAULTS, name));
+      let layout = values.length === current.length ? current : withoutStages;
+      // The first stage-enabled panel appended all three values after sampling.
+      if (!positional && layout === current && current.includes("opening_generate") &&
+          typeof values[current.indexOf("opening_generate")] === "string" && typeof values.at(-1) === "boolean") {
+        layout = [...withoutStages, ...Object.keys(STAGE_DEFAULTS)];
+      }
       const old = legacy(layout);
       // Mode used to follow either Score source or the ABC editor.
       const saved = values.length === old.length + 1 ? old : layout;

@@ -453,9 +453,11 @@ test("planner restores old reuse workflows and preserves new stage controls acro
   };
   planner.arrangeWidgets(node);
   const old = ["reference", "reuse", "X:1", 19, 3];
-  assert.deepEqual(node.configure({widgets_values: old}), [...old, false, 8, false]);
-  assert.deepEqual(node.configure({widgets_values: [19, 3, "reuse", "reference", "X:1"]}), [...old, false, 8, false]);
-  const current = [...old, true, 6, true];
+  const defaults = ["reference", false, 8, "reuse", "X:1", false, 19, 3];
+  assert.deepEqual(node.configure({widgets_values: old}), defaults);
+  assert.deepEqual(node.configure({widgets_values: [19, 3, "reuse", "reference", "X:1"]}), defaults);
+  const current = ["reference", true, 6, "reuse", "X:1", true, 19, 3];
+  assert.deepEqual(node.configure({widgets_values: [...old, true, 6, true]}), current);
   assert.deepEqual(node.configure({widgets_values: current}), current);
 });
 
