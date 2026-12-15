@@ -50,3 +50,28 @@ Keep the packs installable together. Include `AceMusic` in new bno84 node and ex
   workaround during an audio run.
 - Confirm the repository URL, add artwork, verify a minimum ComfyUI release,
   and restore registry validation and publishing before tagging a release.
+
+## Flash defaults and audio check
+
+Compared the live ComfyUI schemas with [ACE Music Flash at 5ea44b7](https://github.com/ACE-Music/ACE-Music-V1-Flash/tree/5ea44b700136fdbc12cf75cfc3f2048c5efa942f/acemusic).
+All three stages match the sampling defaults in `options.py`.
+
+| Stage | Temperature | Top p | Top k | Repetition penalty | Window |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Plan | 1 | 0.9 | 30 | 1 | 0 |
+| ABC | 0.7 | 0.9 | 30 | 1.005 | 100 |
+| Music tokens | 1 | 0.95 | 100 | 1.2 | 50 |
+
+The plan and ABC budgets match `lm/stages.py` at 1024 and 8192 tokens.
+Both default to two loop passes as in `lm/loop_config.py`. The kit allows
+depths through 20, while upstream's launch setting accepts 1 through 3.
+
+Audio sampling is a separate choice. Upstream `solver.py` defaults to
+midpoint with 16 steps. ComfyUI's native Flash sampler defaults to AB3
+with 15 steps, which matches upstream's step count when AB3 is selected.
+
+A ROCm smoke test used Advanced Planner with English (en), seed 421 and
+a 12-second limit. TextEncodeAceMusicFlash received the generated ABC
+and supplied YAML plan. Its duration output drove EmptyAceMusicFlashLatentAudio.
+KSampler with AB3, 15 steps, simple scheduling and CFG 1 produced a latent
+that decoded to 12 seconds of stereo audio at 48 kHz, matching the encoder.
