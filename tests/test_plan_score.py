@@ -112,6 +112,24 @@ class PlanScoreTests(unittest.TestCase):
         self.assertEqual(tuple(yaml.safe_load(plan)), fields.FIELDS)
         self.assertEqual(yaml.safe_load(plan)["timesignature"], 4)
 
+    def test_reordered_plan_fields_keep_locks_and_canonical_output(self):
+        sample = Mock(side_effect=["caption: Jazz\nduration: 600\nbpm: 90\n</think>",
+                                   "language: en\nduration: 40\ntimesignature: 3\nkeyscale: D major\n</think>"])
+        plan = yaml.safe_load(fields.sample(dict(duration=22), sample))
+        self.assertEqual(tuple(plan), fields.FIELDS)
+        self.assertEqual(list(plan.values()), [90, "Jazz", 22, "D major", "en", 3])
+        self.assertEqual(sample.call_count, 2)
+
+    def test_missing_field_reports_keys(self):
+        fixed = dict(duration=22, bpm=90, caption="Jazz")
+        with self.assertRaisesRegex(ValueError, "Missing generated plan fields language.*keyscale, timesignature"):
+            fields.sample(fixed, lambda _: "keyscale: D major\ntimesignature: 3\n</think>")
+
+    def test_bad_speculative_suffix_does_not_invalidate_open_fields(self):
+        fixed = dict(duration=22, keyscale="D major", language="en", timesignature=3)
+        plan = fields.sample(fixed, lambda _: "caption: Jazz\nbpm: 90\nduration: [\n</think>")
+        self.assertEqual(yaml.safe_load(plan)["duration"], 22)
+
     def test_planning_never_transcribes(self):
         encoder = Mock()
         abc, _, duration, _ = run(audio_encoder=encoder)
@@ -132,7 +150,7 @@ class PlanScoreTests(unittest.TestCase):
             run(source=False)
 
     def test_rejects_bad_generation_and_invalid_captions(self):
-        for response in ("bpm: 90", "caption: x\nbpm: 90\n</think>", "bpm: 90\n</think>"):
+        for response in ("bpm: 90", "bpm: 90\n</think>"):
             with self.assertRaises(ValueError):
                 fields.sample(dict(duration=30), lambda _: response)
         with self.assertRaises(ValueError):

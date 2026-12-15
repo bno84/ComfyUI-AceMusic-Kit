@@ -48,12 +48,24 @@ def sample(fields, generate):
             tail = generate(prefix)
             if not tail.endswith("</think>"):
                 raise ValueError("ACE Music Flash did not finish the plan.")
-            # Ignore the speculative suffix from the first fixed field onward.
+            # Field order matters when building the next prefix. Read by name
+            # so a repeated locked field cannot truncate or override this run.
             stop = next((i for i in range(index, len(FIELDS)) if FIELDS[i] in fields), len(FIELDS))
-            if stop < len(FIELDS):
-                tail = re.split(r"(?m)^(?:" + "|".join(FIELDS[stop:]) + r"):", tail, maxsplit=1)[0]
-            block = yaml.safe_load(tail.removesuffix("</think>"))
-            if not isinstance(block, dict) or list(block) != list(FIELDS[index:stop]):
-                raise ValueError(f"Expected plan fields {', '.join(FIELDS[index:stop])} in trained order.")
-            values.update(ordered(block))
+            needed = FIELDS[index:stop]
+            body = tail.removesuffix("</think>")
+            try:
+                block = yaml.safe_load(body)
+            except yaml.YAMLError:
+                # A malformed speculative suffix after the next lock is disposable.
+                if stop == len(FIELDS):
+                    raise
+                head = re.split(r"(?m)^(?:" + "|".join(FIELDS[stop:]) + r"):", body, maxsplit=1)[0]
+                block = yaml.safe_load(head)
+            if not isinstance(block, dict):
+                raise ValueError(f"Expected a YAML mapping for {', '.join(needed)}, got {type(block).__name__}.")
+            missing = [name for name in needed if name not in block]
+            if missing:
+                received = ", ".join(map(str, block)) or "(none)"
+                raise ValueError(f"Missing generated plan fields {', '.join(missing)}. Received keys {received}.")
+            values.update(ordered({name: block[name] for name in needed}))
     return dump(values)
