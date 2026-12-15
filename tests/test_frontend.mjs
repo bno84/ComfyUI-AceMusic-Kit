@@ -585,3 +585,17 @@ test("soft maximum needs sampling even when other fields are fixed", () => {
     inputs:{duration_mode:"target",duration:45}}});
   assert.deepEqual(items.map(item => item.group), ["duration", "duration"]);
 });
+
+test("saved song templates update promoted duration labels and keep custom titles", () => {
+  const old = "Maximum duration (seconds)";
+  const port = {id:"04fe7a30-dbbc-5d0c-ae1e-920b196374b0", name:"value", label:old, linkIds:[51]};
+  const inner = {id:33, title:old};
+  const graph = {id:"song", inputs:[port], nodes:[inner], links:[{id:51,target_id:33}]};
+  const input = {name:"value", label:old};
+  const root = {nodes:[{type:"song", inputs:[input]}], definitions:{subgraphs:[graph]}};
+  planner.orderPlannerLinks(root);
+  for (const value of [port.label, input.label, inner.title]) assert.equal(value, "Duration (seconds)");
+  inner.title = "My duration";
+  planner.orderPlannerLinks(root);
+  assert.equal(inner.title, "My duration");
+});

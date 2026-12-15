@@ -197,7 +197,7 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                 io.Clip.Input("clip", optional=True, lazy=True),
                 io.AudioEncoder.Input("audio_encoder", optional=True, lazy=True, display_name="SheetSage2",
                                       tooltip="Used only when opening an audio file in the reference editor."),
-                io.Combo.Input("duration_mode", display_name="Duration is", options=["soft maximum", "target"],
+                io.Combo.Input("duration_mode", display_name="Duration mode", options=["soft maximum", "target"],
                                default="soft maximum", tooltip="Soft maximum keeps shorter predictions. Target sets the plan to the requested seconds. ABC timing may vary."),
                 *prompt_inputs(),
                 io.Boolean.Input("source", default=False, display_name="Use reference"),

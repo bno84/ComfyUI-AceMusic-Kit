@@ -83,7 +83,7 @@ Connect ABC and the plan to Generate Music and select **use supplied plan**.
 Share caption and lyrics with the music node. Connect `plan_duration` to the
 Acoustic subgraph, which adds render leeway separately.
 
-**Duration is** controls the YAML sent to ABC generation. **Soft maximum**
+**Duration mode** controls the YAML sent to ABC generation. **Soft maximum**
 keeps shorter model predictions and caps longer ones at the input seconds.
 **Target** sets the plan to the input seconds. Neither mode trims the score.
 The written music may run a few seconds longer or shorter. The output

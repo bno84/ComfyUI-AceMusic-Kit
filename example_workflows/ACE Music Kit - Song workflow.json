@@ -1449,7 +1449,7 @@
           "link": 300
         },
         {
-          "localized_name": "Duration is",
+          "localized_name": "Duration mode",
           "name": "duration_mode",
           "type": "COMBO",
           "widget": {

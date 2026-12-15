@@ -218,13 +218,50 @@ function migrateDuration(node, links) {
   }
 }
 
+// Existing copies of the song template store the promoted label on the
+// instance, the subgraph port and the Float node inside the subgraph.
+function updateDurationLabels(workflow) {
+  const graphs = workflow.definitions?.subgraphs ?? [];
+  const old = "Maximum duration (seconds)";
+  const label = "Duration (seconds)";
+  for (const graph of graphs) {
+    const port = graph.inputs?.find(input => input.id === "04fe7a30-dbbc-5d0c-ae1e-920b196374b0");
+    if (!port) continue;
+    const oldIntro = "Edit **Lyrics + caption** and choose a maximum duration.";
+    const intro = "Edit **Lyrics + caption** and set **Duration (seconds)**.";
+    for (const note of workflow.nodes ?? []) {
+      if (note.widgets_values?.[0]?.startsWith?.("## Make a song")) {
+        note.widgets_values[0] = note.widgets_values[0].replace(oldIntro, intro);
+        if (typeof note.widgets_values_named?.text === "string")
+          note.widgets_values_named.text = note.widgets_values_named.text.replace(oldIntro, intro);
+      }
+    }
+    if (port.label === old) port.label = label;
+    for (const link of graph.links ?? []) {
+      if (!port.linkIds?.includes(link.id)) continue;
+      const target = graph.nodes.find(n => n.id === link.target_id);
+      if (target?.title === old) target.title = label;
+    }
+    for (const parent of [workflow, ...graphs]) {
+      for (const node of parent.nodes ?? []) {
+        if (node.type !== graph.id) continue;
+        const input = node.inputs?.find(i => i.name === port.name);
+        if (input?.label === old) input.label = label;
+      }
+    }
+  }
+}
+
 // Workflow links address slots by index, including inside subgraphs.
 export function orderPlannerLinks(workflow) {
+  updateDurationLabels(workflow);
   for (const graph of [workflow, ...(workflow.definitions?.subgraphs ?? [])]) {
     const planners = graph.nodes?.filter(n => n.type === "bno84.AceMusicAdvancedPlanner");
     if (!planners?.length) continue;
     const links = new Map((graph.links ?? []).map(link => [link.id ?? link[0], link]));
     for (const node of planners) {
+      const mode = node.inputs?.find(input => input.name === "duration_mode");
+      if (mode?.localized_name === "Duration is") mode.localized_name = "Duration mode";
       migrateDuration(node, links);
       orderPlannerInputs(node, id => links.get(id));
     }
