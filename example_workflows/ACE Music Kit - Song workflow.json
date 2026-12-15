@@ -142,7 +142,7 @@
       ],
       "size": [
         340,
-        326
+        500
       ],
       "flags": {},
       "order": 2,
@@ -154,10 +154,10 @@
       "outputs": [],
       "title": "ACE Music Kit · Song workflow",
       "widgets_values": [
-        "## Make a song\n\nEdit **Lyrics + caption** and choose a maximum duration. For an instrumental, leave the lyrics empty or use section tags, then set **Language** to **Instrumental**.\n\n**Advanced Planner** generates a YAML plan and then composes ABC. To reuse a score, paste or open it in the reference editor, then select the bars you want to keep. Use **Generate opening** or **Generate continuation** to add bars around the selection. **Load SheetSage2 (optional)** is used when opening a recording.\n\n**Acoustic** turns the supplied plan and ABC into audio. **Final outputs** embeds both in the FLAC. Keep ComfyUI metadata enabled. **Song history** opens saved songs and sends score selections back to the planner."
+        "## Make a song\n\nEdit **Lyrics + caption** and choose a maximum duration. For an instrumental, leave the lyrics empty or use section tags, then set **Language** to **Instrumental**.\n\n**Advanced Planner** generates a YAML plan and then composes ABC. To reuse a score, paste or open it in the reference editor, then select the bars you want to keep. Use **Generate opening** or **Generate continuation** to add bars around the selection. **Load SheetSage2 (optional)** is used when opening a recording.\n\n**Acoustic** turns the supplied plan and ABC into audio. **Final outputs** embeds both in the FLAC. Keep ComfyUI metadata enabled. **Song history** opens saved songs and sends score selections back to the planner.\n\n[Official prompting guide](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/docs/PROMPTING.md)\n\nFor an LLM prompting skill see\n[bno84/ace-music-v1-flash-prompt](https://github.com/bno84/ace-music-v1-flash-prompt)."
       ],
       "widgets_values_named": {
-        "text": "## Make a song\n\nEdit **Lyrics + caption** and choose a maximum duration. For an instrumental, leave the lyrics empty or use section tags, then set **Language** to **Instrumental**.\n\n**Advanced Planner** generates a YAML plan and then composes ABC. To reuse a score, paste or open it in the reference editor, then select the bars you want to keep. Use **Generate opening** or **Generate continuation** to add bars around the selection. **Load SheetSage2 (optional)** is used when opening a recording.\n\n**Acoustic** turns the supplied plan and ABC into audio. **Final outputs** embeds both in the FLAC. Keep ComfyUI metadata enabled. **Song history** opens saved songs and sends score selections back to the planner."
+        "text": "## Make a song\n\nEdit **Lyrics + caption** and choose a maximum duration. For an instrumental, leave the lyrics empty or use section tags, then set **Language** to **Instrumental**.\n\n**Advanced Planner** generates a YAML plan and then composes ABC. To reuse a score, paste or open it in the reference editor, then select the bars you want to keep. Use **Generate opening** or **Generate continuation** to add bars around the selection. **Load SheetSage2 (optional)** is used when opening a recording.\n\n**Acoustic** turns the supplied plan and ABC into audio. **Final outputs** embeds both in the FLAC. Keep ComfyUI metadata enabled. **Song history** opens saved songs and sends score selections back to the planner.\n\n[Official prompting guide](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/docs/PROMPTING.md)\n\nFor an LLM prompting skill see\n[bno84/ace-music-v1-flash-prompt](https://github.com/bno84/ace-music-v1-flash-prompt)."
       },
       "color": "#2a363b",
       "bgcolor": "#3f5159"
@@ -274,13 +274,13 @@
         }
       ],
       "widgets_values": [
-        "[verse]\nThe last train rolls along the bay\nIts windows catch the fading day\n\n[chorus]\nCarry me home across the light\nThe tide will turn again tonight",
-        "Warm indie pop with clean electric guitar, mellow bass, brushed drums, and an intimate lead vocal. Start sparse, then add soft vocal harmonies in the chorus.",
+        "[Verse 1 - Sparse clean guitar, intimate solo vocal]\nThe last train rolls along the bay\nIts windows catch the fading day\n\n[Chorus - Fuller instrumentation, soft vocal harmonies]\nCarry me home across the light\nThe tide will turn again tonight",
+        "Warm indie pop with clean electric guitar, mellow bass, brushed drums, and an intimate, close-miked lead vocal. Gentle, nostalgic atmosphere with a soft, organic mix.",
         30
       ],
       "widgets_values_named": {
-        "value_1": "[verse]\nThe last train rolls along the bay\nIts windows catch the fading day\n\n[chorus]\nCarry me home across the light\nThe tide will turn again tonight",
-        "value_2": "Warm indie pop with clean electric guitar, mellow bass, brushed drums, and an intimate lead vocal. Start sparse, then add soft vocal harmonies in the chorus.",
+        "value_1": "[Verse 1 - Sparse clean guitar, intimate solo vocal]\nThe last train rolls along the bay\nIts windows catch the fading day\n\n[Chorus - Fuller instrumentation, soft vocal harmonies]\nCarry me home across the light\nThe tide will turn again tonight",
+        "value_2": "Warm indie pop with clean electric guitar, mellow bass, brushed drums, and an intimate, close-miked lead vocal. Gentle, nostalgic atmosphere with a soft, organic mix.",
         "value": 30
       }
     },
