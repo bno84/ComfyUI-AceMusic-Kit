@@ -252,18 +252,34 @@ function updateDurationLabels(workflow) {
   }
 }
 
+const PLANNER_LABELS = {"source": "use_reference", "properties": "score_properties", "abc": "reference_abc", "timesignature": "beats_per_bar", "opening_generate": "generate_opening", "continue_generate": "generate_continuation"};
+const KIT_OUTPUTS = new Map([
+  ["bno84.AceMusicAdvancedPlanner", ["abc", "plan", "report", "plan_duration"]],
+  ["bno84.AceMusicGeneratePlan", ["plan"]],
+  ["bno84.LoadSheetSage2Optional", ["audio_encoder"]],
+  ["bno84.SaveAceMusicFlacAbcPlan", []],
+]);
+
 // Workflow links address slots by index, including inside subgraphs.
 export function orderPlannerLinks(workflow) {
   updateDurationLabels(workflow);
   for (const graph of [workflow, ...(workflow.definitions?.subgraphs ?? [])]) {
     const planners = graph.nodes?.filter(n => n.type === "bno84.AceMusicAdvancedPlanner");
-    if (!planners?.length) continue;
     const links = new Map((graph.links ?? []).map(link => [link.id ?? link[0], link]));
-    for (const node of planners) {
-      const mode = node.inputs?.find(input => input.name === "duration_mode");
-      if (mode?.localized_name === "Duration is") mode.localized_name = "Duration mode";
+    for (const node of planners ?? []) {
       migrateDuration(node, links);
       orderPlannerInputs(node, id => links.get(id));
+    }
+    for (const node of graph.nodes ?? []) {
+      const names = KIT_OUTPUTS.get(node.type);
+      if (!names) continue;
+      node.outputs?.forEach((output, i) => {
+        if (names[i]) output.name = output.localized_name = names[i];
+      });
+      for (const input of node.inputs ?? []) {
+        const aliases = node.type === "bno84.AceMusicAdvancedPlanner" ? PLANNER_LABELS : {};
+        input.localized_name = aliases[input.name] ?? input.name;
+      }
     }
   }
 }

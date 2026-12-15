@@ -72,9 +72,7 @@ export class ScorePanel {
   constructor(node) {
     this.node = node; this.request = 0;
     arrangeWidgets(node);
-    const labels = {language:"Language"};
     for (const w of node.widgets) {
-      if (labels[w.name]) w.label = labels[w.name];
       if (w.name === "abc") {
         w.options.getMinHeight = () => 150;
         if (w.element) w.element.style.font = "11px/1.3 monospace";

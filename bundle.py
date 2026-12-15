@@ -33,16 +33,16 @@ class SaveAceMusicFlacAbcPlan(io.ComfyNode):
                 io.Boolean.Input("instrumental", force_input=True, optional=True,
                                  tooltip="Whether this song is instrumental."),
                 io.String.Input("filename_prefix", default="audio/acemusic/song"),
-                io.Boolean.Input("flac_player_info", display_name="FLAC player info", default=False, optional=True,
+                io.Boolean.Input("flac_player_info", display_name="flac_player_info", default=False, optional=True,
                                  tooltip="Also write the title, artist, lyrics, caption (as the comment), BPM and key into the FLAC, "
                                          "where music players show them. BPM and key come from the ABC. This rewrites "
                                          "only the FLAC metadata. This saver requires metadata to be enabled."),
-                io.String.Input("flac_artist", display_name="FLAC artist", default="", optional=True,
+                io.String.Input("flac_artist", display_name="flac_artist", default="", optional=True,
                                 tooltip="Written to the FLAC with FLAC player info, and passed to the artist output. Empty: none."),
-                io.String.Input("flac_title", display_name="FLAC title", default="", optional=True,
+                io.String.Input("flac_title", display_name="flac_title", default="", optional=True,
                                 tooltip="Written to the FLAC with FLAC player info, and passed to the title output. "
                                         "Empty: none, and players show the file name."),
-                io.Boolean.Input("flac_instrumental_lyrics", display_name="FLAC lyrics for instrumental", default=True, optional=True,
+                io.Boolean.Input("flac_instrumental_lyrics", display_name="flac_instrumental_lyrics", default=True, optional=True,
                                  tooltip="Also write lyrics for instrumental mode, its section tags such as [intro], into FLAC player info."),
             ],
             hidden=[io.Hidden.prompt, io.Hidden.extra_pnginfo, io.Hidden.unique_id],

@@ -20,8 +20,8 @@ class LoadSheetSage2Optional(io.ComfyNode):
             is_experimental=True,
             description="Connect to Advanced Planner. Only opening audio requires the encoder.",
             inputs=[io.Combo.Input("audio_encoder_name", options=sorted({DEFAULT, *files}), default=DEFAULT,
-                                   display_name="SheetSage2", tooltip="The default is listed even when missing.")],
-            outputs=[io.AudioEncoder.Output("audio_encoder", display_name="SheetSage2")],
+                                   display_name="audio_encoder_name", tooltip="The default is listed even when missing.")],
+            outputs=[io.AudioEncoder.Output("audio_encoder", display_name="audio_encoder")],
         )
 
     @classmethod

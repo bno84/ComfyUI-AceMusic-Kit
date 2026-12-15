@@ -62,7 +62,7 @@ class SongTemplateTests(unittest.TestCase):
             ("plan", "Plan", "plan_mode.plan", "Plan passthrough"),
             ("abc", "ABC", "abc", "ABC passthrough"),
         ):
-            self.assert_connected(planner, output, renderer, port)
+            self.assert_connected(planner, output.lower(), renderer, port)
             renderer_output = next(slot["name"] for slot in renderer["outputs"] if slot.get("label") == output)
             self.assert_connected(renderer, renderer_output, saver, port)
             graph_input = next(slot for slot in acoustic["inputs"] if slot["name"] == port)
@@ -74,7 +74,7 @@ class SongTemplateTests(unittest.TestCase):
             through = next(node for node in acoustic["nodes"] if node.get("title") == passthrough)
             self.assert_connected(reroute, "", through, "value")
             self.assertEqual(links[graph_output["linkIds"][0]]["origin_id"], through["id"])
-        self.assertEqual([o["name"] for o in planner["outputs"]], ["ABC", "Plan", "Report", "plan_duration"])
+        self.assertEqual([o["name"] for o in planner["outputs"]], ["abc", "plan", "report", "plan_duration"])
         self.assertNotIn("duration_source", planner["widgets_values_named"])
         self.assert_connected(planner, "plan_duration", renderer, "duration")
         self.assertEqual(planner["widgets_values"][0], "soft maximum")

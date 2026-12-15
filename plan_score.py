@@ -73,24 +73,23 @@ LANGUAGE_CHOICES = {"Auto": "auto", "Instrumental": "zxx",
 
 def sampling_inputs(stage):
     defaults = planning.SAMPLING_DEFAULTS[stage]
-    label = "Plan" if stage == "plan" else "ABC"
     budget = planning.MAX_PLAN_TOKENS if stage == "plan" else planning.MAX_ABC_TOKENS
     return [
-        io.Float.Input(f"{stage}_temperature", display_name=f"{label} temperature",
+        io.Float.Input(f"{stage}_temperature", display_name=f"{stage}_temperature",
                        default=defaults.temperature, min=0.05, max=2, step=0.05, advanced=True),
-        io.Float.Input(f"{stage}_top_p", display_name=f"{label} top p",
+        io.Float.Input(f"{stage}_top_p", display_name=f"{stage}_top_p",
                        default=defaults.top_p, min=0.01, max=1, step=0.01, advanced=True),
-        io.Int.Input(f"{stage}_top_k", display_name=f"{label} top k",
+        io.Int.Input(f"{stage}_top_k", display_name=f"{stage}_top_k",
                      default=defaults.top_k, min=1, max=1000, advanced=True),
-        io.Float.Input(f"{stage}_repetition_penalty", display_name=f"{label} repetition penalty",
+        io.Float.Input(f"{stage}_repetition_penalty", display_name=f"{stage}_repetition_penalty",
                        default=defaults.repetition_penalty, min=1, max=2, step=0.005, advanced=True),
-        io.Int.Input(f"{stage}_penalty_window", display_name=f"{label} repetition window",
+        io.Int.Input(f"{stage}_penalty_window", display_name=f"{stage}_penalty_window",
                      default=defaults.penalty_window, min=0, max=100, advanced=True),
-        io.Int.Input(f"max_{stage}_tokens", display_name=f"{label} token budget",
+        io.Int.Input(f"max_{stage}_tokens", display_name=f"max_{stage}_tokens",
                      default=budget, min=1, max=budget, advanced=True,
-                     tooltip="Maximum tokens per sampling call. Fixed fields can require additional calls." if stage == "plan"
+                     tooltip="Maximum tokens per plan sampling attempt." if stage == "plan"
                      else "Maximum tokens for the ABC score."),
-        io.Int.Input(f"{stage}_loop_depth", display_name=f"{label} loop depth",
+        io.Int.Input(f"{stage}_loop_depth", display_name=f"{stage}_loop_depth",
                      default=2, min=1, max=20, advanced=True),
     ]
 
@@ -113,7 +112,7 @@ class AceMusicGeneratePlan(io.ComfyNode):
             is_experimental=True, category="audio/ACE Music",
             description="Generate the six plan fields without composing a score.",
             inputs=[io.Clip.Input("clip"), *prompt_inputs()],
-            outputs=[io.String.Output("plan", display_name="Plan")],
+            outputs=[io.String.Output("plan", display_name="plan")],
         )
 
     @classmethod
@@ -195,34 +194,34 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
             description="Compose ABC or reuse a score. Open an audio file to transcribe it into editable ABC.",
             inputs=[
                 io.Clip.Input("clip", optional=True, lazy=True),
-                io.AudioEncoder.Input("audio_encoder", optional=True, lazy=True, display_name="SheetSage2",
+                io.AudioEncoder.Input("audio_encoder", optional=True, lazy=True, display_name="audio_encoder",
                                       tooltip="Used only when opening an audio file in the reference editor."),
-                io.Combo.Input("duration_mode", display_name="Duration mode", options=["soft maximum", "target"],
+                io.Combo.Input("duration_mode", display_name="duration_mode", options=["soft maximum", "target"],
                                default="soft maximum", tooltip="Soft maximum keeps shorter predictions. Target sets the plan to the requested seconds. ABC timing may vary."),
                 *prompt_inputs(),
-                io.Boolean.Input("source", default=False, display_name="Use reference"),
+                io.Boolean.Input("source", default=False, display_name="use_reference"),
                 io.String.Input("abc", default="", optional=True, lazy=True, multiline=True, dynamic_prompts=False,
-                                display_name="Reference ABC"),
-                io.Int.Input("start_bar", default=1, min=1, max=1000000, display_name="First reference bar"),
-                io.Int.Input("end_bar", default=0, min=0, max=1000000, display_name="Last reference bar (0 = end)"),
-                io.Combo.Input("properties", options=["generated", "reference", "locked"], display_name="Score properties",
+                                display_name="reference_abc"),
+                io.Int.Input("start_bar", default=1, min=1, max=1000000, display_name="start_bar"),
+                io.Int.Input("end_bar", default=0, min=0, max=1000000, display_name="end_bar", tooltip="Zero selects through the final bar."),
+                io.Combo.Input("properties", options=["generated", "reference", "locked"], display_name="score_properties",
                                tooltip="Locked uses manual tempo. With reused ABC, key and meter follow the selection."),
-                io.Float.Input("bpm", default=0, min=0, max=1000, step=0.1, display_name="Tempo (BPM)", tooltip=inherit),
-                io.String.Input("keyscale", default="", placeholder="F# minor", display_name="Key", tooltip=inherit),
-                io.Int.Input("timesignature", default=0, min=0, max=64, display_name="Beats per bar", tooltip=inherit),
+                io.Float.Input("bpm", default=0, min=0, max=1000, step=0.1, display_name="bpm", tooltip=inherit),
+                io.String.Input("keyscale", default="", placeholder="F# minor", display_name="keyscale", tooltip=inherit),
+                io.Int.Input("timesignature", default=0, min=0, max=64, display_name="beats_per_bar", tooltip=inherit),
                 io.Combo.Input("language", options=list(LANGUAGE_CHOICES), default="Auto",
-                               display_name="Language", tooltip="Auto lets Flash plan the language. Instrumental writes zxx."),
-                io.Combo.Input("caption_mode", options=["generate", "reuse prompt", "custom"], display_name="Plan caption"),
-                io.String.Input("plan_caption", default="", multiline=True, dynamic_prompts=False, display_name="Custom caption"),
+                               display_name="language", tooltip="Auto lets Flash plan the language. Instrumental writes zxx."),
+                io.Combo.Input("caption_mode", options=["generate", "reuse prompt", "custom"], display_name="caption_mode"),
+                io.String.Input("plan_caption", default="", multiline=True, dynamic_prompts=False, display_name="plan_caption"),
                 *sampling_inputs("abc"),
-                io.Boolean.Input("opening_generate", default=False, display_name="Generate opening", optional=True,
+                io.Boolean.Input("opening_generate", default=False, display_name="generate_opening", optional=True,
                                  tooltip="Generate ABC before the selected reference bars."),
-                io.Int.Input("opening_bars", default=8, min=1, max=128, display_name="Opening bars", optional=True),
-                io.Boolean.Input("continue_generate", default=True, display_name="Generate continuation", optional=True,
+                io.Int.Input("opening_bars", default=8, min=1, max=128, display_name="opening_bars", optional=True),
+                io.Boolean.Input("continue_generate", default=True, display_name="generate_continuation", optional=True,
                                  tooltip="Always on for a new score. With a reference, turn off to end at the last selected bar."),
             ],
-            outputs=[io.String.Output("abc", display_name="ABC"), io.String.Output("plan", display_name="Plan"),
-                     io.String.Output("report", display_name="Report"), io.Float.Output("plan_duration", display_name="plan_duration")],
+            outputs=[io.String.Output("abc", display_name="abc"), io.String.Output("plan", display_name="plan"),
+                     io.String.Output("report", display_name="report"), io.Float.Output("plan_duration", display_name="plan_duration")],
         )
 
     @classmethod

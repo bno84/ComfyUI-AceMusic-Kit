@@ -62,7 +62,7 @@ class PlanScoreTests(unittest.TestCase):
             self.assertIn("Norwegian Bokmål (nb)", choices)
             self.assertEqual(schema["language"]["default"], "Auto")
             self.assertTrue(schema["audio_encoder"]["lazy"])
-            self.assertEqual(schema["source"]["display_name"], "Use reference")
+            self.assertEqual(schema["source"]["display_name"], "use_reference")
             self.assertIs(schema["source"]["default"], False)
             self.assertNotIn("duration_source", schema)
             for stage in ("plan", "abc"):

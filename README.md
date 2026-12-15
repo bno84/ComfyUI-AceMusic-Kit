@@ -18,9 +18,9 @@ Open **ACE Music Kit - Song workflow** in ComfyUI's template browser under
    in `models/checkpoints/`, or select another ACE Music V1 Flash checkpoint
    in **ACE Music Flash checkpoint**.
 2. Edit **Lyrics + caption** and set **Duration (seconds)**. The example uses
-   English lyrics. Leave **Language** on **Auto** for Flash to choose the language,
+   English lyrics. Leave `language` on **Auto** for Flash to choose the language,
    or select a specific language or **Instrumental**.
-3. Leave **Use reference** off for a new score, then run. **Seed · shared**
+3. Leave `use_reference` off for a new score, then run. **Seed · shared**
    randomizes after each run by default. Change it to **fixed** to reuse a seed.
 
 **ABC preview** and **ABC timeline** display the generated score. Put
@@ -56,10 +56,9 @@ generated internally by Generate Music is unavailable to the saver.
 
 ## Player metadata and saved files
 
-Enable **FLAC player info** to write title, artist, lyrics, caption as the
+Enable `flac_player_info` to write title, artist, lyrics, caption as the
 comment, and the ABC tempo and key. Connect the prompt’s `caption` output to the saver’s `caption` input.
-For instrumental tracks, connect `instrumental` and turn off **FLAC lyrics
-for instrumental** to omit section tags from the player's lyrics field.
+For instrumental tracks, connect `instrumental` and turn off `flac_instrumental_lyrics` to omit section tags from the player's lyrics field.
 
 Each FLAC embeds its score and plan when provided. The `files` output lists
 only FLAC paths, one per batch item. The node passes through audio, ABC, plan, title and artist
@@ -83,7 +82,7 @@ Connect ABC and the plan to Generate Music and select **use supplied plan**.
 Share caption and lyrics with the music node. Connect `plan_duration` to the
 Acoustic subgraph, which adds render leeway separately.
 
-**Duration mode** controls the YAML sent to ABC generation. **Soft maximum**
+`duration_mode` controls the YAML sent to ABC generation. **Soft maximum**
 keeps shorter model predictions and caps longer ones at the input seconds.
 **Target** sets the plan to the input seconds. Neither mode trims the score.
 The written music may run a few seconds longer or shorter. The output
@@ -91,11 +90,11 @@ The written music may run a few seconds longer or shorter. The output
 
 Choose a score source.
 
-- With **Use reference** off, the planner writes the plan first, then composes ABC from that exact plan.
-  **Generate continuation** stays on because the model generates the whole score.
-- With **Use reference** on, the planner takes pasted or linked ABC. Select inclusive bars before planning.
-  Enable **Generate opening** to add **Opening bars** before the selection.
-  Turn off **Generate continuation** to stop at the last selected bar.
+- With `use_reference` off, the planner writes the plan first, then composes ABC from that exact plan.
+  `generate_continuation` stays on because the model generates the whole score.
+- With `use_reference` on, the planner takes pasted or linked ABC. Select inclusive bars before planning.
+  Enable `generate_opening` to add `opening_bars` before the selection.
+  Turn off `generate_continuation` to stop at the last selected bar.
   The score strip identifies each stage and the report gives its bar count.
   Include the added bars in your duration budget.
 
@@ -103,8 +102,8 @@ The top strip previews the selected score. The lower strip shows the full
 reference. Drag across it to select bars or drag either edge to trim.
 Paste ABC, drop an ABC or audio file on the planner, or choose **Open ABC or audio…**.
 Opening audio queues SheetSage2 using the connected encoder
-and fills the ABC editor. This turns on **Use reference** with reference properties.
-Connect **Load SheetSage2 (optional)** to **SheetSage2**.
+and fills the ABC editor. This turns on `use_reference` with reference properties.
+Connect **Load SheetSage2 (optional)** to `audio_encoder`.
 The default `sheetsage2_bf16.safetensors` can live in any subfolder of
 `models/audio_encoders`. A missing file only matters when opening audio.
 The core Load Audio Encoder node also works.
@@ -113,7 +112,7 @@ planner uses the ABC without loading the encoder or reading the recording.
 If the last note cannot fit the decoded subbeat grid, try adding a second
 of silence before transcription.
 
-**Score properties** controls the starting values.
+`score_properties` controls the starting values.
 
 - **generated** lets Flash choose tempo, key and beats per bar.
 - **reference** reads all three from the selected ABC. Flash fills missing values.
@@ -121,13 +120,13 @@ of silence before transcription.
   Reused scores keep the selected key and meter. Tempo changes affect the
   plan and leave the written ABC intact.
 
-Disabled fields keep their values for later. **Language** and **Plan caption** are
+Disabled fields keep their values for later. `language` and `caption_mode` are
 independent of score properties. Choose **Auto** to let Flash decide,
 **Instrumental** to write `zxx`, or a named language such as **English (en)**
 from the 50 [vocal training languages](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/acemusic/lm/conditions.py).
 Auto can require a CLIP even with locked properties. If Flash omits language,
 the plan keeps it absent. ComfyUI then uses English for lyrics with words and
-`zxx` for instrumental input. **Plan caption** independently generates
+`zxx` for instrumental input. `caption_mode` independently generates
 a description, reuses the prompt or takes custom text. The planner writes
 bpm, caption, duration, keyscale, optional language and timesignature in that order.
 Flash samples a full plan once per attempt. The planner applies overrides before composing ABC.
