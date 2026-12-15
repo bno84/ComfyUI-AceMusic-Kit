@@ -120,10 +120,20 @@ class PlanScoreTests(unittest.TestCase):
         self.assertEqual(list(plan.values()), [90, "Jazz", 22, "D major", "en", 3])
         self.assertEqual(sample.call_count, 2)
 
+    def test_auto_language_can_be_omitted_without_resampling(self):
+        fixed = dict(duration=22, bpm=90, caption="Jazz")
+        sample = Mock(return_value="keyscale: D major\ntimesignature: 3\n</think>")
+        plan = yaml.safe_load(fields.sample(fixed, sample))
+        sample.assert_called_once()
+        self.assertEqual(plan, dict(fixed, keyscale="D major", timesignature=3))
+        self.assertEqual(yaml.safe_load(fields.sample(plan, lambda _: "</think>")), plan)
+        locked = dict(plan, language="ja")
+        self.assertEqual(yaml.safe_load(fields.sample(locked, self.fail)), locked)
+
     def test_missing_field_reports_keys(self):
         fixed = dict(duration=22, bpm=90, caption="Jazz")
-        with self.assertRaisesRegex(ValueError, "Missing generated plan fields language.*keyscale, timesignature"):
-            fields.sample(fixed, lambda _: "keyscale: D major\ntimesignature: 3\n</think>")
+        with self.assertRaisesRegex(ValueError, "Missing generated plan fields timesignature.*keyscale"):
+            fields.sample(fixed, lambda _: "keyscale: D major\n</think>")
 
     def test_bad_speculative_suffix_does_not_invalidate_open_fields(self):
         fixed = dict(duration=22, keyscale="D major", language="en", timesignature=3)

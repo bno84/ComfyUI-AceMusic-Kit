@@ -121,9 +121,11 @@ Disabled fields keep their values for later. **Language** and **Plan caption** a
 independent of score properties. Choose **Auto** to let Flash decide,
 **Instrumental** to write `zxx`, or a named language such as **English (en)**
 from the 50 [vocal training languages](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/acemusic/lm/conditions.py).
-Auto can require a CLIP even with locked properties. **Plan caption** independently generates
+Auto can require a CLIP even with locked properties. If Flash omits language,
+the plan keeps it absent. ComfyUI then uses English for lyrics with words and
+`zxx` for instrumental input. **Plan caption** independently generates
 a description, reuses the prompt or takes custom text. The planner writes
-bpm, caption, duration, keyscale, language and timesignature in that order.
+bpm, caption, duration, keyscale, optional language and timesignature in that order.
 Each generated field sees all earlier overrides. For example, a generated
 caption sees the chosen BPM. Key and metre follow the caption.
 Plan and ABC each have temperature, top p, top k, repetition penalty,

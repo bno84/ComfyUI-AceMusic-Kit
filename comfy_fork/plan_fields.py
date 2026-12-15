@@ -40,10 +40,11 @@ def dump(values):
 def sample(fields, generate):
     """Sample each open run of fields from the prefix fixed so far."""
     values = {}
+    sampled_until = 0
     for index, key in enumerate(FIELDS):
         if key in fields:
             values[key] = fields[key]
-        elif key not in values:
+        elif index >= sampled_until:
             prefix = "<think>\n" + (dump(values) + "\n" if values else "")
             tail = generate(prefix)
             if not tail.endswith("</think>"):
@@ -61,11 +62,15 @@ def sample(fields, generate):
                     raise
                 head = re.split(r"(?m)^(?:" + "|".join(FIELDS[stop:]) + r"):", body, maxsplit=1)[0]
                 block = yaml.safe_load(head)
+            # Flash can finish without language, even when it was the only open field.
+            if needed == ("language",) and not body.strip():
+                block = {}
             if not isinstance(block, dict):
                 raise ValueError(f"Expected a YAML mapping for {', '.join(needed)}, got {type(block).__name__}.")
-            missing = [name for name in needed if name not in block]
+            missing = [name for name in needed if name != "language" and name not in block]
             if missing:
                 received = ", ".join(map(str, block)) or "(none)"
                 raise ValueError(f"Missing generated plan fields {', '.join(missing)}. Received keys {received}.")
-            values.update(ordered({name: block[name] for name in needed}))
+            values.update(ordered({name: block[name] for name in needed if name in block}))
+            sampled_until = stop
     return dump(values)
