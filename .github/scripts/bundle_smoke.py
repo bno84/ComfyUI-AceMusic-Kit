@@ -58,8 +58,8 @@ with tempfile.TemporaryDirectory() as directory:
                               flac_artist=" Artist ", flac_title=" Title ", caption="jazz", lyrics="words")
         yaml, score, returned, files, title, artist = result.result
         assert returned is audio and (score, title, artist, yaml) == (abc, "Title", "Artist", plan)
-        assert len(files.splitlines()) == 4 and all(Path(name).exists() for name in files.splitlines())
-        assert len(result.ui["files"]) == 2 and result.ui["acemusic_plan"] == [plan]
+        assert len(files.splitlines()) == 2 and all(Path(name).exists() for name in files.splitlines())
+        assert "files" not in result.ui and result.ui["acemusic_plan"] == [plan]
         assert result.ui["acemusic_abc"] == [abc] and result.ui["acemusic_label"][0]
         restored = restore(files)
         assert restored[1] == abc and restored[3] == 1 and restored[-1] == plan
@@ -72,7 +72,7 @@ with tempfile.TemporaryDirectory() as directory:
     for file in files:
         tags = kit.history.flac_info(file)[1]
         assert tags["acemusic_plan"] == plan and tags["acemusic_abc"] == abc
-        assert file.with_suffix(".abc").read_text() == abc
+        assert not file.with_suffix(".abc").exists()
         assert (tags["title"], tags["artist"], tags["comment"], tags["lyrics"]) == ("Title", "Artist", "jazz", "words")
         if "workflow" in tags:
             assert kit.history.embedded_plan({"workflow": tags["workflow"]}) == plan
@@ -83,7 +83,7 @@ with tempfile.TemporaryDirectory() as directory:
             audio, abc=score, plan=yaml, flac_title="Track", flac_artist="Band").result
         assert (title, artist) == ("Track", "Band")
         path = Path(files.splitlines()[0])
-        assert path.with_suffix(".abc").exists() == bool(score)
+        assert not path.with_suffix(".abc").exists()
         restored = restore(files)
         assert (restored[1], restored[-1]) == (score, yaml)
         tags = kit.history.flac_info(Path(directory) / path)[1]

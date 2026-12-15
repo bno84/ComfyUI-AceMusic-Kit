@@ -50,7 +50,7 @@ class SaveAceMusicFlacAbcPlan(io.ComfyNode):
                 io.String.Output("plan"),
                 io.String.Output("abc"),
                 io.Audio.Output("audio"),
-                io.String.Output("files", tooltip="All saved FLAC and ABC paths, one per line."),
+                io.String.Output("files", tooltip="All saved FLAC paths, one per line."),
                 io.String.Output("title"),
                 io.String.Output("artist"),
             ],
@@ -89,19 +89,13 @@ class SaveAceMusicFlacAbcPlan(io.ComfyNode):
         finally:
             cls.hidden.extra_pnginfo = original
         tags = saved_tags(abc, info if flac_player_info else {}, plan=plan)
-        files, scores = [], []
+        files = []
         for item in saved:
             path = Path(folder_paths.get_output_directory()) / item.subfolder / item.filename
             write_tags(path, tags)
             files.append(str(path))
-            if abc:
-                score = path.with_suffix(".abc")
-                with score.open("x", encoding="utf-8", newline="") as handle:
-                    handle.write(abc)
-                files.append(str(score))
-                scores.append(ui.SavedResult(score.name, item.subfolder, io.FolderType.output))
         return io.NodeOutput(
             plan, abc, audio, "\n".join(files), info.get("TITLE", ""), info.get("ARTIST", ""),
-            ui={**ui.SavedAudios(saved).as_dict(), "files": scores,
+            ui={**ui.SavedAudios(saved).as_dict(),
                 PROPERTY: [abc], PLAN_PROPERTY: [plan], LABEL_PROPERTY: [label]},
         )

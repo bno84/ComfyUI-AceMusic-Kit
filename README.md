@@ -26,8 +26,8 @@ comment, and the ABC tempo and key. Connect the prompt’s `caption` output to t
 For instrumental tracks, connect `instrumental` and turn off **FLAC lyrics
 for instrumental** to omit section tags from the player's lyrics field.
 
-Each FLAC with a score gets a matching `.abc` file. The `files` output lists
-all batch paths. The node passes through audio, ABC, plan, title and artist
+Each FLAC embeds its score and plan when provided. The `files` output lists
+only FLAC paths, one per batch item. The node passes through audio, ABC, plan, title and artist
 even when player tags are off.
 
 Expand **Embedded ABC** or **Embedded YAML plan** to read the saved text.
