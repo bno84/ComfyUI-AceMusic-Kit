@@ -49,6 +49,7 @@ planner to transcribe melody and chords into editable ABC with
 **Score properties.** Flash can choose the tempo, key and meter, inherit them
 from a reference or use your own values. With a reference, **locked** lets
 you change the tempo while keeping the selected bars’ key and meter.
+The locked BPM applies to both the plan and the ABC header (`Q:`).
 
 **Caption and vocals.** The plan can use a generated description, your
 original prompt or a custom caption. Choose a vocal language, leave it to

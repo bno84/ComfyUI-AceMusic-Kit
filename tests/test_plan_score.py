@@ -79,6 +79,7 @@ class PlanScoreTests(unittest.TestCase):
         self.assertEqual(tuple(data), fields.FIELDS)
         self.assertEqual(data, dict(bpm=90, keyscale="A minor", timesignature=4, duration=30,
                                     language="nb", caption="jazz: blue\nduration: 100"))
+        self.assertIn("Q:1/4=90", abc)
         self.assertIn("K:Am", abc)
         self.assertIn("1 bars", report)
 
@@ -95,6 +96,10 @@ class PlanScoreTests(unittest.TestCase):
         _, plan, _, _ = run(properties="locked", bpm=88, keyscale="D major", timesignature=3)
         self.assertEqual(yaml.safe_load(plan)["keyscale"], "E minor")
         self.assertEqual(yaml.safe_load(plan)["timesignature"], 4)
+
+    def test_locked_inserts_missing_tempo_before_key(self):
+        abc, _, _, _ = run(properties="locked", bpm=92.5, abc=NATIVE.replace("Q:1/4=145\n", ""))
+        self.assertIn("Q:1/4=92.5\nK:Em", abc)
 
     def test_header_conversion(self):
         self.assertEqual(combo.reference_fields("M:6/8\nQ:3/8=60\nK:F#m\nC|"),
@@ -143,7 +148,8 @@ class PlanScoreTests(unittest.TestCase):
     def test_locked_bypasses_planner_and_composes_with_exact_plan(self):
         options = dict(properties="locked", keyscale="B minor", bpm=88, timesignature=3)
         with patch.object(combo.planning, "generate_abc", return_value=(NATIVE, "")) as compose:
-            _, plan, _, _ = run(source=False, clip=object(), **options)
+            abc, plan, _, _ = run(source=False, clip=object(), **options)
+            self.assertEqual(abc, NATIVE.replace("Q:1/4=145", "Q:1/4=88"))
             self.assertEqual(compose.call_args.args[6], plan)
         self.assertEqual(node.check_lazy_status(**(DEFAULTS | options | dict(clip=None, audio_encoder=None))), [])
         with self.assertRaisesRegex(ValueError, "bpm"):
@@ -168,10 +174,12 @@ class PlanScoreTests(unittest.TestCase):
         opening = '% intro\nV: Vocal\na16-|a16|\nV: Ins\nZ2|\n'
         tail = '% outro\nV: Vocal\nc16|\nV: Ins\nZ|\nV: Vocal\nd16|\nV: Ins\nz'
         with patch.object(combo.planning, "generate_abc", side_effect=[(opening, ""), (tail, "")]) as compose:
-            abc, plan, report, _ = run(start_bar=11, opening_generate=True, opening_bars=1,
+            abc, plan, report, _ = run(properties="locked", bpm=95, start_bar=11, opening_generate=True, opening_bars=1,
                                               continue_generate=True, clip=object(), abc_loop_depth=7)
         self.assertIn("Vocal: removed a tie at the opening cut.", report)
         lead, follow = compose.call_args_list
+        for text in (lead.kwargs["prefix"], follow.kwargs["prefix"], abc):
+            self.assertIn("Q:1/4=95", text)
         self.assertTrue(lead.kwargs["prefix"].endswith("K:Am\n"))
         self.assertEqual(lead.args[6], plan)
         self.assertEqual(lead.kwargs["loop_depth"], 7)

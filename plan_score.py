@@ -120,6 +120,20 @@ class AceMusicGeneratePlan(io.ComfyNode):
         return io.NodeOutput(planning.generate_plan(clip, caption, lyrics, duration, seed, plan_fields={}, loop_depth=plan_loop_depth, **settings))
 
 
+def with_locked_tempo(abc, bpm):
+    """Set quarter notes per minute in the header, leaving the music intact."""
+    lines = abc.splitlines(keepends=True)
+    tempo = f"Q:1/4={bpm:g}"
+    for index, line in enumerate(lines):
+        if line.startswith("Q:"):
+            lines[index] = tempo + line[len(line.rstrip("\r\n")):]
+            break
+        if line.startswith("K:"):
+            lines.insert(index, tempo + ("\r\n" if line.endswith("\r\n") else "\n"))
+            break
+    return "".join(lines)
+
+
 def reference_fields(abc):
     """Use the state at the first selected bar, including changes inside a voice."""
     try:
@@ -258,6 +272,8 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                 raise ValueError("A reference score is required.")
             abc, notes = score.select(abc, start_bar, end_bar)
             reference = reference_fields(abc)
+            if properties == "locked":
+                abc = with_locked_tempo(abc, bpm)
             if opening_generate or continue_generate:
                 if clip is None:
                     raise ValueError("Connect ACE Music Flash CLIP to generate an opening or continuation.")
@@ -289,6 +305,8 @@ class AceMusicAdvancedPlanner(io.ComfyNode):
                                            loop_depth=abc_loop_depth, **settings)
             if not abc.strip():
                 raise ValueError("ACE Music Flash returned an empty score.")
+            if properties == "locked":
+                abc = with_locked_tempo(abc, bpm)
         elif anchor is not None:
             def sample(prefix, stage_seed):
                 return planning.generate_abc(clip, caption, lyrics, duration, stage_seed, max_abc_tokens, plan,
