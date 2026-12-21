@@ -1,7 +1,7 @@
 [project]
 name = "comfyui-acemusic-kit"
 description = "YuE2-Kit’s workflow, now for ACE Music power users."
-version = "0.1.0"
+version = "0.1.1"
 license = "GPL-3.0-only AND MIT"
 requires-python = ">=3.10"
 dependencies = ["PyYAML"]
